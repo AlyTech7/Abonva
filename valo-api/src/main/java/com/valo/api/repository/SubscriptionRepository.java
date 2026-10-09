@@ -1,0 +1,13 @@
+package com.valo.api.repository;
+
+import com.valo.api.domain.Subscription;
+import com.valo.api.domain.SubscriptionStatus;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
+	List<Subscription> findByUserIdOrderByNextBillingDateAsc(Long userId);
+	Optional<Subscription> findByIdAndUserId(Long id, Long userId);
+	List<Subscription> findByUserIdAndStatusIn(Long userId, List<SubscriptionStatus> statuses);
+}

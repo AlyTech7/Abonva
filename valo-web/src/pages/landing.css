@@ -1,0 +1,243 @@
+.landing {
+  min-height: 100vh;
+  padding: 28px clamp(20px, 4vw, 56px) 56px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-atmosphere {
+  position: absolute;
+  inset: -18% -8% auto;
+  height: 72vh;
+  background:
+    radial-gradient(ellipse at 48% 8%, rgba(182, 255, 59, 0.18), transparent 52%),
+    radial-gradient(ellipse at 85% 28%, rgba(90, 209, 255, 0.11), transparent 46%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.landing-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  font-size: 1.05rem;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+  color: var(--signal);
+}
+
+.ghost-link {
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  padding: 0.55rem 1.05rem;
+  border-radius: 11px;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.ghost-link:hover {
+  color: var(--text);
+  border-color: rgba(182, 255, 59, 0.4);
+}
+
+.landing-hero {
+  position: relative;
+  z-index: 2;
+  max-width: 920px;
+  margin: clamp(56px, 14vh, 132px) auto 0;
+  text-align: center;
+}
+
+.brand-mark {
+  margin: 0;
+  font-size: clamp(4.8rem, 15vw, 9.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  background: linear-gradient(118deg, #ffffff 18%, var(--signal) 78%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: signalSweep 1.15s var(--ease) both;
+}
+
+.hero-line {
+  margin: 1.35rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3.5vw, 2.45rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.hero-sub {
+  margin: 0 auto;
+  max-width: 520px;
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.cta-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.85rem;
+}
+
+.btn-signal,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.3rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-weight: 650;
+}
+
+.btn-signal {
+  background: var(--signal);
+  color: #0b0f14;
+}
+
+.btn-signal:hover {
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--line);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: rgba(182, 255, 59, 0.35);
+}
+
+.radar {
+  position: relative;
+  z-index: 2;
+  margin: clamp(64px, 12vh, 120px) auto 0;
+  width: min(980px, 100%);
+  min-height: 150px;
+  animation: rise 0.9s var(--ease) 0.15s both;
+}
+
+.radar-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), var(--signal), var(--line), transparent);
+}
+
+.charge-blip {
+  position: absolute;
+  top: 18%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  min-width: 88px;
+  animation: blipIn 0.7s var(--ease) both;
+}
+
+.blip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 5px rgba(182, 255, 59, 0.14);
+  margin-bottom: 0.35rem;
+}
+
+.charge-blip strong {
+  font-size: 0.9rem;
+}
+
+.charge-blip span {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.charge-blip em {
+  font-style: normal;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+@keyframes signalSweep {
+  from {
+    opacity: 0;
+    letter-spacing: 0.08em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: -0.045em;
+    filter: blur(0);
+  }
+}
+
+@keyframes blipIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .radar {
+    display: grid;
+    gap: 0.75rem;
+    min-height: 0;
+  }
+
+  .radar-line {
+    display: none;
+  }
+
+  .charge-blip {
+    position: relative;
+    top: auto;
+    left: auto !important;
+    transform: none;
+    grid-template-columns: 12px 1fr auto;
+    justify-items: start;
+    align-items: center;
+    min-width: 0;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(22, 29, 39, 0.7);
+  }
+
+  .blip-dot {
+    margin: 0;
+    grid-row: span 2;
+  }
+}

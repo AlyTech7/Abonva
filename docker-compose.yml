@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: valo-db
+    environment:
+      POSTGRES_DB: valo
+      POSTGRES_USER: valo
+      POSTGRES_PASSWORD: valo_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - valo_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valo -d valo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  valo_pg:

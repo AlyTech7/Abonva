@@ -1,0 +1,76 @@
+package com.valo.api.service;
+
+import com.valo.api.domain.UserAccount;
+import com.valo.api.domain.UserPreferences;
+import com.valo.api.dto.AuthDtos.AuthResponse;
+import com.valo.api.dto.AuthDtos.LoginRequest;
+import com.valo.api.dto.AuthDtos.RegisterRequest;
+import com.valo.api.dto.AuthDtos.UserResponse;
+import com.valo.api.repository.UserAccountRepository;
+import com.valo.api.repository.UserPreferencesRepository;
+import com.valo.api.security.JwtService;
+import java.math.BigDecimal;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class AuthService {
+
+	private final UserAccountRepository users;
+	private final UserPreferencesRepository preferences;
+	private final PasswordEncoder passwordEncoder;
+	private final JwtService jwtService;
+	private final SpaceService spaceService;
+
+	public AuthService(
+			UserAccountRepository users,
+			UserPreferencesRepository preferences,
+			PasswordEncoder passwordEncoder,
+			JwtService jwtService,
+			SpaceService spaceService) {
+		this.users = users;
+		this.preferences = preferences;
+		this.passwordEncoder = passwordEncoder;
+		this.jwtService = jwtService;
+		this.spaceService = spaceService;
+	}
+
+	@Transactional
+	public AuthResponse register(RegisterRequest request) {
+		if (users.existsByEmailIgnoreCase(request.email())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está registrado");
+		}
+		UserAccount user = new UserAccount();
+		user.setEmail(request.email().trim().toLowerCase());
+		user.setPasswordHash(passwordEncoder.encode(request.password()));
+		user.setDisplayName(request.displayName().trim());
+		users.save(user);
+
+		UserPreferences prefs = new UserPreferences();
+		prefs.setUser(user);
+		prefs.setCurrency("EUR");
+		prefs.setAlertDaysBefore(3);
+		prefs.setMonthlyBudget(new BigDecimal("200.00"));
+		preferences.save(prefs);
+		spaceService.ensurePersonalSpace(user);
+
+		return tokenFor(user);
+	}
+
+	public AuthResponse login(LoginRequest request) {
+		UserAccount user = users.findByEmailIgnoreCase(request.email())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas"));
+		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+		}
+		return tokenFor(user);
+	}
+
+	private AuthResponse tokenFor(UserAccount user) {
+		String token = jwtService.generateToken(user.getId(), user.getEmail());
+		return new AuthResponse(token, new UserResponse(user.getId(), user.getEmail(), user.getDisplayName()));
+	}
+}
