@@ -1,4 +1,15 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+function resolveApiUrl() {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL as string;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+      return `http://${host}:8080`;
+    }
+  }
+  return "http://localhost:8080";
+}
+
+const API_URL = resolveApiUrl();
 
 export type User = { id: number; email: string; displayName: string };
 

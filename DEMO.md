@@ -18,9 +18,11 @@
 - Entra al panel (nav: Radar → Suscripciones → Inteligencia → Hogar → Ajustes).
 - En **Radar**: MoneyHero, señal de presupuesto, “Qué hacer ahora”, runway/peer.
 - En **Suscripciones**: plantilla + lista. En **Inteligencia**: watchlist + crisis/IA.
-- Cambia **presupuesto**, descarga **CSV/Informe** o **Imprimir informe**.
-- Muestra **Espacios** (Personal + Piso Centro con `piso@valo.app`).
-- Abre **Anomalías** (prueba YouTube, streaming solapado, alto coste Adobe…).
+- En Radar: MoneyHero + digest + timeline de cobros (el resto en “Más señales”).
+- Cambia **presupuesto**, descarga **CSV/Informe**.
+- Muestra **Espacios** (Personal + Piso Centro; invita con email del segundo usuario seed).
+- En **Inteligencia**: anomalías, watchlist y CutCards.
+
 
 ## Minuto 3 — IA + decisión
 

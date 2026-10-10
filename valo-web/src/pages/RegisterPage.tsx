@@ -30,16 +30,40 @@ export function RegisterPage() {
 
   return (
     <main className="auth-page">
+      <section className="auth-brand">
+        <p className="display brand-side">VALO</p>
+        <h2 className="display">En 30 segundos ves tu gasto del mes.</h2>
+        <p className="muted">
+          Health score, timeline de cobros y un plan de choque cuando el presupuesto se aprieta.
+        </p>
+        <ul className="auth-bullets">
+          <li>Radar de cobros próximos</li>
+          <li>Alertas antes del cargo</li>
+          <li>Copiloto de recortes</li>
+        </ul>
+      </section>
       <form className="auth-panel" onSubmit={onSubmit}>
         <p className="display brand-mini">VALO</p>
         <h1>Crear cuenta</h1>
+        <p className="muted">Empieza tu torre de control personal.</p>
         <label>
           Nombre
-          <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
+          <input
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            autoComplete="name"
+            required
+          />
         </label>
         <label>
           Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required />
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            autoComplete="email"
+            required
+          />
         </label>
         <label>
           Contraseña
@@ -47,11 +71,12 @@ export function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             type="password"
+            autoComplete="new-password"
             minLength={6}
             required
           />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn-signal full" disabled={loading}>
           {loading ? "Creando…" : "Empezar"}
         </button>

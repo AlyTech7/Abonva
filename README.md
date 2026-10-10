@@ -26,8 +26,9 @@ cd valo-api
 ```
 
 - Health: http://localhost:8080/api/health
-- H2 console: http://localhost:8080/h2-console  
-  JDBC: `jdbc:h2:file:./data/valo` · user `sa` · password vacío
+- H2 console (opcional): `$env:VALO_H2_CONSOLE="true"` antes de `bootRun`  
+  http://localhost:8080/h2-console · JDBC `jdbc:h2:file:./data/valo` · user `sa` · password vacío
+- JWT: sobreescribe con `$env:VALO_JWT_SECRET="…"` en producción
 
 ### 2) Web
 
@@ -43,12 +44,15 @@ Abre http://localhost:5173
 
 Abre `valo-android` en Android Studio. Emulador usa `http://10.0.2.2:8080`.
 
-## Credenciales demo
+## Credenciales demo (solo docs / seed)
+
+No aparecen en la UI. Guion oral: ver `DEMO.md`.
 
 | Campo | Valor |
 |-------|--------|
 | Email | `demo@valo.app` |
 | Password | `valo1234` |
+| Segundo user (hogar) | `piso@valo.app` / `valo1234` |
 
 ## API principal
 
@@ -110,7 +114,7 @@ Guion de clase: ver `DEMO.md`.
 
 ## Stack
 
-- Backend: Java 25 / Spring Boot 4 / Security JWT / JPA / H2 (Postgres listo en Docker)
+- Backend: Java 21 / Spring Boot 4 / Security JWT / JPA / H2 (Postgres listo en Docker)
 - Web: React 19 + TypeScript + Vite
 - Android: Kotlin + Compose + Retrofit
 

@@ -4,6 +4,14 @@
 
 Copiloto financiero multiplataforma para suscripciones: previsión, alertas, score de salud y recortes con IA.
 
+## Qué hay implementado (v1.2 — Signal Finance polish)
+
+- Design system aplicado: tokens spacing/radius, reduced-motion, sin demos en UI
+- Web Radar a 3 bloques + more-signals; labels ES; menús de fila
+- Landing 2 actos + auth split; JWT/H2 por env
+- Android: tipografía Google Fonts, tabs Radar/Subs/Intel/Hogar/Ajustes, contraste CTA
+- API toolchain Java 21 (compatible con JDK local)
+
 ## Qué hay implementado (v1.1)
 
 - Plantillas de alta rápida (`/api/templates` + apply)

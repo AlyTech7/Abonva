@@ -1,47 +1,35 @@
 # VALO Android — cómo arrancar
 
-## Importante (JDK)
+## JDK
 
-Este proyecto **necesita JDK 17** para Gradle (no Java 25).
-
-Ya está configurado en `gradle.properties`:
-
-```
-org.gradle.java.home=C:/Users/Alumno DAM/Desktop/Valo/.tools/jdk-17.0.20.1+1
-```
+Necesitas **JDK 17** para Gradle (no Java 25).
 
 En Android Studio:
-1. **File → Settings → Build, Execution, Deployment → Build Tools → Gradle**
-2. **Gradle JDK** → elige **17** (Temurin / jdk-17.0.20.1+1)
-3. **File → Sync Project with Gradle Files**
-4. Arriba: **app** + emulador → **▶ Run**
-
-Si aparece el aviso de "Incompatible Gradle JVM", pulsa:
-**Apply compatible Gradle JDK configuration and sync**
-o cambia manualmente a JDK 17.
+1. **File → Settings → Build Tools → Gradle**
+2. **Gradle JDK** → elige **17** (Temurin / Oracle)
+3. **Sync Project with Gradle Files**
+4. Emulador → **▶ Run**
 
 ## API
 
 ```powershell
-# Si ya responde UP, no la vuelvas a arrancar
-# http://localhost:8080/api/health
-
-cd "C:\Users\Alumno DAM\Desktop\Valo\valo-api"
+cd valo-api
 .\gradlew.bat bootRun
 ```
 
-Emulador usa `http://10.0.2.2:8080`
+Emulador usa `http://10.0.2.2:8080`.
 
-## Login
+## Login (solo demo / docs)
 
-- `demo@valo.app` / `valo1234`
+Credenciales de seed en `DEMO.md` — la app no las muestra en pantalla.
 
 ## Build por terminal
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\Alumno DAM\Desktop\Valo\.tools\jdk-17.0.20.1+1"
-cd "C:\Users\Alumno DAM\Desktop\Valo\valo-android"
+cd valo-android
 .\gradlew.bat assembleDebug
-adb install -r app\build\outputs\apk\debug\app-debug.apk
-adb shell am start -n com.valo.app/.MainActivity
 ```
+
+## Navegación
+
+Tabs: **Radar · Subs · Intel · Hogar · Ajustes** — misma IA que el panel web.

@@ -75,6 +75,12 @@ interface ValoApi {
 
     @GET("api/templates")
     suspend fun templates(@Header("Authorization") auth: String): List<TemplateDto>
+
+    @POST("api/templates/{code}/apply")
+    suspend fun applyTemplate(
+        @Header("Authorization") auth: String,
+        @Path("code") code: String,
+    ): SubscriptionDto
 }
 
 data class ActivityDto(

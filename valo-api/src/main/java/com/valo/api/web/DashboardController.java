@@ -96,7 +96,7 @@ public class DashboardController {
 				"status", "UP",
 				"service", "valo-api",
 				"ai", geminiClient.isConfigured() ? "gemini" : "local-fallback",
-				"version", "1.1.0");
+				"version", "1.2.0");
 	}
 
 	@GetMapping("/dashboard")

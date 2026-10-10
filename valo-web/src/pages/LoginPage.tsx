@@ -6,8 +6,8 @@ import "./auth.css";
 export function LoginPage() {
   const { login, token } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("demo@valo.app");
-  const [password, setPassword] = useState("valo1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,13 +29,31 @@ export function LoginPage() {
 
   return (
     <main className="auth-page">
+      <section className="auth-brand" aria-hidden={false}>
+        <p className="display brand-side">VALO</p>
+        <h2 className="display">Torre de control del dinero recurrente.</h2>
+        <p className="muted">
+          Entra al radar: previsión, señales y recortes en un panel frío y preciso.
+        </p>
+        <div className="auth-radar-mini" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
+      </section>
       <form className="auth-panel" onSubmit={onSubmit}>
         <p className="display brand-mini">VALO</p>
         <h1>Entrar al radar</h1>
-        <p className="muted">Demo lista: demo@valo.app · valo1234</p>
+        <p className="muted">Accede a tu torre de control de suscripciones.</p>
         <label>
           Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required />
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            autoComplete="email"
+            required
+          />
         </label>
         <label>
           Contraseña
@@ -43,10 +61,11 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             type="password"
+            autoComplete="current-password"
             required
           />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn-signal full" disabled={loading}>
           {loading ? "Conectando…" : "Entrar"}
         </button>

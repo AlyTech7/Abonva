@@ -1,46 +1,48 @@
-# VALO Design System — Signal Finance
+# VALO Design System — Nocturne Volt (híbrido)
 
 ## Concepto
 
-Torre de control del dinero recurrente. Frío, preciso, anticipatorio.
+Landing = radar nocturno. Producto = torre de control diurna.  
+Rail oscuro + escenario claro = el contraste que hace decir *wow*.
 
 **Tagline:** Ve el gasto antes de que cobren.
 
-## Tokens
+## Arquitectura de tema (decisión)
+
+| Superficie | Tema | Por qué |
+|------------|------|---------|
+| Landing / Auth | **Night** | Drama, marca, scope radar |
+| Panel `.side` | **Night rail** | Identidad permanente VALO |
+| Panel `.dash-main` | **Day stage** | Legibilidad, confianza fintech |
+| Android | Paper + nav oscura | Misma lógica híbrida |
+
+Oscuro-only fatiga y huele a demo. Claro-only mata el radar. **Híbrido gana.**
+
+## Tokens night (`:root`)
 
 | Token | Valor |
 |-------|--------|
-| bg-0 | `#070A0D` |
-| bg-1 | `#0B0F14` |
-| surface | `#161D27` |
-| line | `#243041` |
-| text | `#E8EEF6` |
-| text-dim | `#8B9BB0` |
-| signal | `#B6FF3B` |
-| warn | `#FFB020` |
-| danger | `#FF4D4D` |
-| info | `#5AD1FF` |
+| bg-0 | `#050810` |
+| signal | `#6BFF8C` |
+| champagne | `#F3E6C0` |
+| cyan | `#5EB8FF` |
+
+## Tokens day (`.dash-main`)
+
+| Token | Valor |
+|-------|--------|
+| paper | `#E8EEF6` → `#F3F6FB` |
+| surface | `#FFFFFF` |
+| text / money | `#0B1220` / `#0F1B2D` |
+| signal-hot | `#059669` |
+| cyan | `#0B7EC8` |
+
+CTA mint `#6BFF8C` + ink oscuro funciona en ambos mundos.
 
 ## Tipografía
 
-- Display / marca: **Syne**
-- UI: **Manrope**
-- Datos: **JetBrains Mono**
-
-## Componentes firma
-
-- MoneyHero — importe gigante
-- SignalBar — presupuesto
-- ChargeBlip — cobro en timeline
-- HealthRing — score 0–100
-- CutCard — recomendación IA
-
-## Motion
-
-1. Barrido de señal en wordmark VALO
-2. Blips entrando en timeline
-3. Score / MoneyHero con rise ease `cubic-bezier(0.22, 1, 0.36, 1)`
+Syne · Manrope · JetBrains Mono
 
 ## Prohibido
 
-Morado SaaS, glassmorphism barato, pills infinitas, emojis en UI, cards en el hero.
+Morado SaaS, cream terracotta `#F4F1EA`, broadsheet, dark-only por defecto, lima gamer como canvas.

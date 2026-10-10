@@ -19,18 +19,15 @@ import {
   type Subscription,
 } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import {
+  euro,
+  kindLabel,
+  money,
+  roleLabel,
+  severityLabel,
+  statusLabel,
+} from "../lib/format";
 import "./dashboard.css";
-
-function euro(n: number) {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-  }).format(n);
-}
-
-function money(n: number, ghost: boolean) {
-  return ghost ? "••• €" : euro(n);
-}
 
 function tomorrow() {
   const d = new Date();
@@ -38,8 +35,16 @@ function tomorrow() {
   return d.toISOString().slice(0, 10);
 }
 
+type NavSection = "radar" | "subs" | "intel" | "hogar" | "ajustes";
+
 export function DashboardPage() {
   const { token, user, logout } = useAuth();
+
+  useEffect(() => {
+    document.documentElement.classList.add("valo-app");
+    return () => document.documentElement.classList.remove("valo-app");
+  }, []);
+
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [subs, setSubs] = useState<Subscription[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -60,7 +65,7 @@ export function DashboardPage() {
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterCategory, setFilterCategory] = useState("ALL");
   const [spaceName, setSpaceName] = useState("Familia");
-  const [inviteEmail, setInviteEmail] = useState("piso@valo.app");
+  const [inviteEmail, setInviteEmail] = useState("");
   const [ai, setAi] = useState<AiRecommend | null>(null);
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
@@ -68,7 +73,7 @@ export function DashboardPage() {
   const [reply, setReply] = useState<string | null>(null);
   const [engine, setEngine] = useState<string | null>(null);
   const [invoiceText, setInvoiceText] = useState(
-    "Netflix Standard\nImporte: 15,99 EUR\nPróximo cobro: 2026-10-20\nFactura mensual",
+    "Servicio Premium\nImporte: 12,99 EUR\nPróximo cobro: 2026-11-01\nFactura mensual",
   );
   const [parsed, setParsed] = useState<ParsedInvoice | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +184,7 @@ export function DashboardPage() {
     tip: string;
   } | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
-  const [section, setSection] = useState<"radar" | "subs" | "intel" | "hogar" | "ajustes">("radar");
+  const [section, setSection] = useState<NavSection>("radar");
   const [form, setForm] = useState({
     name: "",
     price: "9.99",
@@ -412,12 +417,6 @@ export function DashboardPage() {
     }
   }
 
-  function printReport() {
-    window.open("http://localhost:8080/api/export/report.txt", "_blank");
-    // better: download via auth
-    void api.download("/api/export/report.txt", "valo-report.txt").then(() => flash("Informe descargado"));
-  }
-
   async function onSimulate() {
     if (!selected.length) {
       setError("Selecciona al menos una suscripción para simular");
@@ -536,22 +535,39 @@ export function DashboardPage() {
     }
   }
 
-  const nav = [
-    { id: "radar" as const, label: "Radar", hint: "Visión general" },
-    { id: "subs" as const, label: "Suscripciones", hint: "Lista y altas" },
-    { id: "intel" as const, label: "Inteligencia", hint: "IA y señales" },
-    { id: "hogar" as const, label: "Hogar", hint: "Espacios" },
-    { id: "ajustes" as const, label: "Ajustes", hint: "Presupuesto" },
+  const nav: Array<{ id: NavSection; label: string; hint: string }> = [
+    { id: "radar", label: "Radar", hint: "Visión general" },
+    { id: "subs", label: "Suscripciones", hint: "Lista y altas" },
+    { id: "intel", label: "Inteligencia", hint: "IA y señales" },
+    { id: "hogar", label: "Hogar", hint: "Espacios" },
+    { id: "ajustes", label: "Ajustes", hint: "Presupuesto" },
   ];
 
   const criticalAlerts = alerts.filter((a) => a.severity === "CRITICAL" || a.severity === "HIGH").slice(0, 3);
+  const upcomingSlice = dashboard?.upcoming.slice(0, 6) ?? [];
+  const categoryRows =
+    categoryShare?.categories ??
+    (dashboard?.byCategory.map((c) => ({
+      category: c.category,
+      color: c.color,
+      amount: c.amount,
+      percent: 0,
+      count: 0,
+    })) ??
+      []);
+  const signalFillColor =
+    dashboard && dashboard.budgetUsagePercent > 90
+      ? "var(--danger)"
+      : dashboard && dashboard.budgetUsagePercent > 70
+        ? "var(--warn)"
+        : "var(--signal)";
 
   return (
     <div className="dash">
       <aside className="side">
         <div>
           <p className="display brand">VALO</p>
-          <p className="side-kicker">Torre de control</p>
+          <p className="side-kicker">Signal Finance</p>
         </div>
         <nav aria-label="Secciones">
           {nav.map((item) => (
@@ -619,149 +635,147 @@ export function DashboardPage() {
                       className="signal-fill"
                       style={{
                         width: `${Math.min(dashboard.budgetUsagePercent, 100)}%`,
-                        background:
-                          dashboard.budgetUsagePercent > 90
-                            ? "var(--danger)"
-                            : dashboard.budgetUsagePercent > 70
-                              ? "var(--warn)"
-                              : "var(--signal)",
+                        background: signalFillColor,
                       }}
                     />
                   </div>
                 </section>
 
-                {digest && (
-                  <section className="panel">
-                    <div className="panel-head">
-                      <h2>Qué hacer ahora</h2>
-                      <span className="muted">Digest</span>
-                    </div>
-                    <p className="digest-headline">{digest.headline}</p>
-                    <p className="muted">{digest.action}</p>
-                    <div className="quick-rail">
-                      <button type="button" className="btn-signal" onClick={() => setSection("intel")}>
-                        Ver inteligencia
-                      </button>
-                      <button type="button" className="btn-ghost" onClick={() => setSection("subs")}>
-                        Gestionar suscripciones
-                      </button>
-                      <button type="button" className="btn-ghost" onClick={runCrisis} disabled={loadingAi}>
-                        Plan de choque
-                      </button>
-                    </div>
-                  </section>
-                )}
-
-                <section className="grid-3">
-                  {runway && (
-                    <article className="stat-tile">
-                      <span className="muted">Runway</span>
-                      <strong className="mono">{runway.daysLeft}d</strong>
-                      <em>{runway.tip}</em>
-                    </article>
+                <section className="signal-card" aria-label="Digest">
+                  {digest ? (
+                    <>
+                      <p className="digest-headline">{digest.headline}</p>
+                      <p className="muted">{digest.action}</p>
+                    </>
+                  ) : (
+                    <p className="empty-state">Digest aún no disponible. El radar sigue activo.</p>
                   )}
-                  {benchmark && (
-                    <article className="stat-tile">
-                      <span className="muted">Vs peer</span>
-                      <strong className="mono">{benchmark.percentVsPeer}%</strong>
-                      <em>{benchmark.tip}</em>
-                    </article>
-                  )}
-                  {savingsGoal && (
-                    <article className="stat-tile">
-                      <span className="muted">Meta ahorro</span>
-                      <strong className="mono">{savingsGoal.percent}%</strong>
-                      <em>{savingsGoal.tip}</em>
-                    </article>
-                  )}
+                  <div className="quick-rail">
+                    <button type="button" className="btn-signal" onClick={() => setSection("intel")}>
+                      Ver inteligencia
+                    </button>
+                    <button type="button" className="btn-ghost" onClick={() => setSection("subs")}>
+                      Gestionar suscripciones
+                    </button>
+                    <button type="button" className="btn-ghost" onClick={runCrisis} disabled={loadingAi}>
+                      Plan de choque
+                    </button>
+                  </div>
                 </section>
 
-                <section className="grid-2">
-                  <article className="panel">
-                    <div className="panel-head">
-                      <h2>Próximos cobros</h2>
-                      <span className="muted">{dashboard.upcoming.length}</span>
-                    </div>
-                    <div className="timeline">
-                      {dashboard.upcoming.slice(0, 6).map((u) => (
-                        <div key={`${u.subscriptionId}-${u.date}`} className="tl-row">
+                <section className="radar-board" aria-label="Próximos cobros">
+                  <div className="radar-board-head">
+                    <h2>Radar de cobros</h2>
+                    <span className="muted">{dashboard.upcoming.length} en horizonte</span>
+                  </div>
+                  {upcomingSlice.length === 0 ? (
+                    <p className="empty-state">Sin cobros próximos. Radar limpio.</p>
+                  ) : (
+                    <div className="radar-timeline">
+                      {upcomingSlice.map((u) => (
+                        <div key={`${u.subscriptionId}-${u.date}`} className="radar-blip">
                           <span className="dot" />
-                          <div>
-                            <strong>{u.name}</strong>
-                            <p className="muted">
-                              {u.categoryName} · {u.daysUntil <= 0 ? "hoy" : `en ${u.daysUntil}d`}
-                            </p>
-                          </div>
+                          <strong>{u.name}</strong>
+                          <em>{u.daysUntil <= 0 ? "hoy" : `en ${u.daysUntil}d`}</em>
                           <span className="mono">{money(u.price, ghost)}</span>
                         </div>
                       ))}
                     </div>
-                  </article>
-
-                  <article className="panel">
-                    <div className="panel-head">
-                      <h2>Alertas prioritarias</h2>
-                      <span className="muted">{criticalAlerts.length || alerts.length}</span>
-                    </div>
-                    <div className="anomaly-list">
-                      {(criticalAlerts.length ? criticalAlerts : alerts.slice(0, 3)).map((a) => (
-                        <div key={`${a.subscriptionId}-${a.date}`} className={`anomaly ${a.severity.toLowerCase()}`}>
-                          <strong>{a.name}</strong>
-                          <span className="sev">{a.severity}</span>
-                          <p>{a.message}</p>
-                        </div>
-                      ))}
-                      {alerts.length === 0 && <p className="muted">Sin alertas en ventana. Radar limpio.</p>}
-                    </div>
-                  </article>
+                  )}
                 </section>
 
-                <section className="grid-2">
-                  <article className="panel">
-                    <div className="panel-head">
-                      <h2>Previsión</h2>
-                    </div>
-                    <div className="forecast">
-                      {dashboard.forecast.map((f) => (
-                        <div key={f.label} className="forecast-item">
-                          <span className="muted">{f.label}</span>
-                          <strong className="mono">{money(f.amount, ghost)}</strong>
-                          <div className="bar">
-                            <i
-                              style={{
-                                width: `${Math.min((f.amount / (dashboard.forecast[2]?.amount || 1)) * 100, 100)}%`,
-                              }}
-                            />
+                <details className="more-signals">
+                  <summary>Más señales · runway, alertas y previsión</summary>
+
+                  <section className="grid-3">
+                    {runway && (
+                      <article className="stat-tile">
+                        <span className="muted">Runway</span>
+                        <strong className="mono">{runway.daysLeft}d</strong>
+                        <em>{runway.tip}</em>
+                      </article>
+                    )}
+                    {benchmark && (
+                      <article className="stat-tile">
+                        <span className="muted">Vs peer</span>
+                        <strong className="mono">{benchmark.percentVsPeer}%</strong>
+                        <em>{benchmark.tip}</em>
+                      </article>
+                    )}
+                    {savingsGoal && (
+                      <article className="stat-tile">
+                        <span className="muted">Meta ahorro</span>
+                        <strong className="mono">{savingsGoal.percent}%</strong>
+                        <em>{savingsGoal.tip}</em>
+                      </article>
+                    )}
+                  </section>
+
+                  <section className="grid-2" style={{ marginTop: "1rem" }}>
+                    <article className="panel">
+                      <div className="panel-head">
+                        <h2>Alertas prioritarias</h2>
+                        <span className="muted">{criticalAlerts.length || alerts.length}</span>
+                      </div>
+                      <div className="anomaly-list">
+                        {(criticalAlerts.length ? criticalAlerts : alerts.slice(0, 3)).map((a) => (
+                          <div
+                            key={`${a.subscriptionId}-${a.date}`}
+                            className={`anomaly ${a.severity.toLowerCase()}`}
+                          >
+                            <strong>{a.name}</strong>
+                            <span className="sev">{severityLabel(a.severity)}</span>
+                            <p>{a.message}</p>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-                  <article className="panel">
+                        ))}
+                        {alerts.length === 0 && (
+                          <p className="empty-state">Sin alertas en ventana. Radar limpio.</p>
+                        )}
+                      </div>
+                    </article>
+
+                    <article className="panel">
+                      <div className="panel-head">
+                        <h2>Previsión</h2>
+                      </div>
+                      <div className="forecast">
+                        {dashboard.forecast.map((f) => (
+                          <div key={f.label} className="forecast-item">
+                            <span className="muted">{f.label}</span>
+                            <strong className="mono">{money(f.amount, ghost)}</strong>
+                            <div className="bar">
+                              <i
+                                style={{
+                                  width: `${Math.min(
+                                    (f.amount / (dashboard.forecast[2]?.amount || 1)) * 100,
+                                    100,
+                                  )}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  </section>
+
+                  <section className="panel" style={{ marginTop: "1rem" }}>
                     <div className="panel-head">
                       <h2>Categorías</h2>
                       <span className="mono">{money(categoryShare?.monthlyTotal ?? 0, ghost)}</span>
                     </div>
                     <div className="share-list">
-                      {(categoryShare?.categories ?? dashboard.byCategory.map((c) => ({
-                        category: c.category,
-                        color: c.color,
-                        amount: c.amount,
-                        percent: 0,
-                        count: 0,
-                      }))).slice(0, 5).map((c) => (
+                      {categoryRows.slice(0, 5).map((c) => (
                         <div key={c.category} className="share-row">
                           <div className="share-meta">
                             <i style={{ background: c.color }} />
                             <strong>{c.category}</strong>
-                            {"percent" in c && c.percent > 0 && (
-                              <span className="muted">{c.percent}%</span>
-                            )}
+                            {c.percent > 0 && <span className="muted">{c.percent}%</span>}
                           </div>
                           <div className="share-track">
                             <b
                               style={{
-                                width: `${"percent" in c && c.percent ? c.percent : 40}%`,
+                                width: `${c.percent || 40}%`,
                                 background: c.color,
                               }}
                             />
@@ -769,9 +783,12 @@ export function DashboardPage() {
                           <span className="mono">{money(c.amount, ghost)}</span>
                         </div>
                       ))}
+                      {categoryRows.length === 0 && (
+                        <p className="empty-state">Sin desglose por categoría todavía.</p>
+                      )}
                     </div>
-                  </article>
-                </section>
+                  </section>
+                </details>
               </>
             )}
 
@@ -805,10 +822,10 @@ export function DashboardPage() {
                     />
                     <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
                       <option value="ALL">Todos los estados</option>
-                      <option value="ACTIVE">ACTIVE</option>
-                      <option value="TRIAL">TRIAL</option>
-                      <option value="PAUSED">PAUSED</option>
-                      <option value="CANCELLED">CANCELLED</option>
+                      <option value="ACTIVE">Activa</option>
+                      <option value="TRIAL">Prueba</option>
+                      <option value="PAUSED">Pausada</option>
+                      <option value="CANCELLED">Cancelada</option>
                     </select>
                     <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
                       <option value="ALL">Todas las categorías</option>
@@ -841,6 +858,9 @@ export function DashboardPage() {
                       <span>Mensual</span>
                       <span>Acciones</span>
                     </div>
+                    {filteredSubs.length === 0 && (
+                      <p className="empty-state">No hay suscripciones con estos filtros.</p>
+                    )}
                     {filteredSubs.map((s) => (
                       <div className="tr" key={s.id}>
                         <input
@@ -852,36 +872,41 @@ export function DashboardPage() {
                         <strong>
                           {s.pinned ? "★ " : ""}
                           {s.name}
-                          <em className={`status-pill ${s.status.toLowerCase()}`}>{s.status}</em>
+                          <em className={`status-pill ${s.status.toLowerCase()}`}>
+                            {statusLabel(s.status)}
+                          </em>
                         </strong>
                         <span style={{ color: s.categoryColor }}>{s.categoryName}</span>
                         <span className="mono">{s.nextBillingDate}</span>
                         <span className="mono">{money(s.monthlyEquivalent, ghost)}</span>
-                        <div className="row-actions">
-                          <button type="button" className="link-ok" onClick={() => onPin(s.id)}>
-                            {s.pinned ? "Desfijar" : "Fijar"}
-                          </button>
-                          <button type="button" className="link-ok" onClick={() => showPriceHistory(s.id)}>
-                            Precios
-                          </button>
-                          {s.status === "PAUSED" || s.status === "CANCELLED" ? (
-                            <button type="button" className="link-ok" onClick={() => onActivate(s.id)}>
-                              Activar
+                        <details className="row-menu">
+                          <summary>Acciones</summary>
+                          <div className="menu-panel">
+                            <button type="button" onClick={() => onPin(s.id)}>
+                              {s.pinned ? "Desfijar" : "Fijar"}
                             </button>
-                          ) : (
-                            <button type="button" className="link-warn" onClick={() => onPause(s.id)}>
-                              Pausar
+                            <button type="button" onClick={() => showPriceHistory(s.id)}>
+                              Precios
                             </button>
-                          )}
-                          {s.status !== "CANCELLED" && (
-                            <button type="button" className="link-warn" onClick={() => onCancel(s.id)}>
-                              Cancelar
+                            {s.status === "PAUSED" || s.status === "CANCELLED" ? (
+                              <button type="button" onClick={() => onActivate(s.id)}>
+                                Activar
+                              </button>
+                            ) : (
+                              <button type="button" onClick={() => onPause(s.id)}>
+                                Pausar
+                              </button>
+                            )}
+                            {s.status !== "CANCELLED" && (
+                              <button type="button" onClick={() => onCancel(s.id)}>
+                                Cancelar
+                              </button>
+                            )}
+                            <button type="button" className="danger" onClick={() => onDelete(s.id)}>
+                              Borrar
                             </button>
-                          )}
-                          <button type="button" className="link-danger" onClick={() => onDelete(s.id)}>
-                            Borrar
-                          </button>
-                        </div>
+                          </div>
+                        </details>
                       </div>
                     ))}
                   </div>
@@ -907,7 +932,7 @@ export function DashboardPage() {
                       </div>
                     ))}
                     {(calendar?.days.length ?? 0) === 0 && (
-                      <p className="muted">No hay cobros programados este mes.</p>
+                      <p className="empty-state">No hay cobros programados este mes.</p>
                     )}
                   </div>
                 </section>
@@ -1008,7 +1033,7 @@ export function DashboardPage() {
                           <strong>
                             {c.subscriptionName} · {money(c.amount, ghost)}
                           </strong>
-                          <span className="sev">{c.status}</span>
+                          <span className="sev">{statusLabel(c.status)}</span>
                           <p>
                             {c.chargeDate}{" "}
                             {c.status !== "PAID" && (
@@ -1019,6 +1044,9 @@ export function DashboardPage() {
                           </p>
                         </div>
                       ))}
+                      {charges.length === 0 && (
+                        <p className="empty-state">Sin cobros registrados aún.</p>
+                      )}
                     </div>
                   </article>
                 </section>
@@ -1042,6 +1070,59 @@ export function DashboardPage() {
                     </button>
                   </div>
                 </div>
+
+                {(crisis || ai) && (
+                  <section className="panel intel-hero">
+                    <div className="panel-head">
+                      <h2>{crisis ? "Plan de crisis" : "Recortes recomendados"}</h2>
+                      <button type="button" className="btn-ghost tiny" onClick={onSimulate}>
+                        Simular selección ({selected.length})
+                      </button>
+                    </div>
+                    {crisis && (
+                      <div className="cuts">
+                        <p className="ai-summary">{crisis.summary}</p>
+                        <p className="mono save">
+                          Ahorro {euro(crisis.totalSaving)}/mes → {euro(crisis.afterMonthly)}
+                        </p>
+                        {crisis.steps.map((step) => (
+                          <div key={step.subscriptionId} className="cut-card">
+                            <div>
+                              <strong>
+                                {step.name} <em className="action-tag">{step.action}</em>
+                              </strong>
+                              <p>{step.reason}</p>
+                            </div>
+                            <span className="mono save">{euro(step.monthlySaving)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {ai && (
+                      <div className="cuts">
+                        <p className="ai-summary">{ai.summary}</p>
+                        <p className="mono save">Ahorro potencial {euro(ai.potentialMonthlySaving)}/mes</p>
+                        {ai.cuts.map((cut) => (
+                          <div key={cut.subscriptionId} className="cut-card">
+                            <div>
+                              <strong>{cut.name}</strong>
+                              <p>{cut.reason}</p>
+                            </div>
+                            <span className="mono save">{euro(cut.monthlySaving)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {simulation && (
+                      <div className="sim-box">
+                        <p>{simulation.narrative}</p>
+                        <p className="mono save">
+                          {euro(simulation.monthlySaving)}/mes · {euro(simulation.yearlySaving)}/año
+                        </p>
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 {healthInfo && (
                   <section className="panel">
@@ -1069,11 +1150,13 @@ export function DashboardPage() {
                       <span className="muted">{anomalies.length}</span>
                     </div>
                     <div className="anomaly-list">
-                      {anomalies.length === 0 && <p className="muted">Sin anomalías.</p>}
+                      {anomalies.length === 0 && (
+                        <p className="empty-state">Sin anomalías detectadas.</p>
+                      )}
                       {anomalies.map((a, idx) => (
                         <div key={`${a.type}-${a.label}-${idx}`} className={`anomaly ${a.severity.toLowerCase()}`}>
                           <strong>{a.label}</strong>
-                          <span className="sev">{a.severity}</span>
+                          <span className="sev">{severityLabel(a.severity)}</span>
                           <p>{a.message}</p>
                         </div>
                       ))}
@@ -1098,6 +1181,9 @@ export function DashboardPage() {
                           </span>
                         </div>
                       ))}
+                      {(watchlist?.items.length ?? 0) === 0 && (
+                        <p className="empty-state">Watchlist vacía por ahora.</p>
+                      )}
                     </div>
                   </article>
                 </section>
@@ -1117,7 +1203,7 @@ export function DashboardPage() {
                           <strong>
                             {r.name} · {r.type}
                           </strong>
-                          <span className="sev">{r.severity}</span>
+                          <span className="sev">{severityLabel(r.severity)}</span>
                           <p>{r.message}</p>
                         </div>
                       ))}
@@ -1140,7 +1226,10 @@ export function DashboardPage() {
                           <div key={p.date} className="renewal-bar">
                             <i
                               style={{
-                                height: `${Math.max(8, (p.dayTotal / Math.max(renewals?.totalOutflow || 1, 1)) * 100)}%`,
+                                height: `${Math.max(
+                                  8,
+                                  (p.dayTotal / Math.max(renewals?.totalOutflow || 1, 1)) * 100,
+                                )}%`,
                               }}
                             />
                             <span className="mono">{p.date.slice(5)}</span>
@@ -1148,6 +1237,9 @@ export function DashboardPage() {
                           </div>
                         ))}
                     </div>
+                    {(renewals?.points.filter((p) => p.dayTotal > 0).length ?? 0) === 0 && (
+                      <p className="empty-state">Sin salidas previstas en 30 días.</p>
+                    )}
                   </article>
 
                   <article className="panel">
@@ -1173,12 +1265,12 @@ export function DashboardPage() {
                               </div>
                             ))}
                           {insights.annualOpportunities.filter((o) => o.worthSwitching).length === 0 && (
-                            <p className="muted">Sin candidatos fuertes a plan anual.</p>
+                            <p className="empty-state">Sin candidatos fuertes a plan anual.</p>
                           )}
                         </div>
                       </>
                     ) : (
-                      <p className="muted">Sin insights.</p>
+                      <p className="empty-state">Sin insights todavía.</p>
                     )}
                   </article>
                 </section>
@@ -1186,45 +1278,18 @@ export function DashboardPage() {
                 <section className="panel">
                   <div className="panel-head">
                     <h2>Copiloto IA</h2>
-                    <button type="button" className="btn-ghost tiny" onClick={onSimulate}>
-                      Simular selección ({selected.length})
-                    </button>
+                    {!crisis && !ai && (
+                      <button type="button" className="btn-ghost tiny" onClick={onSimulate}>
+                        Simular selección ({selected.length})
+                      </button>
+                    )}
                   </div>
-                  {crisis && (
-                    <div className="cuts">
-                      <p className="ai-summary">{crisis.summary}</p>
-                      <p className="mono save">
-                        Ahorro {euro(crisis.totalSaving)}/mes → {euro(crisis.afterMonthly)}
-                      </p>
-                      {crisis.steps.map((step) => (
-                        <div key={step.subscriptionId} className="cut-card">
-                          <div>
-                            <strong>
-                              {step.name} <em className="action-tag">{step.action}</em>
-                            </strong>
-                            <p>{step.reason}</p>
-                          </div>
-                          <span className="mono">{euro(step.monthlySaving)}</span>
-                        </div>
-                      ))}
-                    </div>
+                  {!crisis && !ai && (
+                    <p className="empty-state">
+                      Pulsa «¿Qué puedo cortar?» o «Modo crisis» para generar recortes.
+                    </p>
                   )}
-                  {ai && (
-                    <div className="cuts">
-                      <p className="ai-summary">{ai.summary}</p>
-                      <p className="mono save">Ahorro potencial {euro(ai.potentialMonthlySaving)}/mes</p>
-                      {ai.cuts.map((cut) => (
-                        <div key={cut.subscriptionId} className="cut-card">
-                          <div>
-                            <strong>{cut.name}</strong>
-                            <p>{cut.reason}</p>
-                          </div>
-                          <span className="mono">{euro(cut.monthlySaving)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {simulation && (
+                  {simulation && !crisis && !ai && (
                     <div className="sim-box">
                       <p>{simulation.narrative}</p>
                       <p className="mono save">
@@ -1267,17 +1332,20 @@ export function DashboardPage() {
                     <span className="muted">{spaces.length}</span>
                   </div>
                   <div className="space-list">
+                    {spaces.length === 0 && (
+                      <p className="empty-state">Crea un espacio HOME para empezar a compartir.</p>
+                    )}
                     {spaces.map((sp) => (
                       <div key={sp.id} className="space-card">
                         <strong>
-                          {sp.name} <em className="action-tag">{sp.kind}</em>
+                          {sp.name} <em className="action-tag">{kindLabel(sp.kind)}</em>
                         </strong>
                         <p>
                           Owner {sp.ownerName} · estimado {money(sp.sharedMonthlyEstimate, ghost)}/mes
                         </p>
                         <p>
                           {sp.members
-                            .map((m) => `${m.displayName} (${m.role} ${m.sharePercent}%)`)
+                            .map((m) => `${m.displayName} (${roleLabel(m.role)} ${m.sharePercent}%)`)
                             .join(" · ")}
                         </p>
                         {sp.kind === "HOME" && (
@@ -1339,9 +1407,6 @@ export function DashboardPage() {
                     </button>
                     <button type="button" className="btn-ghost tiny" onClick={downloadReport}>
                       Informe
-                    </button>
-                    <button type="button" className="btn-ghost tiny" onClick={printReport}>
-                      Descargar TXT
                     </button>
                   </div>
                 </div>
@@ -1413,7 +1478,9 @@ export function DashboardPage() {
                       <span className="muted">{activity.length}</span>
                     </div>
                     <div className="anomaly-list">
-                      {activity.length === 0 && <p className="muted">Aún no hay eventos.</p>}
+                      {activity.length === 0 && (
+                        <p className="empty-state">Aún no hay eventos.</p>
+                      )}
                       {activity.slice(0, 10).map((ev) => (
                         <div key={ev.id} className="anomaly medium">
                           <strong>{ev.type}</strong>
