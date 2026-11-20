@@ -1,4 +1,5 @@
--- Migración aditiva segura: solo aplica si las tablas ya existen (Hibernate/local).
+-- Idempotente: ADD COLUMN IF NOT EXISTS + DEFAULT, luego NOT NULL.
+-- Solo altera tablas ya existentes (esquema creado por Hibernate en local/demo).
 DO $$
 BEGIN
 	IF EXISTS (
@@ -6,12 +7,15 @@ BEGIN
 		WHERE table_schema = current_schema() AND table_name = 'space_members'
 	) THEN
 		ALTER TABLE space_members
-			ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'ACTIVE';
+			ADD COLUMN IF NOT EXISTS status VARCHAR(20);
+
+		ALTER TABLE space_members
+			ALTER COLUMN status SET DEFAULT 'ACTIVE';
+
 		UPDATE space_members
 			SET status = 'ACTIVE'
 			WHERE status IS NULL OR btrim(status) = '';
-		ALTER TABLE space_members
-			ALTER COLUMN status SET DEFAULT 'ACTIVE';
+
 		ALTER TABLE space_members
 			ALTER COLUMN status SET NOT NULL;
 	END IF;
@@ -27,7 +31,8 @@ BEGIN
 
 		IF NOT EXISTS (
 			SELECT 1 FROM information_schema.table_constraints
-			WHERE constraint_name = 'fk_subscriptions_payer'
+			WHERE constraint_schema = current_schema()
+				AND constraint_name = 'fk_subscriptions_payer'
 		) THEN
 			ALTER TABLE subscriptions
 				ADD CONSTRAINT fk_subscriptions_payer
@@ -36,7 +41,8 @@ BEGIN
 
 		IF NOT EXISTS (
 			SELECT 1 FROM information_schema.table_constraints
-			WHERE constraint_name = 'fk_subscriptions_space'
+			WHERE constraint_schema = current_schema()
+				AND constraint_name = 'fk_subscriptions_space'
 		) THEN
 			ALTER TABLE subscriptions
 				ADD CONSTRAINT fk_subscriptions_space
