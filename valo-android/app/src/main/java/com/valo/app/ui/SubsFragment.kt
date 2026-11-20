@@ -212,15 +212,28 @@ class SubsFragment : Fragment() {
     private fun confirmCancel(sub: SubscriptionDto): Boolean {
         val host = activity as? MainActivity ?: return true
         AlertDialog.Builder(requireContext())
-            .setTitle("Cancelar ${sub.name}")
-            .setMessage("¿Cancelar esta suscripción en el radar?")
-            .setPositiveButton("Cancelar suscripción") { _, _ ->
+            .setTitle(sub.name)
+            .setMessage("¿Cancelar en el radar o borrar del todo?")
+            .setPositiveButton("Cancelar") { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         NetworkModule.api.cancel(host.authHeader, sub.id)
                         com.valo.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
                         host.refreshAll {
                             Toast.makeText(requireContext(), "${sub.name} cancelada", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(requireContext(), e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNeutralButton("Borrar") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        NetworkModule.api.deleteSubscription(host.authHeader, sub.id)
+                        com.valo.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
+                        host.refreshAll {
+                            Toast.makeText(requireContext(), "${sub.name} borrada", Toast.LENGTH_SHORT).show()
                         }
                     } catch (e: Exception) {
                         Toast.makeText(requireContext(), e.message ?: "Error", Toast.LENGTH_SHORT).show()

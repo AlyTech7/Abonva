@@ -26,6 +26,7 @@ object ChargeReminderScheduler {
     private const val PREFS = "valo_reminders"
     private const val KEY_SNAPSHOT = "snapshot_json"
     private const val KEY_DAYS = "alert_days"
+    private const val KEY_NOTIFIED_PREFIX = "notified_"
 
     fun workName(subscriptionId: Long): String = "valo_charge_$subscriptionId"
 
@@ -54,6 +55,31 @@ object ChargeReminderScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(workName(subscriptionId))
     }
 
+    fun clearAll(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val snapshot = prefs.getString(KEY_SNAPSHOT, null)
+        if (snapshot != null) {
+            val array = JSONArray(snapshot)
+            for (i in 0 until array.length()) {
+                val id = array.getJSONObject(i).optLong("id", -1L)
+                if (id > 0) cancel(context, id)
+            }
+        }
+        WorkManager.getInstance(context).cancelAllWorkByTag("valo_charge")
+        prefs.edit().clear().apply()
+    }
+
+    fun markNotified(context: Context, subscriptionId: Long, billingDate: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_NOTIFIED_PREFIX + subscriptionId, billingDate.take(10))
+            .apply()
+    }
+
+    fun lastNotifiedDate(context: Context, subscriptionId: Long): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_NOTIFIED_PREFIX + subscriptionId, null)
+
     fun schedule(context: Context, subscriptions: List<SubscriptionDto>, alertDaysBefore: Int) {
         ensureChannel(context)
         val wm = WorkManager.getInstance(context)
@@ -72,7 +98,6 @@ object ChargeReminderScheduler {
         }
     }
 
-    /** Reprograma desde snapshot tras BOOT_COMPLETED. */
     fun rescheduleFromSnapshot(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val json = prefs.getString(KEY_SNAPSHOT, null) ?: return
@@ -101,13 +126,16 @@ object ChargeReminderScheduler {
         sub: SubscriptionDto,
         days: Int,
     ) {
-        val billing = parseDate(sub.nextBillingDate ?: run {
-            cancel(context, sub.id)
-            return
-        }) ?: run {
+        val billingDateRaw = sub.nextBillingDate ?: run {
             cancel(context, sub.id)
             return
         }
+        val billing = parseDate(billingDateRaw) ?: run {
+            cancel(context, sub.id)
+            return
+        }
+
+        val alreadyNotified = lastNotifiedDate(context, sub.id) == billingDateRaw.take(10)
 
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
@@ -118,6 +146,10 @@ object ChargeReminderScheduler {
             .toEpochMilli()
         var delay = triggerAt - now
         if (delay < 0 && billing >= LocalDate.now()) {
+            if (alreadyNotified) {
+                cancel(context, sub.id)
+                return
+            }
             delay = 60_000L
         }
         if (delay < 0) {
@@ -127,12 +159,13 @@ object ChargeReminderScheduler {
 
         val request = OneTimeWorkRequestBuilder<ChargeReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            .addTag("valo_charge")
             .setInputData(
                 workDataOf(
                     ChargeReminderWorker.KEY_SUB_ID to sub.id,
                     ChargeReminderWorker.KEY_NAME to sub.name,
                     ChargeReminderWorker.KEY_PRICE to sub.price,
-                    ChargeReminderWorker.KEY_DATE to (sub.nextBillingDate ?: ""),
+                    ChargeReminderWorker.KEY_DATE to billingDateRaw,
                     ChargeReminderWorker.KEY_DAYS to days,
                 ),
             )

@@ -234,6 +234,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun logout() {
+        ChargeReminderScheduler.clearAll(this)
         SessionStore.clear(this)
         startActivity(Intent(this, LoginActivity::class.java))
         finish()

@@ -3,13 +3,27 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val valoApiUrl = run {
+val valoApiUrlDebug = run {
     var url = "http://10.0.2.2:8080/"
     val f = rootProject.file("local.properties")
     if (f.exists()) {
         f.readLines().forEach { line ->
             val trimmed = line.trim()
             if (trimmed.startsWith("valo.api.url=")) {
+                url = trimmed.substringAfter("=").trim().trim('"')
+            }
+        }
+    }
+    if (url.endsWith("/")) url else "$url/"
+}
+
+val valoApiUrlRelease = run {
+    var url = "https://api.valo.app/"
+    val f = rootProject.file("local.properties")
+    if (f.exists()) {
+        f.readLines().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("valo.api.url.release=")) {
                 url = trimmed.substringAfter("=").trim().trim('"')
             }
         }
@@ -27,8 +41,18 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        // Emulador: 10.0.2.2 — físico: valo.api.url=http://IP_PC:8080/ en local.properties
-        buildConfigField("String", "BASE_URL", "\"$valoApiUrl\"")
+    }
+
+    buildTypes {
+        debug {
+            // Emulador / LAN: valo.api.url en local.properties
+            buildConfigField("String", "BASE_URL", "\"$valoApiUrlDebug\"")
+        }
+        release {
+            // Producción: https por defecto; override con valo.api.url.release
+            buildConfigField("String", "BASE_URL", "\"$valoApiUrlRelease\"")
+            isMinifyEnabled = false
+        }
     }
 
     buildFeatures {

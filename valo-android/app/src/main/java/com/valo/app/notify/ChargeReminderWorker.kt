@@ -52,6 +52,9 @@ class ChargeReminderWorker(
             .build()
 
         NotificationManagerCompat.from(applicationContext).notify(2000 + subId, notification)
+        if (date.isNotBlank()) {
+            ChargeReminderScheduler.markNotified(applicationContext, subId.toLong(), date)
+        }
         return Result.success()
     }
 
