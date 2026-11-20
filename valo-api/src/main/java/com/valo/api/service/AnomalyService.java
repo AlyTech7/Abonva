@@ -19,17 +19,22 @@ public class AnomalyService {
 
 	private final SubscriptionRepository subscriptions;
 	private final UserPreferencesRepository preferences;
+	private final PriceAlertService priceAlerts;
 
-	public AnomalyService(SubscriptionRepository subscriptions, UserPreferencesRepository preferences) {
+	public AnomalyService(
+			SubscriptionRepository subscriptions,
+			UserPreferencesRepository preferences,
+			PriceAlertService priceAlerts) {
 		this.subscriptions = subscriptions;
 		this.preferences = preferences;
+		this.priceAlerts = priceAlerts;
 	}
 
 	public List<AnomalyItem> detect(Long userId) {
 		List<Subscription> active = subscriptions.findByUserIdAndStatusIn(
 				userId,
 				List.of(SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL, SubscriptionStatus.PENDING_RENEWAL));
-		List<AnomalyItem> items = new ArrayList<>();
+		List<AnomalyItem> items = new ArrayList<>(priceAlerts.asAnomalies(userId));
 
 		Map<String, Integer> nameCount = new HashMap<>();
 		for (Subscription s : active) {
