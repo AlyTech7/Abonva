@@ -546,6 +546,7 @@ export function DashboardPage() {
         monthlyBudget: Number(budgetInput),
         alertDaysBefore: Number(alertDaysInput),
         savingsGoal: Number(goalInput),
+        aiConsent: prefs.aiConsent ?? false,
       });
       setPrefs(updated);
       flash("Preferencias guardadas");
@@ -708,6 +709,7 @@ export function DashboardPage() {
       downloadCsv,
       downloadReport,
       prefs,
+      setPrefs,
       saveBudget,
       budgetInput,
       setBudgetInput,

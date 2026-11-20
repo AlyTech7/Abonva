@@ -1,3 +1,4 @@
+import { api } from "../../api/client";
 import { useDashboard } from "./DashboardContext";
 
 export function AjustesSection() {
@@ -5,6 +6,7 @@ export function AjustesSection() {
     downloadCsv,
     downloadReport,
     prefs,
+    setPrefs,
     saveBudget,
     budgetInput,
     setBudgetInput,
@@ -16,13 +18,30 @@ export function AjustesSection() {
     activity,
   } = useDashboard();
 
+  async function exportAccount() {
+    const blob = await api.exportAccount();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "valo-account-export.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function deleteAccount() {
+    if (!confirm("¿Borrar tu cuenta y todos los datos? Esta acción no se puede deshacer.")) return;
+    await api.deleteAccount();
+    localStorage.removeItem("valo_token");
+    window.location.href = "/";
+  }
+
   return (
     <>
       <div className="view-head">
         <div>
           <p className="eyebrow">Control</p>
           <h1>Ajustes</h1>
-          <p>Presupuesto, meta, exports y actividad reciente.</p>
+          <p>Presupuesto, meta, exports, IA y cuenta.</p>
         </div>
         <div className="actions">
           <button type="button" className="btn-ghost tiny" onClick={downloadCsv}>
@@ -30,6 +49,9 @@ export function AjustesSection() {
           </button>
           <button type="button" className="btn-ghost tiny" onClick={downloadReport}>
             Informe
+          </button>
+          <button type="button" className="btn-ghost tiny" onClick={() => void exportAccount()}>
+            Exportar cuenta
           </button>
         </div>
       </div>
@@ -71,6 +93,17 @@ export function AjustesSection() {
                 onChange={(e) => setGoalInput(e.target.value)}
               />
             </label>
+            <label className="muted" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <input
+                type="checkbox"
+                checked={prefs?.aiConsent ?? false}
+                onChange={(e) => {
+                  if (!prefs || !setPrefs) return;
+                  setPrefs({ ...prefs, aiConsent: e.target.checked });
+                }}
+              />
+              Permitir enviar mis suscripciones a Gemini (IA)
+            </label>
             {savingsGoal && (
               <div className="goal-box">
                 <div className="signal-meta">
@@ -110,6 +143,9 @@ export function AjustesSection() {
               </div>
             ))}
           </div>
+          <button type="button" className="btn-ghost" style={{ marginTop: "1rem", color: "var(--danger)" }} onClick={() => void deleteAccount()}>
+            Borrar cuenta
+          </button>
         </article>
       </section>
     </>

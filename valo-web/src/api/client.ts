@@ -118,6 +118,35 @@ export type Preferences = {
   alertDaysBefore: number;
   monthlyBudget: number;
   savingsGoal: number;
+  aiConsent: boolean;
+};
+
+export type PriceRise = {
+  subscriptionId: number;
+  name: string;
+  previousPrice: number;
+  currentPrice: number;
+  increase: number;
+  increasePercent: number;
+  detectedAt: string;
+};
+
+export type Wrapped = {
+  year: number;
+  totalSpent: number;
+  subscriptionCount: number;
+  topCategory: string;
+  topCategorySpend: number;
+  mostExpensive: string;
+  mostExpensiveMonthly: number;
+  shareText: string;
+};
+
+export type CancelGuide = {
+  service: string;
+  cancelUrl: string;
+  steps: string[];
+  letterTemplate: string;
 };
 
 export type AlertItem = {
@@ -228,7 +257,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let message = `Error ${res.status}`;
     try {
       const body = await res.json();
-      message = body.error ?? message;
+      message = body.detail ?? body.message ?? body.error ?? message;
     } catch {
       /* ignore */
     }
@@ -280,6 +309,17 @@ export const api = {
     request<Charge>(`/api/charges/${id}/pending`, { method: "POST", body: "{}" }),
   priceHistory: (id: number) => request<PriceHistory>(`/api/subscriptions/${id}/price-history`),
   insights: () => request<Insights>("/api/insights"),
+  priceRises: () =>
+    request<{ rises: PriceRise[]; summary: string }>("/api/insights/price-rises"),
+  cancelGuides: () => request<CancelGuide[]>("/api/cancel-guides"),
+  wrapped: (year?: number) =>
+    request<Wrapped>(`/api/wrapped${year ? `?year=${year}` : ""}`),
+  exportAccount: async () => {
+    const res = await fetch(`${API_URL}/api/account/export`, { headers: authHeaders() });
+    if (!res.ok) throw new Error("No se pudo exportar");
+    return res.blob();
+  },
+  deleteAccount: () => request<void>("/api/account", { method: "DELETE" }),
   activity: () =>
     request<Array<{ id: number; type: string; message: string; createdAt: string }>>("/api/activity"),
   bulkPause: (ids: number[]) =>

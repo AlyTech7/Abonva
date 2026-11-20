@@ -220,6 +220,7 @@ export type DashboardContextValue = {
   downloadCsv: () => Promise<void>;
   downloadReport: () => Promise<void>;
   prefs: Preferences | null;
+  setPrefs: (prefs: Preferences | null) => void;
   saveBudget: (e: FormEvent) => Promise<void>;
   budgetInput: string;
   setBudgetInput: Dispatch<SetStateAction<string>>;
