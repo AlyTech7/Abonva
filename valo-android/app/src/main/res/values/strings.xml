@@ -9,4 +9,34 @@
     <string name="content_description_notifications">Notificaciones</string>
     <string name="content_description_add">Añadir</string>
     <string name="content_description_profile">Perfil</string>
+
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_title_1">Ve el cobro antes</string>
+    <string name="onboarding_body_1">Radar de suscripciones: sabe qué te cargan y cuándo.</string>
+    <string name="onboarding_title_2">Decide con calma</string>
+    <string name="onboarding_body_2">Señales de subida de precio, guías de baja y copiloto opcional.</string>
+    <string name="onboarding_title_3">Comparte el hogar</string>
+    <string name="onboarding_body_3">Espacios, liquidación justa y control del presupuesto mensual.</string>
+
+    <string name="empty_subs_title">Sin suscripciones aún</string>
+    <string name="empty_subs_body">Añade la primera para ver el radar de cobros.</string>
+    <string name="empty_subs_cta">Añadir suscripción</string>
+    <string name="empty_radar_title">Radar en silencio</string>
+    <string name="empty_radar_body">Cuando tengas cobros próximos aparecerán aquí.</string>
+
+    <string name="settings_save">Guardar cambios</string>
+    <string name="settings_logout">Cerrar sesión</string>
+    <string name="settings_export_account">Exportar mis datos</string>
+    <string name="settings_delete_account">Borrar cuenta</string>
+    <string name="settings_ai_consent_title">Permiso IA (Gemini)</string>
+    <string name="settings_ai_consent_desc">Solo entonces enviamos tus suscripciones al modelo</string>
+    <string name="settings_delete_confirm">¿Borrar cuenta y todos los datos?</string>
+
+    <string name="widget_name">Valo · próximo cobro</string>
+    <string name="widget_description">Muestra el próximo cobro y el total del mes</string>
+    <string name="widget_next_label">Próximo</string>
+    <string name="widget_month_label">Este mes</string>
+    <string name="widget_empty">Sin cobros</string>
 </resources>

@@ -90,6 +90,13 @@ class SubsFragment : Fragment() {
             matchesFilter && matchesQuery
         }
 
+        if (all.isEmpty()) {
+            Toast.makeText(
+                requireContext(),
+                getString(com.valo.app.R.string.empty_subs_cta),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
         adapter.submit(
             filtered.map { sub ->
                 SubRow(

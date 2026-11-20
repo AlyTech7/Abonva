@@ -189,6 +189,56 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Valo.Card"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginHorizontal="@dimen/valo_screen_padding"
+            android:layout_marginTop="14dp">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingHorizontal="18dp">
+
+                <TextView
+                    android:id="@+id/aiTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_ai_consent_title"
+                    android:textColor="@color/valo_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toTopOf="@id/aiDescription"
+                    app:layout_constraintEnd_toStartOf="@id/aiConsentSwitch"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_chainStyle="packed" />
+
+                <TextView
+                    android:id="@+id/aiDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_ai_consent_desc"
+                    android:textColor="@color/valo_text_muted"
+                    android:textSize="11sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/aiConsentSwitch"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/aiTitle" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/aiConsentSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:thumbTint="@color/valo_surface"
+                    app:trackTint="@color/valo_mint_dark" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveSettingsButton"
             style="@style/Widget.Valo.PrimaryButton"
@@ -196,9 +246,29 @@
             android:layout_height="@dimen/valo_control_height"
             android:layout_marginHorizontal="@dimen/valo_screen_padding"
             android:layout_marginTop="18dp"
-            android:text="Guardar cambios"
+            android:text="@string/settings_save"
             app:icon="@drawable/ic_arrow_up_right"
             app:iconGravity="textEnd" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/exportAccountButton"
+            style="@style/Widget.Valo.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/valo_control_height"
+            android:layout_marginHorizontal="@dimen/valo_screen_padding"
+            android:layout_marginTop="10dp"
+            android:text="@string/settings_export_account" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deleteAccountButton"
+            style="@style/Widget.Valo.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/valo_control_height"
+            android:layout_marginHorizontal="@dimen/valo_screen_padding"
+            android:layout_marginTop="10dp"
+            android:text="@string/settings_delete_account"
+            android:textColor="@color/valo_danger"
+            app:strokeColor="@color/valo_danger_soft" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"
@@ -207,7 +277,7 @@
             android:layout_height="@dimen/valo_control_height"
             android:layout_marginHorizontal="@dimen/valo_screen_padding"
             android:layout_marginTop="10dp"
-            android:text="Cerrar sesión"
+            android:text="@string/settings_logout"
             android:textColor="@color/valo_danger"
             app:strokeColor="@color/valo_danger_soft" />
     </LinearLayout>

@@ -5,9 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.valo.app.MainActivity
+import com.valo.app.R
 import com.valo.app.SessionStore
 import com.valo.app.data.NetworkModule
 import com.valo.app.data.PreferencesRequest
@@ -29,6 +31,8 @@ class SettingsFragment : Fragment() {
             (activity as? MainActivity)?.logout()
         }
         binding.saveSettingsButton.setOnClickListener { savePreferences() }
+        binding.exportAccountButton.setOnClickListener { exportAccount() }
+        binding.deleteAccountButton.setOnClickListener { confirmDelete() }
         bindData()
     }
 
@@ -45,6 +49,7 @@ class SettingsFragment : Fragment() {
         if (budget != null) {
             binding.budgetInput.setText(String.format(Locale.US, "%.2f", budget))
         }
+        binding.aiConsentSwitch.isChecked = prefs?.aiConsent == true
         host.savingsGoal?.let {
             binding.textAccountMeta.text = "Meta ahorro ${it.percent}% · ${prefs?.currency ?: "EUR"}"
         }
@@ -73,6 +78,7 @@ class SettingsFragment : Fragment() {
                         alertDaysBefore = current?.alertDaysBefore ?: 3,
                         monthlyBudget = budget,
                         savingsGoal = current?.savingsGoal ?: 50.0,
+                        aiConsent = binding.aiConsentSwitch.isChecked,
                     ),
                 )
                 host.refreshAll {
@@ -80,6 +86,38 @@ class SettingsFragment : Fragment() {
                 }
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), e.message ?: "No se pudo guardar", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun exportAccount() {
+        val host = activity as? MainActivity ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                NetworkModule.api.exportAccount(host.authHeader)
+                Toast.makeText(requireContext(), "Exportación lista (JSON en respuesta API)", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), e.message ?: "Error al exportar", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun confirmDelete() {
+        AlertDialog.Builder(requireContext())
+            .setMessage(R.string.settings_delete_confirm)
+            .setPositiveButton(R.string.settings_delete_account) { _, _ -> deleteAccount() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun deleteAccount() {
+        val host = activity as? MainActivity ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                NetworkModule.api.deleteAccount(host.authHeader)
+                host.logout()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), e.message ?: "No se pudo borrar", Toast.LENGTH_SHORT).show()
             }
         }
     }

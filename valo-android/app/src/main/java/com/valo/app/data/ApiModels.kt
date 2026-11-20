@@ -159,6 +159,7 @@ data class PreferencesDto(
     val alertDaysBefore: Int = 3,
     val monthlyBudget: Double = 180.0,
     val savingsGoal: Double = 50.0,
+    val aiConsent: Boolean = false,
 )
 
 data class PreferencesRequest(
@@ -166,4 +167,5 @@ data class PreferencesRequest(
     val alertDaysBefore: Int,
     val monthlyBudget: Double,
     val savingsGoal: Double,
+    val aiConsent: Boolean? = null,
 )

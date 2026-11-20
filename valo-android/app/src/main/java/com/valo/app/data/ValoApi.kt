@@ -73,6 +73,12 @@ interface ValoApi {
         @Body body: PreferencesRequest,
     ): PreferencesDto
 
+    @GET("api/account/export")
+    suspend fun exportAccount(@Header("Authorization") auth: String): okhttp3.ResponseBody
+
+    @DELETE("api/account")
+    suspend fun deleteAccount(@Header("Authorization") auth: String): okhttp3.ResponseBody?
+
     @POST("api/ai/recommend-cuts")
     suspend fun recommendCuts(@Header("Authorization") auth: String): AiRecommendDto
 

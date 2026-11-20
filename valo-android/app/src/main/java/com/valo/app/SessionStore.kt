@@ -10,6 +10,8 @@ object SessionStore {
     private const val LEGACY_PREFS = "valo_session"
     private const val KEY_TOKEN = "token"
     private const val KEY_NAME = "display_name"
+    private const val KEY_ONBOARDING_DONE = "onboarding_done"
+    private const val PLAIN_PREFS = "valo_plain"
 
     private fun prefs(context: Context): SharedPreferences {
         val masterKey = MasterKey.Builder(context)
@@ -56,4 +58,15 @@ object SessionStore {
         prefs(context).getString(KEY_NAME, "VALO") ?: "VALO"
 
     fun bearer(context: Context): String? = token(context)?.let { "Bearer $it" }
+
+    fun onboardingDone(context: Context): Boolean =
+        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_ONBOARDING_DONE, false)
+
+    fun setOnboardingDone(context: Context) {
+        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_ONBOARDING_DONE, true)
+            .apply()
+    }
 }

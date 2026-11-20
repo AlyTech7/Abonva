@@ -212,6 +212,13 @@ class MainActivity : AppCompatActivity() {
             notifyActiveFragment()
             val days = preferences?.alertDaysBefore ?: 3
             ChargeReminderScheduler.schedule(this@MainActivity, subscriptions, days)
+            val next = dashboard?.upcoming?.firstOrNull()
+            com.valo.app.widget.ValoGlanceWidget.saveSnapshot(
+                this@MainActivity,
+                next?.name,
+                next?.price,
+                dashboard?.monthlySpend ?: 0.0,
+            )
             if (failures > 0 && dashboard == null) {
                 Toast.makeText(
                     this@MainActivity,
@@ -235,6 +242,7 @@ class MainActivity : AppCompatActivity() {
 
     fun logout() {
         ChargeReminderScheduler.clearAll(this)
+        com.valo.app.widget.ValoGlanceWidget.clear(this)
         SessionStore.clear(this)
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
