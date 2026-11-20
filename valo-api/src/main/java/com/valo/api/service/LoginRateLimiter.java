@@ -12,14 +12,20 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class LoginRateLimiter {
 
-	private final int maxAttempts;
+	private final int maxIpAttempts;
+	private final long baseDelayMs;
+	private final long maxDelayMs;
 	private final Cache<String, AtomicInteger> attempts;
 
 	public LoginRateLimiter(
-			@Value("${valo.auth.login.max-attempts:8}") int maxAttempts,
+			@Value("${valo.auth.login.max-attempts:8}") int maxIpAttempts,
 			@Value("${valo.auth.login.window-seconds:300}") long windowSeconds,
-			@Value("${valo.auth.login.cache-max-size:10000}") long cacheMaxSize) {
-		this.maxAttempts = maxAttempts;
+			@Value("${valo.auth.login.cache-max-size:10000}") long cacheMaxSize,
+			@Value("${valo.auth.login.email-base-delay-ms:200}") long baseDelayMs,
+			@Value("${valo.auth.login.email-max-delay-ms:5000}") long maxDelayMs) {
+		this.maxIpAttempts = maxIpAttempts;
+		this.baseDelayMs = Math.max(0, baseDelayMs);
+		this.maxDelayMs = Math.max(this.baseDelayMs, maxDelayMs);
 		this.attempts = Caffeine.newBuilder()
 				.maximumSize(cacheMaxSize)
 				.expireAfterWrite(Duration.ofSeconds(Math.max(1, windowSeconds)))
@@ -27,8 +33,8 @@ public class LoginRateLimiter {
 	}
 
 	public void check(String email, String clientIp) {
-		assertUnderLimit(emailKey(email));
-		assertUnderLimit(ipKey(clientIp));
+		assertIpUnderLimit(clientIp);
+		applyEmailBackoff(email);
 	}
 
 	public void recordFailure(String email, String clientIp) {
@@ -36,12 +42,17 @@ public class LoginRateLimiter {
 		bump(ipKey(clientIp));
 	}
 
-	public void reset(String email, String clientIp) {
+	/** Tras login correcto: limpia solo el email. La IP sigue acumulando abusos. */
+	public void resetEmail(String email) {
 		attempts.invalidate(emailKey(email));
-		attempts.invalidate(ipKey(clientIp));
 	}
 
-	/** Compat tests: solo email. */
+	/** @deprecated usar {@link #resetEmail(String)} */
+	@Deprecated
+	public void reset(String email, String clientIp) {
+		resetEmail(email);
+	}
+
 	public void check(String email) {
 		check(email, "unknown");
 	}
@@ -51,14 +62,29 @@ public class LoginRateLimiter {
 	}
 
 	public void reset(String email) {
-		reset(email, "unknown");
+		resetEmail(email);
 	}
 
-	private void assertUnderLimit(String key) {
-		AtomicInteger count = attempts.getIfPresent(key);
-		if (count != null && count.get() >= maxAttempts) {
+	private void assertIpUnderLimit(String clientIp) {
+		AtomicInteger count = attempts.getIfPresent(ipKey(clientIp));
+		if (count != null && count.get() >= maxIpAttempts) {
 			throw new ResponseStatusException(
 					HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos de login. Espera un momento.");
+		}
+	}
+
+	private void applyEmailBackoff(String email) {
+		AtomicInteger count = attempts.getIfPresent(emailKey(email));
+		if (count == null || count.get() <= 0 || baseDelayMs <= 0) {
+			return;
+		}
+		int failures = count.get();
+		long delay = Math.min(maxDelayMs, baseDelayMs * (1L << Math.min(failures - 1, 8)));
+		try {
+			Thread.sleep(delay);
+		} catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Login interrumpido");
 		}
 	}
 

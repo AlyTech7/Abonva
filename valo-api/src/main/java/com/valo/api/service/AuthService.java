@@ -74,7 +74,7 @@ public class AuthService {
 			loginRateLimiter.recordFailure(request.email(), clientIp);
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
 		}
-		loginRateLimiter.reset(request.email(), clientIp);
+		loginRateLimiter.resetEmail(request.email());
 		return tokenFor(user);
 	}
 
