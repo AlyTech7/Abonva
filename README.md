@@ -140,7 +140,7 @@ Guion de clase: ver `DEMO.md`.
 
 - Backend: Java 21 / Spring Boot 4 / Security JWT / JPA / PostgreSQL (Neon)
 - Web: React 19 + TypeScript + Vite
-- Android: Kotlin + Compose + Retrofit
+- Android: Kotlin + ViewBinding + Material 3 + Retrofit
 
 ## Postgres opcional
 
@@ -148,4 +148,4 @@ Guion de clase: ver `DEMO.md`.
 docker compose up -d
 ```
 
-Luego configura el profile Postgres en `application-postgres.properties` (siguiente iteración).
+Activa perfiles (`local,demo`) y define `VALO_DB_PASSWORD` / `VALO_JWT_SECRET`. Sin perfil activo la API no arranca.

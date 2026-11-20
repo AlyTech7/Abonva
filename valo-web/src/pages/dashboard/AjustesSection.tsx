@@ -1,0 +1,117 @@
+import { useDashboard } from "./DashboardContext";
+
+export function AjustesSection() {
+  const {
+    downloadCsv,
+    downloadReport,
+    prefs,
+    saveBudget,
+    budgetInput,
+    setBudgetInput,
+    alertDaysInput,
+    setAlertDaysInput,
+    goalInput,
+    setGoalInput,
+    savingsGoal,
+    activity,
+  } = useDashboard();
+
+  return (
+    <>
+      <div className="view-head">
+        <div>
+          <p className="eyebrow">Control</p>
+          <h1>Ajustes</h1>
+          <p>Presupuesto, meta, exports y actividad reciente.</p>
+        </div>
+        <div className="actions">
+          <button type="button" className="btn-ghost tiny" onClick={downloadCsv}>
+            CSV
+          </button>
+          <button type="button" className="btn-ghost tiny" onClick={downloadReport}>
+            Informe
+          </button>
+        </div>
+      </div>
+
+      <section className="grid-2">
+        <article className="panel">
+          <div className="panel-head">
+            <h2>Preferencias</h2>
+            <span className="muted">{prefs?.currency ?? "EUR"}</span>
+          </div>
+          <form className="create-form" onSubmit={saveBudget}>
+            <label className="muted">
+              Tope mensual (EUR)
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={budgetInput}
+                onChange={(e) => setBudgetInput(e.target.value)}
+              />
+            </label>
+            <label className="muted">
+              Aviso (días antes)
+              <input
+                type="number"
+                min="0"
+                max="30"
+                value={alertDaysInput}
+                onChange={(e) => setAlertDaysInput(e.target.value)}
+              />
+            </label>
+            <label className="muted">
+              Meta de ahorro (EUR/mes)
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={goalInput}
+                onChange={(e) => setGoalInput(e.target.value)}
+              />
+            </label>
+            {savingsGoal && (
+              <div className="goal-box">
+                <div className="signal-meta">
+                  <span>{savingsGoal.onTrack ? "En meta" : "Fuera de meta"}</span>
+                  <span className="mono">{savingsGoal.percent}%</span>
+                </div>
+                <div className="signal-track">
+                  <div
+                    className="signal-fill"
+                    style={{
+                      width: `${savingsGoal.percent}%`,
+                      background: savingsGoal.onTrack ? "var(--signal)" : "var(--warn)",
+                    }}
+                  />
+                </div>
+                <p className="muted tiny-note">{savingsGoal.tip}</p>
+              </div>
+            )}
+            <button className="btn-signal" type="submit">
+              Guardar
+            </button>
+          </form>
+        </article>
+
+        <article className="panel">
+          <div className="panel-head">
+            <h2>Actividad</h2>
+            <span className="muted">{activity.length}</span>
+          </div>
+          <div className="anomaly-list">
+            {activity.length === 0 && <p className="empty-state">Aún no hay eventos.</p>}
+            {activity.slice(0, 10).map((ev) => (
+              <div key={ev.id} className="anomaly medium">
+                <strong>{ev.type}</strong>
+                <span className="sev">{new Date(ev.createdAt).toLocaleString("es-ES")}</span>
+                <p>{ev.message}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      </section>
+    </>
+  );
+}

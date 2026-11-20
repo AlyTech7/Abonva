@@ -1,0 +1,1 @@
+export type NavSection = "radar" | "subs" | "intel" | "hogar" | "ajustes";

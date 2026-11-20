@@ -46,9 +46,9 @@ Checklist calidad:
 ### Entrega 2 — Requisitos y tecnologías (16 oct)
 **Contenido:** RF formales (RF-01…), stack, entornos.  
 **Stack a declarar (el real del repo):**
-- API: Java 21 + Spring Boot + JWT + JPA + H2 (Postgres opcional)
+- API: Java 21 + Spring Boot + JWT + JPA + PostgreSQL
 - Web: React + TypeScript + Vite
-- Android: Kotlin + Jetpack Compose + Retrofit
+- Android: Kotlin + ViewBinding + Material 3 + Retrofit
 
 Checklist:
 - [ ] Cada objetivo de Entrega 1 → al menos 1 requisito

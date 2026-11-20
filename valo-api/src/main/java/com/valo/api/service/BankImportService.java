@@ -37,6 +37,7 @@ public class BankImportService {
 			DateTimeFormatter.ofPattern("dd-MM-yyyy"),
 			DateTimeFormatter.ofPattern("d/M/yyyy"));
 
+	private final int maxCsvChars;
 	private final SubscriptionRepository subscriptions;
 	private final UserAccountRepository users;
 	private final CategoryRepository categories;
@@ -44,11 +45,13 @@ public class BankImportService {
 	private final ActivityService activityService;
 
 	public BankImportService(
+			@org.springframework.beans.factory.annotation.Value("${valo.import.csv.max-chars:200000}") int maxCsvChars,
 			SubscriptionRepository subscriptions,
 			UserAccountRepository users,
 			CategoryRepository categories,
 			SubscriptionService subscriptionService,
 			ActivityService activityService) {
+		this.maxCsvChars = maxCsvChars;
 		this.subscriptions = subscriptions;
 		this.users = users;
 		this.categories = categories;
@@ -57,11 +60,20 @@ public class BankImportService {
 	}
 
 	public List<DetectedRecurring> preview(String csvText) {
+		String csv = requireCsv(csvText);
+		List<Tx> txs = parseLines(csv);
+		return detect(txs);
+	}
+
+	private String requireCsv(String csvText) {
 		if (csvText == null || csvText.isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CSV vacío");
 		}
-		List<Tx> txs = parseLines(csvText);
-		return detect(txs);
+		if (csvText.length() > maxCsvChars) {
+			throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+					"CSV demasiado grande (máx " + maxCsvChars + " caracteres)");
+		}
+		return csvText;
 	}
 
 	@Transactional
