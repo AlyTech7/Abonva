@@ -64,13 +64,17 @@ public class AuthService {
 	}
 
 	public AuthResponse login(LoginRequest request) {
-		loginRateLimiter.check(request.email());
+		return login(request, "unknown");
+	}
+
+	public AuthResponse login(LoginRequest request, String clientIp) {
+		loginRateLimiter.check(request.email(), clientIp);
 		UserAccount user = users.findByEmailIgnoreCase(request.email()).orElse(null);
 		if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-			loginRateLimiter.recordFailure(request.email());
+			loginRateLimiter.recordFailure(request.email(), clientIp);
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
 		}
-		loginRateLimiter.reset(request.email());
+		loginRateLimiter.reset(request.email(), clientIp);
 		return tokenFor(user);
 	}
 

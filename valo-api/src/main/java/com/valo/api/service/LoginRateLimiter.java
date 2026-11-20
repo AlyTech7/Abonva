@@ -1,8 +1,8 @@
 package com.valo.api.service;
 
-import java.time.Instant;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -13,50 +13,70 @@ import org.springframework.web.server.ResponseStatusException;
 public class LoginRateLimiter {
 
 	private final int maxAttempts;
-	private final long windowSeconds;
-	private final Map<String, AttemptWindow> windows = new ConcurrentHashMap<>();
+	private final Cache<String, AtomicInteger> attempts;
 
 	public LoginRateLimiter(
 			@Value("${valo.auth.login.max-attempts:8}") int maxAttempts,
-			@Value("${valo.auth.login.window-seconds:300}") long windowSeconds) {
+			@Value("${valo.auth.login.window-seconds:300}") long windowSeconds,
+			@Value("${valo.auth.login.cache-max-size:10000}") long cacheMaxSize) {
 		this.maxAttempts = maxAttempts;
-		this.windowSeconds = windowSeconds;
+		this.attempts = Caffeine.newBuilder()
+				.maximumSize(cacheMaxSize)
+				.expireAfterWrite(Duration.ofSeconds(Math.max(1, windowSeconds)))
+				.build();
 	}
 
+	public void check(String email, String clientIp) {
+		assertUnderLimit(emailKey(email));
+		assertUnderLimit(ipKey(clientIp));
+	}
+
+	public void recordFailure(String email, String clientIp) {
+		bump(emailKey(email));
+		bump(ipKey(clientIp));
+	}
+
+	public void reset(String email, String clientIp) {
+		attempts.invalidate(emailKey(email));
+		attempts.invalidate(ipKey(clientIp));
+	}
+
+	/** Compat tests: solo email. */
 	public void check(String email) {
-		String key = normalize(email);
-		AttemptWindow window = windows.compute(key, (k, existing) -> {
-			Instant now = Instant.now();
-			if (existing == null || existing.resetAt.isBefore(now)) {
-				return new AttemptWindow(now.plusSeconds(windowSeconds), new AtomicInteger(0));
-			}
-			return existing;
-		});
-		if (window.count.get() >= maxAttempts) {
-			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos de login. Espera un momento.");
-		}
+		check(email, "unknown");
 	}
 
 	public void recordFailure(String email) {
-		String key = normalize(email);
-		windows.compute(key, (k, existing) -> {
-			Instant now = Instant.now();
-			if (existing == null || existing.resetAt.isBefore(now)) {
-				AttemptWindow fresh = new AttemptWindow(now.plusSeconds(windowSeconds), new AtomicInteger(1));
-				return fresh;
+		recordFailure(email, "unknown");
+	}
+
+	public void reset(String email) {
+		reset(email, "unknown");
+	}
+
+	private void assertUnderLimit(String key) {
+		AtomicInteger count = attempts.getIfPresent(key);
+		if (count != null && count.get() >= maxAttempts) {
+			throw new ResponseStatusException(
+					HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos de login. Espera un momento.");
+		}
+	}
+
+	private void bump(String key) {
+		attempts.asMap().compute(key, (k, existing) -> {
+			if (existing == null) {
+				return new AtomicInteger(1);
 			}
-			existing.count.incrementAndGet();
+			existing.incrementAndGet();
 			return existing;
 		});
 	}
 
-	public void reset(String email) {
-		windows.remove(normalize(email));
+	private static String emailKey(String email) {
+		return "email:" + (email == null ? "" : email.trim().toLowerCase());
 	}
 
-	private static String normalize(String email) {
-		return email == null ? "" : email.trim().toLowerCase();
+	private static String ipKey(String ip) {
+		return "ip:" + (ip == null || ip.isBlank() ? "unknown" : ip.trim());
 	}
-
-	private record AttemptWindow(Instant resetAt, AtomicInteger count) {}
 }
