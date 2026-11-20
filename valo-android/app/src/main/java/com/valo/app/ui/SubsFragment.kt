@@ -199,6 +199,7 @@ class SubsFragment : Fragment() {
                     Toast.makeText(requireContext(), "${sub.name} reactivada", Toast.LENGTH_SHORT).show()
                 } else {
                     NetworkModule.api.pause(host.authHeader, sub.id)
+                    com.valo.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
                     Toast.makeText(requireContext(), "${sub.name} pausada", Toast.LENGTH_SHORT).show()
                 }
                 host.refreshAll()
@@ -217,6 +218,7 @@ class SubsFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         NetworkModule.api.cancel(host.authHeader, sub.id)
+                        com.valo.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
                         host.refreshAll {
                             Toast.makeText(requireContext(), "${sub.name} cancelada", Toast.LENGTH_SHORT).show()
                         }
