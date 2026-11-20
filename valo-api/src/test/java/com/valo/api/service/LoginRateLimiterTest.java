@@ -10,15 +10,13 @@ import org.springframework.web.server.ResponseStatusException;
 class LoginRateLimiterTest {
 
 	@Test
-	void emailUsesProgressiveDelayInsteadOfHardBlock() {
-		LoginRateLimiter limiter = new LoginRateLimiter(8, 60, 100, 50, 500);
-		for (int i = 0; i < 4; i++) {
-			limiter.recordFailure("a@b.com", "1.1.1." + i);
-		}
-		long start = System.nanoTime();
-		assertDoesNotThrow(() -> limiter.check("a@b.com", "9.9.9.9"));
-		long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
-		assertTrue(elapsedMs >= 50, "expected progressive delay, got " + elapsedMs + "ms");
+	void emailBackoffReturnsWaitMessageInsteadOfSleeping() {
+		LoginRateLimiter limiter = new LoginRateLimiter(8, 60, 100, 1500, 5000);
+		limiter.recordFailure("a@b.com", "1.1.1.1");
+		ResponseStatusException ex = assertThrows(
+				ResponseStatusException.class, () -> limiter.check("a@b.com", "9.9.9.9"));
+		assertTrue(ex.getReason() != null && ex.getReason().contains("Espera"));
+		assertTrue(ex.getReason().contains("segundos"));
 	}
 
 	@Test

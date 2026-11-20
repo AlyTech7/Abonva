@@ -34,7 +34,7 @@ public class LoginRateLimiter {
 
 	public void check(String email, String clientIp) {
 		assertIpUnderLimit(clientIp);
-		applyEmailBackoff(email);
+		assertEmailBackoff(email);
 	}
 
 	public void recordFailure(String email, String clientIp) {
@@ -73,19 +73,21 @@ public class LoginRateLimiter {
 		}
 	}
 
-	private void applyEmailBackoff(String email) {
+	/**
+	 * En lugar de bloquear el hilo con sleep, responde 429 con el tiempo de espera
+	 * para que el cliente muestre "espera X segundos".
+	 */
+	private void assertEmailBackoff(String email) {
 		AtomicInteger count = attempts.getIfPresent(emailKey(email));
 		if (count == null || count.get() <= 0 || baseDelayMs <= 0) {
 			return;
 		}
 		int failures = count.get();
-		long delay = Math.min(maxDelayMs, baseDelayMs * (1L << Math.min(failures - 1, 8)));
-		try {
-			Thread.sleep(delay);
-		} catch (InterruptedException ex) {
-			Thread.currentThread().interrupt();
-			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Login interrumpido");
-		}
+		long delayMs = Math.min(maxDelayMs, baseDelayMs * (1L << Math.min(failures - 1, 8)));
+		long seconds = Math.max(1, (delayMs + 999) / 1000);
+		throw new ResponseStatusException(
+				HttpStatus.TOO_MANY_REQUESTS,
+				"Espera " + seconds + " segundos antes de reintentar");
 	}
 
 	private void bump(String key) {
