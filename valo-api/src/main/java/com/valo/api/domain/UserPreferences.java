@@ -34,6 +34,10 @@ public class UserPreferences {
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal savingsGoal = new BigDecimal("40.00");
 
+	/** Si es false, Gemini no recibe datos del usuario (solo lógica local). */
+	@Column(nullable = false)
+	private boolean aiConsent = false;
+
 	public Long getId() {
 		return id;
 	}
@@ -80,5 +84,13 @@ public class UserPreferences {
 
 	public void setSavingsGoal(BigDecimal savingsGoal) {
 		this.savingsGoal = savingsGoal;
+	}
+
+	public boolean isAiConsent() {
+		return aiConsent;
+	}
+
+	public void setAiConsent(boolean aiConsent) {
+		this.aiConsent = aiConsent;
 	}
 }

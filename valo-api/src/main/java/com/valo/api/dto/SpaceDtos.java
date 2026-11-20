@@ -44,13 +44,15 @@ public final class SpaceDtos {
 			String currency,
 			int alertDaysBefore,
 			BigDecimal monthlyBudget,
-			BigDecimal savingsGoal) {}
+			BigDecimal savingsGoal,
+			boolean aiConsent) {}
 
 	public record PreferencesRequest(
 			@NotBlank String currency,
 			@NotNull Integer alertDaysBefore,
 			@NotNull @DecimalMin("0.0") BigDecimal monthlyBudget,
-			@NotNull @DecimalMin("0.0") BigDecimal savingsGoal) {}
+			@NotNull @DecimalMin("0.0") BigDecimal savingsGoal,
+			Boolean aiConsent) {}
 
 	public record SettlementLine(
 			String fromMember,

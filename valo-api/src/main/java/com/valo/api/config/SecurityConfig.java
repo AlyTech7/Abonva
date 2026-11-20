@@ -49,7 +49,13 @@ public class SecurityConfig {
 				.cors(Customizer.withDefaults())
 				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/api/auth/**", "/api/health").permitAll()
+						.requestMatchers(
+								"/api/auth/**",
+								"/api/health",
+								"/v3/api-docs/**",
+								"/swagger-ui/**",
+								"/swagger-ui.html")
+						.permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.anyRequest().authenticated())
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

@@ -57,6 +57,7 @@ public class AuthService {
 		prefs.setCurrency("EUR");
 		prefs.setAlertDaysBefore(3);
 		prefs.setMonthlyBudget(new BigDecimal("200.00"));
+		prefs.setAiConsent(false);
 		preferences.save(prefs);
 		spaceService.ensurePersonalSpace(user);
 

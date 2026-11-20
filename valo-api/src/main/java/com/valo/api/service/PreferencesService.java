@@ -39,6 +39,9 @@ public class PreferencesService {
 		prefs.setAlertDaysBefore(Math.max(0, Math.min(30, request.alertDaysBefore())));
 		prefs.setMonthlyBudget(request.monthlyBudget());
 		prefs.setSavingsGoal(request.savingsGoal());
+		if (request.aiConsent() != null) {
+			prefs.setAiConsent(request.aiConsent());
+		}
 		preferences.save(prefs);
 		return toResponse(prefs);
 	}
@@ -49,6 +52,7 @@ public class PreferencesService {
 		prefs.setAlertDaysBefore(3);
 		prefs.setMonthlyBudget(new BigDecimal("200.00"));
 		prefs.setSavingsGoal(new BigDecimal("40.00"));
+		prefs.setAiConsent(false);
 		prefs.setUser(users.findById(userId).orElseThrow());
 		return prefs;
 	}
@@ -56,6 +60,10 @@ public class PreferencesService {
 	private PreferencesResponse toResponse(UserPreferences prefs) {
 		BigDecimal goal = prefs.getSavingsGoal() != null ? prefs.getSavingsGoal() : new BigDecimal("40.00");
 		return new PreferencesResponse(
-				prefs.getCurrency(), prefs.getAlertDaysBefore(), prefs.getMonthlyBudget(), goal);
+				prefs.getCurrency(),
+				prefs.getAlertDaysBefore(),
+				prefs.getMonthlyBudget(),
+				goal,
+				prefs.isAiConsent());
 	}
 }

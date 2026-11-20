@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ActivityEventRepository extends JpaRepository<ActivityEvent, Long> {
 	List<ActivityEvent> findTop20ByUserIdOrderByCreatedAtDesc(Long userId);
+
+	void deleteByUserId(Long userId);
 }

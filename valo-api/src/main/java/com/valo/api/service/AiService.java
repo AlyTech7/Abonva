@@ -10,6 +10,7 @@ import com.valo.api.dto.DashboardDtos.CutRecommendation;
 import com.valo.api.repository.AiInteractionRepository;
 import com.valo.api.repository.SubscriptionRepository;
 import com.valo.api.repository.UserAccountRepository;
+import com.valo.api.repository.UserPreferencesRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
@@ -26,6 +27,7 @@ public class AiService {
 	private final SubscriptionRepository subscriptions;
 	private final AiInteractionRepository interactions;
 	private final UserAccountRepository users;
+	private final UserPreferencesRepository preferences;
 	private final GeminiClient gemini;
 	private final boolean enabled;
 
@@ -33,13 +35,21 @@ public class AiService {
 			SubscriptionRepository subscriptions,
 			AiInteractionRepository interactions,
 			UserAccountRepository users,
+			UserPreferencesRepository preferences,
 			GeminiClient gemini,
 			@Value("${valo.ai.enabled:true}") boolean enabled) {
 		this.subscriptions = subscriptions;
 		this.interactions = interactions;
 		this.users = users;
+		this.preferences = preferences;
 		this.gemini = gemini;
 		this.enabled = enabled;
+	}
+
+	private boolean mayCallGemini(Long userId) {
+		return enabled
+				&& gemini.isConfigured()
+				&& preferences.findByUserId(userId).map(p -> p.isAiConsent()).orElse(false);
 	}
 
 	@Transactional
@@ -54,7 +64,7 @@ public class AiService {
 		String summary = "He analizado tu radar de cobros. Si aplicas estos 3 cortes, recuperas "
 				+ saving + " EUR/mes sin tocar lo esencial.";
 
-		if (enabled && gemini.isConfigured()) {
+		if (mayCallGemini(userId)) {
 			String context = contextBlock(active);
 			String geminiText = gemini.generate(
 					"Eres Valo, copiloto financiero de suscripciones. Responde en español, breve y accionable.",
@@ -81,7 +91,7 @@ public class AiService {
 		String engine = "local";
 		String reply = null;
 
-		if (enabled && gemini.isConfigured()) {
+		if (mayCallGemini(userId)) {
 			String geminiText = gemini.generate(
 					"Eres Valo, copiloto de gastos recurrentes. Responde en español en máximo 80 palabras. Sé concreto con euros.",
 					"Contexto del usuario:\n" + contextBlock(active) + "\nGasto mensual estimado: " + monthly
