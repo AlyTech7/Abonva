@@ -189,7 +189,8 @@ public class SubscriptionService {
 				}
 				sub.setPayer(users.findById(request.payerId()).orElseThrow());
 			} else if (sub.getPayer() == null) {
-				sub.setPayer(space.getOwner());
+				// Pagador por defecto: quien crea/edita la suscripción, no el owner del espacio.
+				sub.setPayer(user);
 			}
 		} else {
 			sub.setSpace(null);
