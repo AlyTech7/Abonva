@@ -96,16 +96,28 @@ public class SpaceService {
 		if ("PERSONAL".equalsIgnoreCase(space.getKind())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se invitan miembros a un espacio PERSONAL");
 		}
-		UserAccount invitee = users.findByEmailIgnoreCase(request.email())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no registrado"));
-		if (invitee.getId().equals(userId)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No puedes invitarte a ti mismo");
-		}
-		if (members.existsBySpaceIdAndUserId(spaceId, invitee.getId())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya es miembro o tiene invitación pendiente");
-		}
 		if (request.sharePercent().compareTo(HUNDRED) > 0 || request.sharePercent().signum() < 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Porcentaje inválido");
+		}
+
+		// Respuesta genérica: no revelar si el email existe.
+		UserAccount invitee = users.findByEmailIgnoreCase(request.email()).orElse(null);
+		if (invitee == null || invitee.getId().equals(userId)) {
+			return toResponse(space);
+		}
+
+		var existing = members.findBySpaceIdAndUserId(spaceId, invitee.getId());
+		if (existing.isPresent()) {
+			SpaceMember member = existing.get();
+			if (member.getStatus() == MemberStatus.ACTIVE || member.getStatus() == MemberStatus.PENDING) {
+				throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya es miembro o tiene invitación pendiente");
+			}
+			// Reinvitar tras DECLINED
+			member.setStatus(MemberStatus.PENDING);
+			member.setRole(request.role() == SpaceRole.OWNER ? SpaceRole.EDITOR : request.role());
+			member.setSharePercent(request.sharePercent());
+			members.save(member);
+			return toResponse(space);
 		}
 
 		SpaceMember member = new SpaceMember();
@@ -204,35 +216,87 @@ public class SpaceService {
 				.map(this::toMember)
 				.toList();
 
-		BigDecimal total = subscriptions.findBySpaceIdAndStatusIn(spaceId, BILLABLE).stream()
+		List<Subscription> spaceSubs = subscriptions.findBySpaceIdAndStatusIn(spaceId, BILLABLE);
+		BigDecimal total = spaceSubs.stream()
 				.map(this::monthly)
 				.reduce(BigDecimal.ZERO, BigDecimal::add)
 				.setScale(2, RoundingMode.HALF_UP);
 
-		List<SettlementLine> transfers = new ArrayList<>();
-		String ownerName = space.getOwner().getDisplayName();
+		Map<Long, String> names = activeMembers.stream()
+				.collect(Collectors.toMap(MemberResponse::userId, MemberResponse::displayName));
+		Map<Long, BigDecimal> fairShare = new java.util.HashMap<>();
+		Map<Long, BigDecimal> paid = new java.util.HashMap<>();
 		for (MemberResponse m : activeMembers) {
-			if (m.userId().equals(space.getOwner().getId())) {
-				continue;
+			fairShare.put(m.userId(), total.multiply(m.sharePercent())
+					.divide(HUNDRED, 2, RoundingMode.HALF_UP));
+			paid.put(m.userId(), BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+		}
+
+		Long ownerId = space.getOwner().getId();
+		for (Subscription sub : spaceSubs) {
+			Long payerId = sub.getPayer() != null ? sub.getPayer().getId() : ownerId;
+			if (!paid.containsKey(payerId)) {
+				payerId = ownerId;
 			}
-			BigDecimal due = total.multiply(m.sharePercent())
-					.divide(HUNDRED, 2, RoundingMode.HALF_UP);
-			if (due.compareTo(BigDecimal.ZERO) > 0) {
+			paid.merge(payerId, monthly(sub), BigDecimal::add);
+		}
+
+		// Balance = pagó − le corresponde; positivo = le deben, negativo = debe.
+		Map<Long, BigDecimal> balance = new java.util.HashMap<>();
+		for (Long id : fairShare.keySet()) {
+			balance.put(id, paid.getOrDefault(id, BigDecimal.ZERO)
+					.subtract(fairShare.get(id))
+					.setScale(2, RoundingMode.HALF_UP));
+		}
+
+		List<SettlementLine> transfers = new ArrayList<>();
+		List<Map.Entry<Long, BigDecimal>> debtors = balance.entrySet().stream()
+				.filter(e -> e.getValue().signum() < 0)
+				.sorted(Comparator.comparing(e -> e.getValue()))
+				.toList();
+		List<Map.Entry<Long, BigDecimal>> creditors = balance.entrySet().stream()
+				.filter(e -> e.getValue().signum() > 0)
+				.sorted(Comparator.comparing((Map.Entry<Long, BigDecimal> e) -> e.getValue()).reversed())
+				.toList();
+
+		int i = 0;
+		int j = 0;
+		java.util.HashMap<Long, BigDecimal> remainingDebt = new java.util.HashMap<>();
+		java.util.HashMap<Long, BigDecimal> remainingCredit = new java.util.HashMap<>();
+		debtors.forEach(e -> remainingDebt.put(e.getKey(), e.getValue().negate()));
+		creditors.forEach(e -> remainingCredit.put(e.getKey(), e.getValue()));
+		List<Long> debtorIds = new ArrayList<>(remainingDebt.keySet());
+		List<Long> creditorIds = new ArrayList<>(remainingCredit.keySet());
+		while (i < debtorIds.size() && j < creditorIds.size()) {
+			Long d = debtorIds.get(i);
+			Long c = creditorIds.get(j);
+			BigDecimal owe = remainingDebt.get(d);
+			BigDecimal credit = remainingCredit.get(c);
+			BigDecimal amount = owe.min(credit).setScale(2, RoundingMode.HALF_UP);
+			if (amount.signum() > 0) {
 				transfers.add(new SettlementLine(
-						m.displayName(),
-						ownerName,
-						due,
-						m.sharePercent() + "% de " + total + " EUR (solo subs del espacio)"));
+						names.get(d),
+						names.get(c),
+						amount,
+						"Compensa según % y quién pagó (payerId)"));
+				remainingDebt.put(d, owe.subtract(amount));
+				remainingCredit.put(c, credit.subtract(amount));
+			}
+			if (remainingDebt.get(d).signum() <= 0) {
+				i++;
+			}
+			if (remainingCredit.get(c).signum() <= 0) {
+				j++;
 			}
 		}
 		transfers.sort(Comparator.comparing(SettlementLine::amount).reversed());
 
 		String narrative = total.signum() == 0
-				? "No hay suscripciones asignadas a este espacio (spaceId). Asigna cobros compartidos al hogar."
+				? "No hay suscripciones asignadas a este espacio. Asigna cobros compartidos al hogar."
 				: transfers.isEmpty()
-						? "No hay transferencias: solo hay un pagador activo o el % del resto es 0."
-						: "Liquidación del mes: el owner adelanta " + total
-								+ " EUR de suscripciones del espacio. Los miembros ACTIVE reembolsan según su %.";
+						? "No hay transferencias: cada uno ya pagó lo que le corresponde."
+						: "Liquidación según sharePercent y payerId de cada suscripción del espacio. Total "
+								+ total + " EUR.";
 
 		return new SettlementResponse(space.getId(), space.getName(), total, activeMembers, transfers, narrative);
 	}

@@ -33,6 +33,11 @@ public class Subscription {
 	@JoinColumn(name = "space_id")
 	private Space space;
 
+	/** Quién adelanta el cobro dentro del espacio (por defecto el owner del espacio). */
+	@ManyToOne
+	@JoinColumn(name = "payer_id")
+	private UserAccount payer;
+
 	@Column(nullable = false, length = 120)
 	private String name;
 
@@ -104,6 +109,14 @@ public class Subscription {
 
 	public void setSpace(Space space) {
 		this.space = space;
+	}
+
+	public UserAccount getPayer() {
+		return payer;
+	}
+
+	public void setPayer(UserAccount payer) {
+		this.payer = payer;
 	}
 
 	public String getName() {

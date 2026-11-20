@@ -76,6 +76,7 @@ public class CatalogService {
 						categoryId,
 						null,
 						null,
+						null,
 						SubscriptionStatus.ACTIVE,
 						"Alta desde plantilla " + tpl.code()));
 		activityService.log(userId, "TEMPLATE_APPLY", "Plantilla: " + tpl.name());

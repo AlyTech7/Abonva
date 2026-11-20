@@ -180,8 +180,20 @@ public class SubscriptionService {
 				throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a ese espacio");
 			}
 			sub.setSpace(space);
+			if (request.payerId() != null) {
+				boolean payerOk = spaceMembers.findBySpaceIdAndUserId(space.getId(), request.payerId())
+						.map(m -> m.getStatus() == MemberStatus.ACTIVE)
+						.orElse(false);
+				if (!payerOk) {
+					throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "payerId debe ser miembro ACTIVE del espacio");
+				}
+				sub.setPayer(users.findById(request.payerId()).orElseThrow());
+			} else if (sub.getPayer() == null) {
+				sub.setPayer(space.getOwner());
+			}
 		} else {
 			sub.setSpace(null);
+			sub.setPayer(null);
 		}
 	}
 
@@ -205,6 +217,7 @@ public class SubscriptionService {
 				sub.getPaymentMethod() != null ? sub.getPaymentMethod().getId() : null,
 				sub.getPaymentMethod() != null ? sub.getPaymentMethod().getLabel() : null,
 				sub.getSpace() != null ? sub.getSpace().getId() : null,
+				sub.getPayer() != null ? sub.getPayer().getId() : null,
 				sub.getStatus(),
 				sub.getNotes(),
 				MoneyMath.toMonthly(sub.getPrice(), sub.getBillingPeriod()),

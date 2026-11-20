@@ -19,6 +19,7 @@ public final class SubscriptionDtos {
 			Long categoryId,
 			Long paymentMethodId,
 			Long spaceId,
+			Long payerId,
 			SubscriptionStatus status,
 			String notes) {}
 
@@ -34,6 +35,7 @@ public final class SubscriptionDtos {
 			Long paymentMethodId,
 			String paymentMethodLabel,
 			Long spaceId,
+			Long payerId,
 			SubscriptionStatus status,
 			String notes,
 			BigDecimal monthlyEquivalent,

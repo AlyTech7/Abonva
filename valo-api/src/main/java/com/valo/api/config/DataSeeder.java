@@ -97,10 +97,12 @@ public class DataSeeder implements CommandLineRunner {
 
 	private void assignShared(Long ownerId, Long spaceId, List<String> names) {
 		Space space = spaces.findById(spaceId).orElseThrow();
+		UserAccount owner = users.findById(ownerId).orElseThrow();
 		subscriptions.findByUserIdOrderByNextBillingDateAsc(ownerId).stream()
 				.filter(s -> names.contains(s.getName()))
 				.forEach(s -> {
 					s.setSpace(space);
+					s.setPayer(owner);
 					subscriptions.save(s);
 				});
 	}

@@ -109,6 +109,38 @@ class SpaceSettlementTest {
 	}
 
 	@Test
+	void settleUsesPayerNotOnlyOwner() {
+		SpaceResponse home = spaceService.create(owner.getId(), new SpaceRequest("Piso", "HOME"));
+		spaceService.inviteMember(owner.getId(), home.id(),
+				new MemberRequest(mate.getEmail(), SpaceRole.EDITOR, new BigDecimal("50.00")));
+		spaceService.acceptInvite(mate.getId(), home.id());
+
+		Subscription shared = sub(owner, "Netflix", "20.00");
+		shared.setSpace(spaces.findById(home.id()).orElseThrow());
+		shared.setPayer(mate);
+		subscriptions.save(shared);
+
+		SettlementResponse settle = spaceService.settle(owner.getId(), home.id());
+		assertEquals(new BigDecimal("20.00"), settle.totalMonthly());
+		assertEquals(1, settle.transfers().size());
+		assertEquals("Owner", settle.transfers().getFirst().fromMember());
+		assertEquals("Mate", settle.transfers().getFirst().toMember());
+		assertEquals(new BigDecimal("10.00"), settle.transfers().getFirst().amount());
+	}
+
+	@Test
+	void canReinviteAfterDecline() {
+		SpaceResponse home = spaceService.create(owner.getId(), new SpaceRequest("Piso", "HOME"));
+		spaceService.inviteMember(owner.getId(), home.id(),
+				new MemberRequest(mate.getEmail(), SpaceRole.EDITOR, new BigDecimal("50.00")));
+		spaceService.declineInvite(mate.getId(), home.id());
+		spaceService.inviteMember(owner.getId(), home.id(),
+				new MemberRequest(mate.getEmail(), SpaceRole.EDITOR, new BigDecimal("40.00")));
+		assertEquals(MemberStatus.PENDING,
+				members.findBySpaceIdAndUserId(home.id(), mate.getId()).orElseThrow().getStatus());
+	}
+
+	@Test
 	void sharesMustSumTo100() {
 		SpaceResponse home = spaceService.create(owner.getId(), new SpaceRequest("Piso", "HOME"));
 		spaceService.inviteMember(owner.getId(), home.id(),
