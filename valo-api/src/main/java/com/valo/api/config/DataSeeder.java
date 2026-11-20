@@ -5,6 +5,7 @@ import com.valo.api.domain.Category;
 import com.valo.api.domain.ChargeRecord;
 import com.valo.api.domain.PaymentMethod;
 import com.valo.api.domain.PriceHistory;
+import com.valo.api.domain.Space;
 import com.valo.api.domain.SpaceRole;
 import com.valo.api.domain.Subscription;
 import com.valo.api.domain.SubscriptionStatus;
@@ -17,6 +18,7 @@ import com.valo.api.repository.CategoryRepository;
 import com.valo.api.repository.ChargeRecordRepository;
 import com.valo.api.repository.PaymentMethodRepository;
 import com.valo.api.repository.PriceHistoryRepository;
+import com.valo.api.repository.SpaceRepository;
 import com.valo.api.repository.SubscriptionRepository;
 import com.valo.api.repository.UserAccountRepository;
 import com.valo.api.repository.UserPreferencesRepository;
@@ -25,11 +27,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Solo activo con perfil {@code demo}. Nunca en producción sin ese perfil. */
 @Component
+@Profile("demo")
+@Order(2)
 public class DataSeeder implements CommandLineRunner {
 
 	private final UserAccountRepository users;
@@ -39,6 +46,7 @@ public class DataSeeder implements CommandLineRunner {
 	private final SubscriptionRepository subscriptions;
 	private final PriceHistoryRepository priceHistory;
 	private final ChargeRecordRepository charges;
+	private final SpaceRepository spaces;
 	private final PasswordEncoder passwordEncoder;
 	private final SpaceService spaceService;
 
@@ -50,6 +58,7 @@ public class DataSeeder implements CommandLineRunner {
 			SubscriptionRepository subscriptions,
 			PriceHistoryRepository priceHistory,
 			ChargeRecordRepository charges,
+			SpaceRepository spaces,
 			PasswordEncoder passwordEncoder,
 			SpaceService spaceService) {
 		this.users = users;
@@ -59,6 +68,7 @@ public class DataSeeder implements CommandLineRunner {
 		this.subscriptions = subscriptions;
 		this.priceHistory = priceHistory;
 		this.charges = charges;
+		this.spaces = spaces;
 		this.passwordEncoder = passwordEncoder;
 		this.spaceService = spaceService;
 	}
@@ -66,8 +76,6 @@ public class DataSeeder implements CommandLineRunner {
 	@Override
 	@Transactional
 	public void run(String... args) {
-		seedCategories();
-
 		UserAccount demo = users.findByEmailIgnoreCase("demo@valo.app").orElseGet(this::createDemoUser);
 		UserAccount mate = users.findByEmailIgnoreCase("piso@valo.app").orElseGet(this::createMateUser);
 
@@ -78,11 +86,23 @@ public class DataSeeder implements CommandLineRunner {
 				.anyMatch(s -> "HOME".equalsIgnoreCase(s.kind()));
 		if (!hasHome) {
 			SpaceResponse home = spaceService.create(demo.getId(), new SpaceRequest("Piso Centro", "HOME"));
-			spaceService.addMember(
+			spaceService.inviteMember(
 					demo.getId(),
 					home.id(),
 					new MemberRequest("piso@valo.app", SpaceRole.EDITOR, new BigDecimal("50.00")));
+			spaceService.acceptInvite(mate.getId(), home.id());
+			assignShared(demo.getId(), home.id(), List.of("Netflix", "Spotify", "Gym FitPro", "Disney+"));
 		}
+	}
+
+	private void assignShared(Long ownerId, Long spaceId, List<String> names) {
+		Space space = spaces.findById(spaceId).orElseThrow();
+		subscriptions.findByUserIdOrderByNextBillingDateAsc(ownerId).stream()
+				.filter(s -> names.contains(s.getName()))
+				.forEach(s -> {
+					s.setSpace(space);
+					subscriptions.save(s);
+				});
 	}
 
 	private UserAccount createDemoUser() {
@@ -136,24 +156,6 @@ public class DataSeeder implements CommandLineRunner {
 		prefs.setSavingsGoal(new BigDecimal("30.00"));
 		preferences.save(prefs);
 		return mate;
-	}
-
-	private void seedCategories() {
-		upsert("Streaming", "#FF4D4D");
-		upsert("Música", "#B6FF3B");
-		upsert("Cloud", "#5AD1FF");
-		upsert("Salud", "#FFB020");
-		upsert("Productividad", "#E8EEF6");
-		upsert("Hogar", "#8B9BB0");
-	}
-
-	private void upsert(String name, String color) {
-		categories.findByNameIgnoreCase(name).orElseGet(() -> {
-			Category c = new Category();
-			c.setName(name);
-			c.setColor(color);
-			return categories.save(c);
-		});
 	}
 
 	private PaymentMethod pm(UserAccount user, String label, String brand, String lastFour) {

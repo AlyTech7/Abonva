@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="76dp"
+    android:paddingHorizontal="14dp">
+
+    <TextView
+        android:id="@+id/providerInitial"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_valo_provider"
+        android:gravity="center"
+        android:text="N"
+        android:textColor="@color/valo_text"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/providerName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Netflix"
+        android:textColor="@color/valo_text"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/providerMeta"
+        app:layout_constraintEnd_toStartOf="@id/monthlyPrice"
+        app:layout_constraintStart_toEndOf="@id/providerInitial"
+        app:layout_constraintTop_toTopOf="@id/providerInitial"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/providerMeta"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Entretenimiento · 18 oct"
+        android:textColor="@color/valo_text_muted"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toBottomOf="@id/providerInitial"
+        app:layout_constraintEnd_toStartOf="@id/monthlyPrice"
+        app:layout_constraintStart_toEndOf="@id/providerInitial"
+        app:layout_constraintTop_toBottomOf="@id/providerName" />
+
+    <TextView
+        android:id="@+id/monthlyPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:text="15,99 €"
+        android:textColor="@color/valo_money"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/valo_line_soft"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/providerName" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -24,6 +24,7 @@ export type Subscription = {
   categoryId: number | null;
   paymentMethodId: number | null;
   paymentMethodLabel: string | null;
+  spaceId: number | null;
   status: string;
   notes: string | null;
   monthlyEquivalent: number;
@@ -98,6 +99,7 @@ export type SpaceMember = {
   email: string;
   displayName: string;
   role: string;
+  status?: string;
   sharePercent: number;
 };
 
@@ -197,8 +199,17 @@ export type SubscriptionInput = {
   nextBillingDate: string;
   categoryId?: number | null;
   paymentMethodId?: number | null;
+  spaceId?: number | null;
   status?: string;
   notes?: string | null;
+};
+
+export type BankDetected = {
+  merchant: string;
+  typicalAmount: number;
+  occurrences: number;
+  lastSeen: string;
+  nextLikelyDate: string;
 };
 
 function authHeaders(): HeadersInit {
@@ -248,6 +259,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  updateSubscription: (id: number, body: SubscriptionInput) =>
+    request<Subscription>(`/api/subscriptions/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
   deleteSubscription: (id: number) =>
     request<void>(`/api/subscriptions/${id}`, { method: "DELETE" }),
   pauseSubscription: (id: number) =>
@@ -260,6 +276,8 @@ export const api = {
   charges: () => request<Charge[]>("/api/charges"),
   markChargePaid: (id: number) =>
     request<Charge>(`/api/charges/${id}/paid`, { method: "POST", body: "{}" }),
+  markChargePending: (id: number) =>
+    request<Charge>(`/api/charges/${id}/pending`, { method: "POST", body: "{}" }),
   priceHistory: (id: number) => request<PriceHistory>(`/api/subscriptions/${id}/price-history`),
   insights: () => request<Insights>("/api/insights"),
   activity: () =>
@@ -302,6 +320,20 @@ export const api = {
     request<Space>(`/api/spaces/${spaceId}/members`, {
       method: "POST",
       body: JSON.stringify({ email, role, sharePercent }),
+    }),
+  acceptSpaceInvite: (spaceId: number) =>
+    request<Space>(`/api/spaces/${spaceId}/accept`, { method: "POST", body: "{}" }),
+  declineSpaceInvite: (spaceId: number) =>
+    request<void>(`/api/spaces/${spaceId}/decline`, { method: "POST", body: "{}" }),
+  previewBankCsv: (csv: string) =>
+    request<BankDetected[]>("/api/import/bank-csv/preview", {
+      method: "POST",
+      body: JSON.stringify({ csv }),
+    }),
+  importBankCsv: (csv: string) =>
+    request<Subscription[]>("/api/import/bank-csv", {
+      method: "POST",
+      body: JSON.stringify({ csv }),
     }),
   preferences: () => request<Preferences>("/api/preferences"),
   updatePreferences: (body: Preferences) =>

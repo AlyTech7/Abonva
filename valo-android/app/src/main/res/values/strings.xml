@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VALO</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_subs">Subs</string>
+    <string name="nav_intel">Intel</string>
+    <string name="nav_hogar">Hogar</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="content_description_notifications">Notificaciones</string>
+    <string name="content_description_add">Añadir</string>
+    <string name="content_description_profile">Perfil</string>
 </resources>

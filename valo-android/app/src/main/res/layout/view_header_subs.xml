@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_valo_dark_header"
+    android:minHeight="@dimen/valo_header_height"
+    android:paddingStart="@dimen/valo_screen_padding"
+    android:paddingTop="24dp"
+    android:paddingEnd="@dimen/valo_screen_padding"
+    android:paddingBottom="28dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toStartOf="@id/addSubscriptionButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            style="@style/TextAppearance.Valo.Kicker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VALO / CONTROL"
+            android:textColor="@color/valo_blue" />
+
+        <TextView
+            style="@style/TextAppearance.Valo.PageTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Suscripciones" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Radar de cobros recurrentes"
+            android:textColor="@color/valo_text_on_dark_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/addSubscriptionButton"
+        style="@style/Widget.Material3.Button.Icon"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:contentDescription="@string/content_description_add"
+        app:backgroundTint="@color/valo_mint"
+        app:cornerRadius="23dp"
+        app:icon="@drawable/ic_plus"
+        app:iconTint="@color/valo_ink"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

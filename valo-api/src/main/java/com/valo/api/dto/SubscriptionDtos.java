@@ -18,6 +18,7 @@ public final class SubscriptionDtos {
 			@NotNull LocalDate nextBillingDate,
 			Long categoryId,
 			Long paymentMethodId,
+			Long spaceId,
 			SubscriptionStatus status,
 			String notes) {}
 
@@ -32,6 +33,7 @@ public final class SubscriptionDtos {
 			Long categoryId,
 			Long paymentMethodId,
 			String paymentMethodLabel,
+			Long spaceId,
 			SubscriptionStatus status,
 			String notes,
 			BigDecimal monthlyEquivalent,

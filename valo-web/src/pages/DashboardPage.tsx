@@ -11,6 +11,7 @@ import {
   type Dashboard,
   type Insights,
   type ParsedInvoice,
+  type PaymentMethod,
   type Preferences,
   type PriceHistory,
   type Settlement,
@@ -27,7 +28,9 @@ import {
   severityLabel,
   statusLabel,
 } from "../lib/format";
+import { ImportBankPanel } from "./dashboard/ImportBankPanel";
 import "./dashboard.css";
+import "./dashboard-elevate.css";
 
 function tomorrow() {
   const d = new Date();
@@ -48,11 +51,13 @@ export function DashboardPage() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [subs, setSubs] = useState<Subscription[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [crisis, setCrisis] = useState<CrisisPlan | null>(null);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [budgetInput, setBudgetInput] = useState("180");
   const [alertDaysInput, setAlertDaysInput] = useState("3");
   const [goalInput, setGoalInput] = useState("45");
@@ -191,10 +196,11 @@ export function DashboardPage() {
     billingPeriod: "MONTHLY",
     nextBillingDate: tomorrow(),
     categoryId: "",
+    paymentMethodId: "",
   });
 
   const reload = useCallback(async () => {
-    const [d, s, c, a, sp, pr, al, ch, ins, act, cal, hb, ren, cats, rem, dig, wl, sg, tpl, rw, bm] =
+    const [d, s, c, a, sp, pr, al, ch, ins, act, cal, hb, ren, cats, rem, dig, wl, sg, tpl, rw, bm, pm] =
       await Promise.all([
         api.dashboard(),
         api.subscriptions(),
@@ -217,6 +223,7 @@ export function DashboardPage() {
         api.templates(),
         api.runway(),
         api.benchmark(),
+        api.paymentMethods(),
       ]);
     setDashboard(d);
     setSubs(s);
@@ -239,6 +246,7 @@ export function DashboardPage() {
     setTemplates(tpl);
     setRunway(rw);
     setBenchmark(bm);
+    setPaymentMethods(pm);
     setBudgetInput(String(pr.monthlyBudget));
     setAlertDaysInput(String(pr.alertDaysBefore));
     setGoalInput(String(pr.savingsGoal));
@@ -312,19 +320,48 @@ export function DashboardPage() {
     e.preventDefault();
     setError(null);
     try {
-      await api.createSubscription({
+      const payload = {
         name: form.name,
         price: Number(form.price),
         billingPeriod: form.billingPeriod,
         nextBillingDate: form.nextBillingDate,
         categoryId: form.categoryId ? Number(form.categoryId) : null,
-        status: "ACTIVE",
-      });
-      setForm((f) => ({ ...f, name: "", price: "9.99" }));
+        paymentMethodId: form.paymentMethodId ? Number(form.paymentMethodId) : null,
+        status: "ACTIVE" as const,
+      };
+      if (editingId != null) {
+        await api.updateSubscription(editingId, payload);
+        flash("Suscripción actualizada");
+      } else {
+        await api.createSubscription(payload);
+        flash("Suscripción añadida");
+      }
+      setEditingId(null);
+      setForm((f) => ({
+        ...f,
+        name: "",
+        price: "9.99",
+        categoryId: "",
+        paymentMethodId: "",
+        nextBillingDate: tomorrow(),
+      }));
       await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo crear");
+      setError(err instanceof Error ? err.message : "No se pudo guardar");
     }
+  }
+
+  function startEdit(sub: Subscription) {
+    setEditingId(sub.id);
+    setForm({
+      name: sub.name,
+      price: String(sub.price),
+      billingPeriod: sub.billingPeriod,
+      nextBillingDate: sub.nextBillingDate?.slice(0, 10) || tomorrow(),
+      categoryId: sub.categoryId?.toString() ?? "",
+      paymentMethodId: sub.paymentMethodId?.toString() ?? "",
+    });
+    setSection("subs");
   }
 
   async function onDelete(id: number) {
@@ -442,6 +479,7 @@ export function DashboardPage() {
         categoryId:
           categories.find((c) => c.name.toLowerCase() === result.categoryHint.toLowerCase())?.id.toString() ??
           "",
+        paymentMethodId: "",
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Parseo falló");
@@ -807,6 +845,14 @@ export function DashboardPage() {
                   </div>
                 </div>
 
+                <ImportBankPanel
+                  onImported={async () => {
+                    await reload();
+                  }}
+                  onError={setError}
+                  onOk={setSuccess}
+                />
+
                 <section className="panel">
                   <div className="panel-head">
                     <h2>Listado</h2>
@@ -882,6 +928,9 @@ export function DashboardPage() {
                         <details className="row-menu">
                           <summary>Acciones</summary>
                           <div className="menu-panel">
+                            <button type="button" onClick={() => startEdit(s)}>
+                              Editar
+                            </button>
                             <button type="button" onClick={() => onPin(s.id)}>
                               {s.pinned ? "Desfijar" : "Fijar"}
                             </button>
@@ -1000,9 +1049,40 @@ export function DashboardPage() {
                           </option>
                         ))}
                       </select>
+                      <select
+                        value={form.paymentMethodId}
+                        onChange={(e) => setForm({ ...form, paymentMethodId: e.target.value })}
+                      >
+                        <option value="">Sin método de pago</option>
+                        {paymentMethods.map((pm) => (
+                          <option key={pm.id} value={pm.id}>
+                            {pm.label}
+                            {pm.lastFour ? ` ····${pm.lastFour}` : ""}
+                          </option>
+                        ))}
+                      </select>
                       <button className="btn-signal" type="submit">
-                        Añadir
+                        {editingId != null ? "Guardar cambios" : "Añadir"}
                       </button>
+                      {editingId != null && (
+                        <button
+                          className="btn-ghost"
+                          type="button"
+                          onClick={() => {
+                            setEditingId(null);
+                            setForm((f) => ({
+                              ...f,
+                              name: "",
+                              price: "9.99",
+                              categoryId: "",
+                              paymentMethodId: "",
+                              nextBillingDate: tomorrow(),
+                            }));
+                          }}
+                        >
+                          Cancelar edición
+                        </button>
+                      )}
                     </form>
                   </article>
 
@@ -1036,6 +1116,22 @@ export function DashboardPage() {
                           <span className="sev">{statusLabel(c.status)}</span>
                           <p>
                             {c.chargeDate}{" "}
+                            {c.status === "PAID" ? (
+                              <button
+                                type="button"
+                                className="btn-ghost tiny"
+                                onClick={async () => {
+                                  try {
+                                    await api.markChargePending(c.id);
+                                    await reload();
+                                  } catch (err) {
+                                    setError(err instanceof Error ? err.message : "Error");
+                                  }
+                                }}
+                              >
+                                Marcar pendiente
+                              </button>
+                            ) : null}
                             {c.status !== "PAID" && (
                               <button type="button" className="link-ok" onClick={() => markPaid(c.id)}>
                                 Marcar pagado

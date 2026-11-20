@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import "./landing.css";
 
 const blips = [
-  { name: "Netflix", day: "Mañana", amount: "15,99 €", angle: 38, dist: 62 },
-  { name: "Gym", day: "3d", amount: "29,90 €", angle: 118, dist: 48 },
-  { name: "Spotify", day: "5d", amount: "10,99 €", angle: 210, dist: 70 },
-  { name: "Adobe", day: "12d", amount: "59,99 €", angle: 295, dist: 55 },
+  { name: "Netflix", angle: 38, dist: 62 },
+  { name: "Gym", angle: 118, dist: 48 },
+  { name: "Spotify", angle: 210, dist: 70 },
+  { name: "Adobe", angle: 295, dist: 55 },
 ];
 
 const pillars = [
@@ -32,6 +32,7 @@ export function LandingPage() {
     <main className="landing">
       <section className="hero-stage" aria-label="VALO">
         <div className="scope" aria-hidden>
+          <div className="scope-mesh" />
           <div className="scope-glow" />
           <div className="scope-ring r1" />
           <div className="scope-ring r2" />
@@ -47,25 +48,21 @@ export function LandingPage() {
                 {
                   "--a": `${b.angle}deg`,
                   "--d": `${b.dist}%`,
-                  animationDelay: `${0.2 + i * 0.15}s`,
+                  animationDelay: `${0.25 + i * 0.12}s`,
                 } as CSSProperties
               }
+              title={b.name}
             >
               <span className="scope-dot" />
-              <span className="scope-meta">
-                <strong>{b.name}</strong>
-                <em className="mono">{b.amount}</em>
-                <small>{b.day}</small>
-              </span>
             </div>
           ))}
           <div className="scope-vignette" />
         </div>
 
         <header className="landing-top">
-          <span className="brand display">VALO</span>
+          <span className="brand-lock display">VALO</span>
           <nav className="landing-nav">
-            <a href="#como" className="nav-quiet">
+            <a href="#sistema" className="nav-quiet">
               Sistema
             </a>
             <Link className="nav-enter" to="/login">
@@ -79,9 +76,7 @@ export function LandingPage() {
             VALO
           </p>
           <h1 className="hero-line">Ve el gasto antes de que cobren.</h1>
-          <p className="hero-sub">
-            Torre de control del dinero recurrente. Precisión, señales y recortes con IA.
-          </p>
+          <p className="hero-sub">Torre de control del dinero recurrente.</p>
           <div className="cta-row">
             <Link className="btn-signal" to="/register">
               Activar radar
@@ -91,15 +86,9 @@ export function LandingPage() {
             </Link>
           </div>
         </div>
-
-        <div className="hero-readout mono" aria-hidden>
-          <span>SCOPE // LIVE</span>
-          <span>LAT 40.4N</span>
-          <span>SIGNAL OK</span>
-        </div>
       </section>
 
-      <section id="como" className="landing-below">
+      <section id="sistema" className="landing-below">
         <div className="pillars-head">
           <p className="eyebrow">Sistema</p>
           <h2 className="display">Una señal clara. Cero ruido.</h2>
@@ -125,7 +114,7 @@ export function LandingPage() {
         </div>
 
         <footer className="landing-foot">
-          <span className="display brand">VALO</span>
+          <span className="display brand-lock">VALO</span>
           <span className="muted">Signal Finance · Nocturne Volt</span>
         </footer>
       </section>

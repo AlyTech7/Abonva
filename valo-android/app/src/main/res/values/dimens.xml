@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="valo_screen_padding">22dp</dimen>
+    <dimen name="valo_section_gap">20dp</dimen>
+    <dimen name="valo_card_padding">18dp</dimen>
+    <dimen name="valo_card_radius">22dp</dimen>
+    <dimen name="valo_control_radius">16dp</dimen>
+    <dimen name="valo_control_height">54dp</dimen>
+    <dimen name="valo_header_height">128dp</dimen>
+    <dimen name="valo_nav_height">72dp</dimen>
+    <dimen name="valo_nav_inset_pad">8dp</dimen>
+    <dimen name="valo_icon">22dp</dimen>
+    <dimen name="valo_title">30sp</dimen>
+    <dimen name="valo_section_title">17sp</dimen>
+    <dimen name="valo_body">14sp</dimen>
+    <dimen name="valo_caption">12sp</dimen>
+    <dimen name="valo_money">48sp</dimen>
+    <dimen name="valo_brand">44sp</dimen>
+    <dimen name="valo_space_xs">4dp</dimen>
+    <dimen name="valo_space_sm">8dp</dimen>
+    <dimen name="valo_space_md">12dp</dimen>
+    <dimen name="valo_space_lg">16dp</dimen>
+    <dimen name="valo_space_xl">24dp</dimen>
+    <dimen name="valo_space_2xl">32dp</dimen>
+    <dimen name="valo_sheet_radius">28dp</dimen>
+    <dimen name="valo_handle_width">36dp</dimen>
+</resources>

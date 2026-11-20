@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_valo_auth"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    tools:context=".LoginActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:minHeight="780dp"
+        android:paddingBottom="28dp">
+
+        <View
+            android:id="@+id/orbitOuter"
+            android:layout_width="420dp"
+            android:layout_height="420dp"
+            android:alpha="0.7"
+            android:background="@drawable/bg_valo_orbit"
+            android:translationY="-110dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <View
+            android:id="@+id/orbitInner"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:alpha="0.9"
+            android:background="@drawable/bg_valo_orbit"
+            android:translationY="-30dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/brandBlock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:layout_marginTop="56dp"
+            android:layout_marginEnd="28dp"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_valo_mark" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="VALO"
+                android:textAppearance="@style/TextAppearance.Valo.Brand"
+                android:textSize="48sp" />
+
+            <View
+                android:layout_width="72dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_valo_signal_strip" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Ve el gasto antes\nde que cobren."
+                android:textAppearance="@style/TextAppearance.Valo.Hero" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/manrope_family"
+                android:lineSpacingMultiplier="1.35"
+                android:text="Torre de control del dinero recurrente."
+                android:textColor="@color/valo_text_on_dark_muted"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/loginCard"
+            style="@style/Widget.Valo.Card.Glass"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="36dp"
+            android:layout_marginEnd="20dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/brandBlock"
+            app:layout_constraintVertical_bias="0">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    style="@style/TextAppearance.Valo.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Correo electrónico" />
+
+                <EditText
+                    android:id="@+id/emailInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:layout_marginTop="8dp"
+                    android:autofillHints="emailAddress"
+                    android:background="@drawable/bg_valo_input_dark"
+                    android:hint="tu@correo.es"
+                    android:inputType="textEmailAddress"
+                    android:importantForAutofill="yes"
+                    android:singleLine="true"
+                    android:textColor="@color/valo_text_on_dark"
+                    android:textColorHint="@color/valo_text_on_dark_muted"
+                    android:textSize="15sp" />
+
+                <TextView
+                    style="@style/TextAppearance.Valo.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Contraseña" />
+
+                <EditText
+                    android:id="@+id/passwordInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:layout_marginTop="8dp"
+                    android:autofillHints="password"
+                    android:background="@drawable/bg_valo_input_dark"
+                    android:hint="Tu contraseña"
+                    android:inputType="textPassword"
+                    android:importantForAutofill="yes"
+                    android:singleLine="true"
+                    android:textColor="@color/valo_text_on_dark"
+                    android:textColorHint="@color/valo_text_on_dark_muted"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/forgotPassword"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_gravity="end"
+                    android:gravity="center_vertical"
+                    android:text="He olvidado mi contraseña"
+                    android:textColor="@color/valo_blue"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/textError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="@color/valo_danger"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/loginButton"
+                    style="@style/Widget.Valo.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:text="Entrar al radar"
+                    android:textSize="15sp"
+                    app:icon="@drawable/ic_arrow_up_right"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#2A3A52" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:fontFamily="monospace"
+                        android:text="o continúa con"
+                        android:textAllCaps="true"
+                        android:textColor="#7F90A6"
+                        android:textSize="9sp"
+                        android:letterSpacing="0.08" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#2A3A52" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/googleLoginButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:background="@drawable/bg_valo_google"
+                    android:text="Continuar con Google"
+                    android:textAllCaps="false"
+                    android:textColor="@color/valo_text_on_dark"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_google_g"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconTint="@null" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/openRegisterButton"
+                    style="@style/Widget.Valo.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:layout_marginTop="12dp"
+                    android:text="Crear cuenta"
+                    android:textColor="@color/valo_text_on_dark"
+                    app:strokeColor="#3A4B63" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center"
+                    android:text="Tus datos son tuyos. Tú decides qué conectar."
+                    android:textColor="@color/valo_text_on_dark_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

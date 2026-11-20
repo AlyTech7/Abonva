@@ -1,5 +1,6 @@
 package com.valo.api.dto;
 
+import com.valo.api.domain.MemberStatus;
 import com.valo.api.domain.SpaceRole;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -27,6 +28,7 @@ public final class SpaceDtos {
 			String email,
 			String displayName,
 			SpaceRole role,
+			MemberStatus status,
 			BigDecimal sharePercent) {}
 
 	public record SpaceResponse(
@@ -63,4 +65,11 @@ public final class SpaceDtos {
 			List<MemberResponse> members,
 			List<SettlementLine> transfers,
 			String narrative) {}
+
+	public record SharesRequest(
+			@NotNull List<ShareUpdate> shares) {}
+
+	public record ShareUpdate(
+			@NotNull Long memberId,
+			@NotNull @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal sharePercent) {}
 }

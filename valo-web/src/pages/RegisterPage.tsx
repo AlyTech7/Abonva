@@ -56,7 +56,7 @@ export function RegisterPage() {
           />
         </label>
         <label>
-          Email
+          Correo electrónico
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -76,9 +76,13 @@ export function RegisterPage() {
             required
           />
         </label>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button className="btn-signal full" disabled={loading}>
-          {loading ? "Creando…" : "Empezar"}
+          {loading ? "Creando…" : "Activar radar"}
         </button>
         <p className="muted">
           ¿Ya tienes cuenta? <Link to="/login">Entrar</Link>

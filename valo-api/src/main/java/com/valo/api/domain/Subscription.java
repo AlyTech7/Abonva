@@ -28,6 +28,11 @@ public class Subscription {
 	@JoinColumn(name = "user_id")
 	private UserAccount user;
 
+	/** Espacio HOME al que pertenece el gasto compartido; null = personal. */
+	@ManyToOne
+	@JoinColumn(name = "space_id")
+	private Space space;
+
 	@Column(nullable = false, length = 120)
 	private String name;
 
@@ -91,6 +96,14 @@ public class Subscription {
 
 	public void setUser(UserAccount user) {
 		this.user = user;
+	}
+
+	public Space getSpace() {
+		return space;
+	}
+
+	public void setSpace(Space space) {
+		this.space = space;
 	}
 
 	public String getName() {

@@ -1,5 +1,6 @@
 package com.valo.api.service;
 
+import com.valo.api.domain.MemberStatus;
 import com.valo.api.domain.Space;
 import com.valo.api.domain.SpaceMember;
 import com.valo.api.domain.SpaceRole;
@@ -10,6 +11,8 @@ import com.valo.api.dto.SpaceDtos.MemberRequest;
 import com.valo.api.dto.SpaceDtos.MemberResponse;
 import com.valo.api.dto.SpaceDtos.SettlementLine;
 import com.valo.api.dto.SpaceDtos.SettlementResponse;
+import com.valo.api.dto.SpaceDtos.ShareUpdate;
+import com.valo.api.dto.SpaceDtos.SharesRequest;
 import com.valo.api.dto.SpaceDtos.SpaceRequest;
 import com.valo.api.dto.SpaceDtos.SpaceResponse;
 import com.valo.api.repository.SpaceMemberRepository;
@@ -21,6 +24,9 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +34,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SpaceService {
+
+	private static final BigDecimal HUNDRED = new BigDecimal("100.00");
+	private static final List<SubscriptionStatus> BILLABLE = List.of(
+			SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL, SubscriptionStatus.PENDING_RENEWAL);
 
 	private final SpaceRepository spaces;
 	private final SpaceMemberRepository members;
@@ -46,7 +56,18 @@ public class SpaceService {
 	}
 
 	public List<SpaceResponse> list(Long userId) {
-		return spaces.findAllVisibleTo(userId).stream().map(this::toResponse).toList();
+		return spaces.findAllVisibleTo(userId).stream()
+				.filter(s -> members.findBySpaceIdAndUserId(s.getId(), userId)
+						.map(m -> m.getStatus() == MemberStatus.ACTIVE || m.getStatus() == MemberStatus.PENDING)
+						.orElse(false))
+				.map(this::toResponse)
+				.toList();
+	}
+
+	public List<MemberResponse> pendingInvites(Long userId) {
+		return members.findByUserIdAndStatus(userId, MemberStatus.PENDING).stream()
+				.map(this::toMember)
+				.toList();
 	}
 
 	@Transactional
@@ -62,27 +83,88 @@ public class SpaceService {
 		ownerMember.setSpace(space);
 		ownerMember.setUser(owner);
 		ownerMember.setRole(SpaceRole.OWNER);
-		ownerMember.setSharePercent(new BigDecimal("100.00"));
+		ownerMember.setStatus(MemberStatus.ACTIVE);
+		ownerMember.setSharePercent(HUNDRED);
 		members.save(ownerMember);
 
 		return toResponse(space);
 	}
 
 	@Transactional
-	public SpaceResponse addMember(Long userId, Long spaceId, MemberRequest request) {
+	public SpaceResponse inviteMember(Long userId, Long spaceId, MemberRequest request) {
 		Space space = requireOwner(spaceId, userId);
+		if ("PERSONAL".equalsIgnoreCase(space.getKind())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se invitan miembros a un espacio PERSONAL");
+		}
 		UserAccount invitee = users.findByEmailIgnoreCase(request.email())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no registrado"));
-		if (members.existsBySpaceIdAndUserId(spaceId, invitee.getId())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya es miembro del espacio");
+		if (invitee.getId().equals(userId)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No puedes invitarte a ti mismo");
 		}
+		if (members.existsBySpaceIdAndUserId(spaceId, invitee.getId())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya es miembro o tiene invitación pendiente");
+		}
+		if (request.sharePercent().compareTo(HUNDRED) > 0 || request.sharePercent().signum() < 0) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Porcentaje inválido");
+		}
+
 		SpaceMember member = new SpaceMember();
 		member.setSpace(space);
 		member.setUser(invitee);
 		member.setRole(request.role() == SpaceRole.OWNER ? SpaceRole.EDITOR : request.role());
+		member.setStatus(MemberStatus.PENDING);
 		member.setSharePercent(request.sharePercent());
 		members.save(member);
 		return toResponse(space);
+	}
+
+	/** Compat: antiguo addMember ahora crea invitación PENDING. */
+	@Transactional
+	public SpaceResponse addMember(Long userId, Long spaceId, MemberRequest request) {
+		return inviteMember(userId, spaceId, request);
+	}
+
+	@Transactional
+	public SpaceResponse acceptInvite(Long userId, Long spaceId) {
+		SpaceMember invite = members.findBySpaceIdAndUserId(spaceId, userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitación no encontrada"));
+		if (invite.getStatus() != MemberStatus.PENDING) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La invitación no está pendiente");
+		}
+		invite.setStatus(MemberStatus.ACTIVE);
+		members.save(invite);
+		rebalanceOwnerShare(spaceId);
+		assertActiveSharesSum100(spaceId);
+		return toResponse(invite.getSpace());
+	}
+
+	@Transactional
+	public void declineInvite(Long userId, Long spaceId) {
+		SpaceMember invite = members.findBySpaceIdAndUserId(spaceId, userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitación no encontrada"));
+		if (invite.getStatus() != MemberStatus.PENDING) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La invitación no está pendiente");
+		}
+		invite.setStatus(MemberStatus.DECLINED);
+		members.save(invite);
+	}
+
+	@Transactional
+	public SpaceResponse updateShares(Long userId, Long spaceId, SharesRequest request) {
+		requireOwner(spaceId, userId);
+		Map<Long, SpaceMember> byId = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
+				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
+				.collect(Collectors.toMap(SpaceMember::getId, Function.identity()));
+		for (ShareUpdate update : request.shares()) {
+			SpaceMember member = byId.get(update.memberId());
+			if (member == null) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Miembro activo no encontrado: " + update.memberId());
+			}
+			member.setSharePercent(update.sharePercent());
+			members.save(member);
+		}
+		assertActiveSharesSum100(spaceId);
+		return toResponse(spaces.findById(spaceId).orElseThrow());
 	}
 
 	@Transactional
@@ -101,49 +183,90 @@ public class SpaceService {
 		member.setSpace(space);
 		member.setUser(user);
 		member.setRole(SpaceRole.OWNER);
-		member.setSharePercent(new BigDecimal("100.00"));
+		member.setStatus(MemberStatus.ACTIVE);
+		member.setSharePercent(HUNDRED);
 		members.save(member);
 	}
 
 	public SettlementResponse settle(Long userId, Long spaceId) {
 		Space space = spaces.findById(spaceId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Espacio no encontrado"));
-		if (members.findBySpaceIdAndUserId(spaceId, userId).isEmpty()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a este espacio");
+		SpaceMember me = members.findBySpaceIdAndUserId(spaceId, userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a este espacio"));
+		if (me.getStatus() != MemberStatus.ACTIVE) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Debes aceptar la invitación antes de liquidar");
 		}
 
-		SpaceResponse detail = toResponse(space);
-		BigDecimal total = detail.sharedMonthlyEstimate();
-		List<MemberResponse> memberList = detail.members();
-		if (memberList.isEmpty()) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El espacio no tiene miembros");
-		}
+		assertActiveSharesSum100(spaceId);
 
-		// Owner "adelanta" el total; cada miembro debe su sharePercent.
+		List<MemberResponse> activeMembers = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
+				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
+				.map(this::toMember)
+				.toList();
+
+		BigDecimal total = subscriptions.findBySpaceIdAndStatusIn(spaceId, BILLABLE).stream()
+				.map(this::monthly)
+				.reduce(BigDecimal.ZERO, BigDecimal::add)
+				.setScale(2, RoundingMode.HALF_UP);
+
 		List<SettlementLine> transfers = new ArrayList<>();
 		String ownerName = space.getOwner().getDisplayName();
-		for (MemberResponse m : memberList) {
+		for (MemberResponse m : activeMembers) {
 			if (m.userId().equals(space.getOwner().getId())) {
 				continue;
 			}
 			BigDecimal due = total.multiply(m.sharePercent())
-					.divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+					.divide(HUNDRED, 2, RoundingMode.HALF_UP);
 			if (due.compareTo(BigDecimal.ZERO) > 0) {
 				transfers.add(new SettlementLine(
 						m.displayName(),
 						ownerName,
 						due,
-						m.sharePercent() + "% de " + total + " EUR"));
+						m.sharePercent() + "% de " + total + " EUR (solo subs del espacio)"));
 			}
 		}
 		transfers.sort(Comparator.comparing(SettlementLine::amount).reversed());
 
-		String narrative = transfers.isEmpty()
-				? "No hay transferencias: solo hay un pagador o el % del resto es 0."
-				: "Liquidación del mes: el owner adelanta " + total
-						+ " EUR. Los miembros le reembolsan según su %.";
+		String narrative = total.signum() == 0
+				? "No hay suscripciones asignadas a este espacio (spaceId). Asigna cobros compartidos al hogar."
+				: transfers.isEmpty()
+						? "No hay transferencias: solo hay un pagador activo o el % del resto es 0."
+						: "Liquidación del mes: el owner adelanta " + total
+								+ " EUR de suscripciones del espacio. Los miembros ACTIVE reembolsan según su %.";
 
-		return new SettlementResponse(space.getId(), space.getName(), total, memberList, transfers, narrative);
+		return new SettlementResponse(space.getId(), space.getName(), total, activeMembers, transfers, narrative);
+	}
+
+	private void rebalanceOwnerShare(Long spaceId) {
+		List<SpaceMember> active = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
+				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
+				.toList();
+		SpaceMember owner = active.stream()
+				.filter(m -> m.getRole() == SpaceRole.OWNER)
+				.findFirst()
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Espacio sin owner"));
+		BigDecimal others = active.stream()
+				.filter(m -> !m.getId().equals(owner.getId()))
+				.map(SpaceMember::getSharePercent)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		if (others.compareTo(HUNDRED) > 0) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"La suma de porcentajes de invitados supera 100%. Ajusta los shares.");
+		}
+		owner.setSharePercent(HUNDRED.subtract(others).setScale(2, RoundingMode.HALF_UP));
+		members.save(owner);
+	}
+
+	private void assertActiveSharesSum100(Long spaceId) {
+		BigDecimal sum = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
+				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
+				.map(SpaceMember::getSharePercent)
+				.reduce(BigDecimal.ZERO, BigDecimal::add)
+				.setScale(2, RoundingMode.HALF_UP);
+		if (sum.compareTo(HUNDRED) != 0) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"Los porcentajes ACTIVE deben sumar 100 (ahora " + sum + ")");
+		}
 	}
 
 	private Space requireOwner(Long spaceId, Long userId) {
@@ -153,20 +276,11 @@ public class SpaceService {
 
 	private SpaceResponse toResponse(Space space) {
 		List<MemberResponse> memberResponses = members.findBySpaceIdOrderByIdAsc(space.getId()).stream()
-				.map(m -> new MemberResponse(
-						m.getId(),
-						m.getUser().getId(),
-						m.getUser().getEmail(),
-						m.getUser().getDisplayName(),
-						m.getRole(),
-						m.getSharePercent()))
+				.filter(m -> m.getStatus() != MemberStatus.DECLINED)
+				.map(this::toMember)
 				.toList();
 
-		BigDecimal ownerMonthly = subscriptions
-				.findByUserIdAndStatusIn(
-						space.getOwner().getId(),
-						List.of(SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL, SubscriptionStatus.PENDING_RENEWAL))
-				.stream()
+		BigDecimal sharedMonthly = subscriptions.findBySpaceIdAndStatusIn(space.getId(), BILLABLE).stream()
 				.map(this::monthly)
 				.reduce(BigDecimal.ZERO, BigDecimal::add)
 				.setScale(2, RoundingMode.HALF_UP);
@@ -178,7 +292,18 @@ public class SpaceService {
 				space.getOwner().getId(),
 				space.getOwner().getDisplayName(),
 				memberResponses,
-				ownerMonthly);
+				sharedMonthly);
+	}
+
+	private MemberResponse toMember(SpaceMember m) {
+		return new MemberResponse(
+				m.getId(),
+				m.getUser().getId(),
+				m.getUser().getEmail(),
+				m.getUser().getDisplayName(),
+				m.getRole(),
+				m.getStatus(),
+				m.getSharePercent());
 	}
 
 	private BigDecimal monthly(Subscription s) {

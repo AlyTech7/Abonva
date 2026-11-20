@@ -30,6 +30,9 @@ public class SecurityConfig {
 	@Value("${valo.cors.origins}")
 	private String corsOrigins;
 
+	@Value("${valo.cors.origin-patterns:}")
+	private String corsOriginPatterns;
+
 	@Bean
 	PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
@@ -46,10 +49,9 @@ public class SecurityConfig {
 				.cors(Customizer.withDefaults())
 				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/api/auth/**", "/api/health", "/h2-console/**").permitAll()
+						.requestMatchers("/api/auth/**", "/api/health").permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.anyRequest().authenticated())
-				.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
@@ -57,7 +59,20 @@ public class SecurityConfig {
 	@Bean
 	CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration config = new CorsConfiguration();
-		config.setAllowedOrigins(Arrays.asList(corsOrigins.split(",")));
+		List<String> origins = Arrays.stream(corsOrigins.split(","))
+				.map(String::trim)
+				.filter(s -> !s.isEmpty())
+				.toList();
+		List<String> patterns = Arrays.stream(corsOriginPatterns.split(","))
+				.map(String::trim)
+				.filter(s -> !s.isEmpty())
+				.toList();
+		if (!origins.isEmpty()) {
+			config.setAllowedOrigins(origins);
+		}
+		if (!patterns.isEmpty()) {
+			config.setAllowedOriginPatterns(patterns);
+		}
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("*"));
 		config.setAllowCredentials(true);

@@ -6,7 +6,7 @@ import "./auth.css";
 export function LoginPage() {
   const { login, token } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("demo@valo.app");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,7 @@ export function LoginPage() {
 
   return (
     <main className="auth-page">
-      <section className="auth-brand" aria-hidden={false}>
+      <section className="auth-brand">
         <p className="display brand-side">VALO</p>
         <h2 className="display">Torre de control del dinero recurrente.</h2>
         <p className="muted">
@@ -46,7 +46,7 @@ export function LoginPage() {
         <h1>Entrar al radar</h1>
         <p className="muted">Accede a tu torre de control de suscripciones.</p>
         <label>
-          Email
+          Correo electrónico
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -63,11 +63,16 @@ export function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
+            placeholder="valo1234"
           />
         </label>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button className="btn-signal full" disabled={loading}>
-          {loading ? "Conectando…" : "Entrar"}
+          {loading ? "Conectando…" : "Entrar al radar"}
         </button>
         <p className="muted">
           ¿Nuevo? <Link to="/register">Crear cuenta</Link>

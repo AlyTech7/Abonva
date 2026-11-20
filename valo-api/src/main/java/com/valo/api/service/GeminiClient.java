@@ -52,12 +52,13 @@ public class GeminiClient {
 					""".formatted(prompt);
 
 			String url = "https://generativelanguage.googleapis.com/v1beta/models/"
-					+ model + ":generateContent?key=" + apiKey;
+					+ model + ":generateContent";
 
 			HttpRequest request = HttpRequest.newBuilder()
 					.uri(URI.create(url))
 					.timeout(Duration.ofSeconds(20))
 					.header("Content-Type", "application/json")
+					.header("x-goog-api-key", apiKey)
 					.POST(HttpRequest.BodyPublishers.ofString(payload))
 					.build();
 

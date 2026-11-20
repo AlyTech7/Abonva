@@ -33,6 +33,10 @@ public class SpaceMember {
 	@Column(nullable = false, length = 20)
 	private SpaceRole role = SpaceRole.VIEWER;
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private MemberStatus status = MemberStatus.ACTIVE;
+
 	@Column(nullable = false, precision = 5, scale = 2)
 	private BigDecimal sharePercent = new BigDecimal("100.00");
 
@@ -66,6 +70,14 @@ public class SpaceMember {
 
 	public void setRole(SpaceRole role) {
 		this.role = role;
+	}
+
+	public MemberStatus getStatus() {
+		return status;
+	}
+
+	public void setStatus(MemberStatus status) {
+		this.status = status;
 	}
 
 	public BigDecimal getSharePercent() {

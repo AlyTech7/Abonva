@@ -30,6 +30,14 @@ cd valo-android
 .\gradlew.bat assembleDebug
 ```
 
+## UI
+
+Diseño Figma Make integrado desde `VALO-Android-XML.zip` (ViewBinding + Material3 Light / Nocturne Volt híbrido).
+Activities: `LoginActivity` → `RegisterActivity` → `MainActivity` + fragments Radar / Subs / Intel / Hogar / Ajustes.
+Bottom sheets: plan de choque, añadir suscripción, invitar, copiloto.
+
+Ver `XML_DESIGN_README.md` para el mapeo de layouts.
+
 ## Navegación
 
-Tabs: **Radar · Subs · Intel · Hogar · Ajustes** — misma IA que el panel web.
+Tabs: **Radar · Subs · Intel · Hogar · Ajustes**.

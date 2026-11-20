@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_valo_day_stage"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    tools:context=".ui.IntelFragment"
+    tools:showIn="@layout/activity_main">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_valo_dark_header"
+            android:minHeight="@dimen/valo_header_height"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/valo_screen_padding"
+            android:paddingTop="24dp"
+            android:paddingEnd="@dimen/valo_screen_padding"
+            android:paddingBottom="28dp">
+
+            <TextView
+                style="@style/TextAppearance.Valo.Kicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="VALO / INTEL"
+                android:textColor="@color/valo_blue" />
+
+            <TextView
+                style="@style/TextAppearance.Valo.PageTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Intel" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Menos gasto. El mismo día a día."
+                android:textColor="@color/valo_text_on_dark_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Valo.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/valo_screen_padding"
+            android:layout_marginTop="-14dp"
+            android:layout_marginEnd="@dimen/valo_screen_padding"
+            android:elevation="6dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    style="@style/TextAppearance.Valo.Kicker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="RECORTE RECOMENDADO"
+                    android:textColor="@color/valo_mint_dark" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:letterSpacing="-0.02"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Lo que no usas,\nno tiene que pesar."
+                    android:textColor="@color/valo_text"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="monospace"
+                    android:text="Ahorro potencial"
+                    android:textColor="@color/valo_text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="-0.03"
+                    android:text="59,99 € / mes"
+                    android:textColor="@color/valo_money"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/TextAppearance.Valo.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Prioriza por score de cancelación. Revisa permanencias antes de cortar." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/prepareCutButton"
+                    style="@style/Widget.Valo.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/valo_control_height"
+                    android:layout_marginTop="18dp"
+                    android:text="Preparar el recorte"
+                    app:icon="@drawable/ic_arrow_up_right"
+                    app:iconGravity="textEnd" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Valo.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/valo_screen_padding"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/TextAppearance.Valo.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Después, si lo necesitas" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/intelScoresList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="3"
+                    tools:listitem="@layout/item_intel_score" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/openCopilotButton"
+            style="@style/Widget.Valo.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/valo_control_height"
+            android:layout_marginHorizontal="@dimen/valo_screen_padding"
+            android:layout_marginTop="16dp"
+            android:text="Consultar al copiloto" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

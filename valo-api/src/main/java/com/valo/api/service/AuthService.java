@@ -24,18 +24,21 @@ public class AuthService {
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 	private final SpaceService spaceService;
+	private final LoginRateLimiter loginRateLimiter;
 
 	public AuthService(
 			UserAccountRepository users,
 			UserPreferencesRepository preferences,
 			PasswordEncoder passwordEncoder,
 			JwtService jwtService,
-			SpaceService spaceService) {
+			SpaceService spaceService,
+			LoginRateLimiter loginRateLimiter) {
 		this.users = users;
 		this.preferences = preferences;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
 		this.spaceService = spaceService;
+		this.loginRateLimiter = loginRateLimiter;
 	}
 
 	@Transactional
@@ -61,11 +64,13 @@ public class AuthService {
 	}
 
 	public AuthResponse login(LoginRequest request) {
-		UserAccount user = users.findByEmailIgnoreCase(request.email())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas"));
-		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+		loginRateLimiter.check(request.email());
+		UserAccount user = users.findByEmailIgnoreCase(request.email()).orElse(null);
+		if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+			loginRateLimiter.recordFailure(request.email());
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
 		}
+		loginRateLimiter.reset(request.email());
 		return tokenFor(user);
 	}
 

@@ -10,4 +10,5 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 	List<Subscription> findByUserIdOrderByNextBillingDateAsc(Long userId);
 	Optional<Subscription> findByIdAndUserId(Long id, Long userId);
 	List<Subscription> findByUserIdAndStatusIn(Long userId, List<SubscriptionStatus> statuses);
+	List<Subscription> findBySpaceIdAndStatusIn(Long spaceId, List<SubscriptionStatus> statuses);
 }

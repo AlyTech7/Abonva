@@ -9,26 +9,41 @@ Android + Panel Web + API Spring Boot + IA
 
 ```
 Valo/
-├── valo-api/        Spring Boot 4 · JWT · JPA · H2 · IA
-├── valo-web/        React + Vite + TypeScript (Signal Finance)
-├── valo-android/    Kotlin + Jetpack Compose
-├── docker-compose.yml
+├── valo-api/        Spring Boot 4 · JWT · JPA · PostgreSQL (Neon) · IA
+├── valo-web/        React + Vite + TypeScript
+├── valo-android/    Kotlin + ViewBinding + Material 3
+├── docker-compose.yml   # Postgres local opcional
 └── DESIGN.md
 ```
 
 ## Arranque rápido
 
+### 0) Base de datos (PostgreSQL — Neon recomendado)
+
+1. Crea un proyecto gratis en [Neon](https://console.neon.tech)
+2. Copia la cadena **JDBC** (Connection details)
+3. En PowerShell, antes de arrancar la API:
+
+```powershell
+$env:VALO_DB_URL="jdbc:postgresql://ep-XXXX.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+$env:VALO_DB_USER="neondb_owner"
+$env:VALO_DB_PASSWORD="tu_password"
+```
+
+Plantilla: `valo-api/.env.example`. Alternativas: Supabase o `docker compose up -d` (Postgres local).
+
 ### 1) API
 
-```bash
+```powershell
 cd valo-api
+# local = secretos de desarrollo; demo = seed demo@valo.app (nunca en prod)
+$env:SPRING_PROFILES_ACTIVE="local,demo"
 .\gradlew.bat bootRun
 ```
 
 - Health: http://localhost:8080/api/health
-- H2 console (opcional): `$env:VALO_H2_CONSOLE="true"` antes de `bootRun`  
-  http://localhost:8080/h2-console · JDBC `jdbc:h2:file:./data/valo` · user `sa` · password vacío
-- JWT: sobreescribe con `$env:VALO_JWT_SECRET="…"` en producción
+- En producción: define `VALO_JWT_SECRET` y `VALO_DB_PASSWORD`; **no** actives el perfil `demo`
+- Tests: `.\gradlew.bat test` (perfil `test` + H2)
 
 ### 2) Web
 
@@ -42,11 +57,12 @@ Abre http://localhost:5173
 
 ### 3) Android
 
-Abre `valo-android` en Android Studio. Emulador usa `http://10.0.2.2:8080`.
+Abre `valo-android` en Android Studio (**Kotlin + ViewBinding + Material 3**, no Compose).  
+Emulador: `http://10.0.2.2:8080`. Tras login programa avisos locales (WorkManager) X días antes de cada cobro.
 
-## Credenciales demo (solo docs / seed)
+## Credenciales demo (solo perfil `demo`)
 
-No aparecen en la UI. Guion oral: ver `DEMO.md`.
+El seed **no** corre sin `SPRING_PROFILES_ACTIVE` que incluya `demo`. Guion: `DEMO.md`.
 
 | Campo | Valor |
 |-------|--------|
@@ -99,6 +115,14 @@ No aparecen en la UI. Guion oral: ver `DEMO.md`.
 | POST | `/api/templates/{code}/apply` | Alta desde plantilla |
 | GET | `/api/runway` | Días de margen vs presupuesto |
 | GET | `/api/benchmark` | Comparativa vs peer |
+| POST | `/api/spaces/{id}/accept` | Aceptar invitación al hogar |
+| POST | `/api/spaces/{id}/decline` | Rechazar invitación |
+| POST | `/api/import/bank-csv/preview` | Detectar cobros recurrentes en CSV |
+| POST | `/api/import/bank-csv` | Alta automática desde extracto |
+| POST | `/api/spaces/{id}/accept` | Aceptar invitación al hogar |
+| POST | `/api/spaces/{id}/decline` | Rechazar invitación |
+| POST | `/api/import/bank-csv/preview` | Detectar cobros recurrentes en CSV |
+| POST | `/api/import/bank-csv` | Alta automática desde extracto |
 
 ### Gemini (opcional)
 
@@ -114,7 +138,7 @@ Guion de clase: ver `DEMO.md`.
 
 ## Stack
 
-- Backend: Java 21 / Spring Boot 4 / Security JWT / JPA / H2 (Postgres listo en Docker)
+- Backend: Java 21 / Spring Boot 4 / Security JWT / JPA / PostgreSQL (Neon)
 - Web: React 19 + TypeScript + Vite
 - Android: Kotlin + Compose + Retrofit
 

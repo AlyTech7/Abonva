@@ -1,17 +1,77 @@
 package com.valo.app.data
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface ValoApi {
     @POST("api/auth/login")
     suspend fun login(@Body body: LoginRequest): AuthResponse
 
+    @POST("api/auth/register")
+    suspend fun register(@Body body: RegisterRequest): AuthResponse
+
     @GET("api/dashboard")
     suspend fun dashboard(@Header("Authorization") auth: String): DashboardDto
+
+    @GET("api/subscriptions")
+    suspend fun subscriptions(@Header("Authorization") auth: String): List<SubscriptionDto>
+
+    @POST("api/subscriptions")
+    suspend fun createSubscription(
+        @Header("Authorization") auth: String,
+        @Body body: SubscriptionRequest,
+    ): SubscriptionDto
+
+    @PUT("api/subscriptions/{id}")
+    suspend fun updateSubscription(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+        @Body body: SubscriptionRequest,
+    ): SubscriptionDto
+
+    @DELETE("api/subscriptions/{id}")
+    suspend fun deleteSubscription(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): okhttp3.ResponseBody?
+
+    @POST("api/subscriptions/{id}/pause")
+    suspend fun pause(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): SubscriptionDto
+
+    @POST("api/subscriptions/{id}/activate")
+    suspend fun activate(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): SubscriptionDto
+
+    @POST("api/subscriptions/{id}/cancel")
+    suspend fun cancel(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): SubscriptionDto
+
+    @GET("api/categories")
+    suspend fun categories(@Header("Authorization") auth: String): List<CategoryDto>
+
+    @GET("api/payment-methods")
+    suspend fun paymentMethods(@Header("Authorization") auth: String): List<PaymentMethodDto>
+
+    @GET("api/preferences")
+    suspend fun preferences(@Header("Authorization") auth: String): PreferencesDto
+
+    @PUT("api/preferences")
+    suspend fun updatePreferences(
+        @Header("Authorization") auth: String,
+        @Body body: PreferencesRequest,
+    ): PreferencesDto
 
     @POST("api/ai/recommend-cuts")
     suspend fun recommendCuts(@Header("Authorization") auth: String): AiRecommendDto
@@ -31,11 +91,24 @@ interface ValoApi {
     @GET("api/spaces")
     suspend fun spaces(@Header("Authorization") auth: String): List<SpaceDto>
 
-    @POST("api/subscriptions/{id}/pause")
-    suspend fun pause(
+    @POST("api/spaces")
+    suspend fun createSpace(
+        @Header("Authorization") auth: String,
+        @Body body: SpaceRequest,
+    ): SpaceDto
+
+    @POST("api/spaces/{id}/members")
+    suspend fun addSpaceMember(
         @Header("Authorization") auth: String,
         @Path("id") id: Long,
-    ): SubscriptionDto
+        @Body body: MemberRequest,
+    ): SpaceDto
+
+    @GET("api/spaces/{id}/settlement")
+    suspend fun settlement(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): SettlementDto
 
     @GET("api/activity")
     suspend fun activity(@Header("Authorization") auth: String): List<ActivityDto>
@@ -106,12 +179,12 @@ data class CalendarEventDto(
 data class CalendarDayDto(
     val date: String,
     val total: Double,
-    val events: List<CalendarEventDto>,
+    val events: List<CalendarEventDto> = emptyList(),
 )
 
 data class CalendarDto(
     val month: String,
-    val days: List<CalendarDayDto>,
+    val days: List<CalendarDayDto> = emptyList(),
 )
 
 data class HealthFactorDto(
@@ -122,8 +195,8 @@ data class HealthFactorDto(
 
 data class HealthBreakdownDto(
     val score: Int,
-    val factors: List<HealthFactorDto>,
-    val tip: String,
+    val factors: List<HealthFactorDto> = emptyList(),
+    val tip: String = "",
 )
 
 data class RenewalPointDto(
@@ -136,7 +209,7 @@ data class RenewalsDto(
     val horizonDays: Int,
     val totalOutflow: Double,
     val tip: String,
-    val points: List<RenewalPointDto>,
+    val points: List<RenewalPointDto> = emptyList(),
 )
 
 data class CategoryShareItemDto(
@@ -149,7 +222,7 @@ data class CategoryShareItemDto(
 
 data class CategoryShareDto(
     val monthlyTotal: Double,
-    val categories: List<CategoryShareItemDto>,
+    val categories: List<CategoryShareItemDto> = emptyList(),
 )
 
 data class ReminderItemDto(
@@ -163,7 +236,7 @@ data class ReminderItemDto(
 
 data class RemindersDto(
     val summary: String,
-    val items: List<ReminderItemDto>,
+    val items: List<ReminderItemDto> = emptyList(),
 )
 
 data class DigestHighlightDto(
@@ -182,7 +255,7 @@ data class DigestDto(
     val trials: Int,
     val anomalies: Int,
     val outflow30: Double,
-    val highlights: List<DigestHighlightDto>,
+    val highlights: List<DigestHighlightDto> = emptyList(),
 )
 
 data class WatchlistItemDto(
@@ -198,7 +271,7 @@ data class WatchlistItemDto(
 data class WatchlistDto(
     val summary: String,
     val potentialMonthlySaving: Double,
-    val items: List<WatchlistItemDto>,
+    val items: List<WatchlistItemDto> = emptyList(),
 )
 
 data class SavingsGoalDto(

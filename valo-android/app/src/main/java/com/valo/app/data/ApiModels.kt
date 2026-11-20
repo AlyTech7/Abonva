@@ -1,6 +1,7 @@
 package com.valo.app.data
 
 data class LoginRequest(val email: String, val password: String)
+data class RegisterRequest(val email: String, val password: String, val displayName: String)
 data class AuthResponse(val token: String, val user: UserDto)
 data class UserDto(val id: Long, val email: String, val displayName: String)
 
@@ -10,7 +11,7 @@ data class DashboardDto(
     val monthlyBudget: Double,
     val budgetUsagePercent: Int,
     val healthScore: Int,
-    val upcoming: List<UpcomingDto>,
+    val upcoming: List<UpcomingDto> = emptyList(),
 )
 
 data class UpcomingDto(
@@ -23,9 +24,9 @@ data class UpcomingDto(
 )
 
 data class AiRecommendDto(
-    val cuts: List<CutDto>,
-    val summary: String,
-    val potentialMonthlySaving: Double,
+    val cuts: List<CutDto> = emptyList(),
+    val summary: String = "",
+    val potentialMonthlySaving: Double = 0.0,
 )
 
 data class CutDto(
@@ -39,7 +40,7 @@ data class CutDto(
 data class AnomalyDto(
     val type: String,
     val severity: String,
-    val subscriptionId: Long?,
+    val subscriptionId: Long? = null,
     val label: String,
     val message: String,
 )
@@ -61,7 +62,7 @@ data class CrisisPlanDto(
     val totalSaving: Double,
     val underBudget: Boolean,
     val summary: String,
-    val steps: List<CrisisStepDto>,
+    val steps: List<CrisisStepDto> = emptyList(),
 )
 
 data class CrisisStepDto(
@@ -78,6 +79,7 @@ data class SpaceMemberDto(
     val email: String,
     val displayName: String,
     val role: String,
+    val status: String = "ACTIVE",
     val sharePercent: Double,
 )
 
@@ -87,14 +89,81 @@ data class SpaceDto(
     val kind: String,
     val ownerId: Long,
     val ownerName: String,
-    val members: List<SpaceMemberDto>,
-    val sharedMonthlyEstimate: Double,
+    val members: List<SpaceMemberDto> = emptyList(),
+    val sharedMonthlyEstimate: Double = 0.0,
+)
+
+data class SpaceRequest(val name: String, val kind: String)
+
+data class MemberRequest(
+    val email: String,
+    val role: String = "MEMBER",
+    val sharePercent: Double = 50.0,
+)
+
+data class SettlementLineDto(
+    val fromMember: String,
+    val toMember: String,
+    val amount: Double,
+    val detail: String,
+)
+
+data class SettlementDto(
+    val spaceId: Long,
+    val spaceName: String,
+    val totalMonthly: Double,
+    val members: List<SpaceMemberDto> = emptyList(),
+    val transfers: List<SettlementLineDto> = emptyList(),
+    val narrative: String = "",
 )
 
 data class SubscriptionDto(
     val id: Long,
     val name: String,
     val price: Double,
-    val status: String,
-    val monthlyEquivalent: Double,
+    val billingPeriod: String = "MONTHLY",
+    val nextBillingDate: String? = null,
+    val categoryName: String? = null,
+    val categoryColor: String? = null,
+    val categoryId: Long? = null,
+    val paymentMethodId: Long? = null,
+    val paymentMethodLabel: String? = null,
+    val spaceId: Long? = null,
+    val status: String = "ACTIVE",
+    val notes: String? = null,
+    val monthlyEquivalent: Double = 0.0,
+    val pinned: Boolean = false,
+)
+
+data class SubscriptionRequest(
+    val name: String,
+    val price: Double,
+    val billingPeriod: String = "MONTHLY",
+    val nextBillingDate: String,
+    val categoryId: Long? = null,
+    val paymentMethodId: Long? = null,
+    val status: String = "ACTIVE",
+    val notes: String? = null,
+)
+
+data class CategoryDto(val id: Long, val name: String, val color: String)
+data class PaymentMethodDto(
+    val id: Long,
+    val label: String,
+    val brand: String,
+    val lastFour: String? = null,
+)
+
+data class PreferencesDto(
+    val currency: String = "EUR",
+    val alertDaysBefore: Int = 3,
+    val monthlyBudget: Double = 180.0,
+    val savingsGoal: Double = 50.0,
+)
+
+data class PreferencesRequest(
+    val currency: String,
+    val alertDaysBefore: Int,
+    val monthlyBudget: Double,
+    val savingsGoal: Double,
 )

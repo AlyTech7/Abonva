@@ -1,8 +1,10 @@
 package com.valo.api.service;
 
 import com.valo.api.domain.Category;
+import com.valo.api.domain.MemberStatus;
 import com.valo.api.domain.PaymentMethod;
 import com.valo.api.domain.PriceHistory;
+import com.valo.api.domain.Space;
 import com.valo.api.domain.Subscription;
 import com.valo.api.domain.SubscriptionStatus;
 import com.valo.api.domain.UserAccount;
@@ -13,6 +15,8 @@ import com.valo.api.dto.SubscriptionDtos.SubscriptionResponse;
 import com.valo.api.repository.CategoryRepository;
 import com.valo.api.repository.PaymentMethodRepository;
 import com.valo.api.repository.PriceHistoryRepository;
+import com.valo.api.repository.SpaceMemberRepository;
+import com.valo.api.repository.SpaceRepository;
 import com.valo.api.repository.SubscriptionRepository;
 import com.valo.api.repository.UserAccountRepository;
 import java.util.List;
@@ -29,6 +33,8 @@ public class SubscriptionService {
 	private final PaymentMethodRepository paymentMethods;
 	private final PriceHistoryRepository priceHistory;
 	private final UserAccountRepository users;
+	private final SpaceRepository spaces;
+	private final SpaceMemberRepository spaceMembers;
 	private final ActivityService activityService;
 
 	public SubscriptionService(
@@ -37,12 +43,16 @@ public class SubscriptionService {
 			PaymentMethodRepository paymentMethods,
 			PriceHistoryRepository priceHistory,
 			UserAccountRepository users,
+			SpaceRepository spaces,
+			SpaceMemberRepository spaceMembers,
 			ActivityService activityService) {
 		this.subscriptions = subscriptions;
 		this.categories = categories;
 		this.paymentMethods = paymentMethods;
 		this.priceHistory = priceHistory;
 		this.users = users;
+		this.spaces = spaces;
+		this.spaceMembers = spaceMembers;
 		this.activityService = activityService;
 	}
 
@@ -160,6 +170,19 @@ public class SubscriptionService {
 		} else {
 			sub.setPaymentMethod(null);
 		}
+		if (request.spaceId() != null) {
+			Space space = spaces.findById(request.spaceId())
+					.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Espacio inválido"));
+			boolean allowed = spaceMembers.findBySpaceIdAndUserId(space.getId(), user.getId())
+					.map(m -> m.getStatus() == MemberStatus.ACTIVE)
+					.orElse(false);
+			if (!allowed) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a ese espacio");
+			}
+			sub.setSpace(space);
+		} else {
+			sub.setSpace(null);
+		}
 	}
 
 	private void savePrice(Subscription sub) {
@@ -181,6 +204,7 @@ public class SubscriptionService {
 				sub.getCategory() != null ? sub.getCategory().getId() : null,
 				sub.getPaymentMethod() != null ? sub.getPaymentMethod().getId() : null,
 				sub.getPaymentMethod() != null ? sub.getPaymentMethod().getLabel() : null,
+				sub.getSpace() != null ? sub.getSpace().getId() : null,
 				sub.getStatus(),
 				sub.getNotes(),
 				MoneyMath.toMonthly(sub.getPrice(), sub.getBillingPeriod()),
