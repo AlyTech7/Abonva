@@ -1,5 +1,8 @@
 # VALO
 
+[![CI](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml/badge.svg)](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml)
+![Coverage](https://img.shields.io/badge/coverage-34%25-yellow)
+
 **Control inteligente de gastos recurrentes y suscripciones**  
 Android + Panel Web + API Spring Boot + IA
 
@@ -42,8 +45,10 @@ $env:SPRING_PROFILES_ACTIVE="local,demo"
 ```
 
 - Health: http://localhost:8080/api/health
+- Swagger: http://localhost:8080/swagger-ui.html
 - En producción: define `VALO_JWT_SECRET` y `VALO_DB_PASSWORD`; **no** actives el perfil `demo`
-- Tests: `.\gradlew.bat test` (perfil `test` + H2)
+- Tests + cobertura: `.\gradlew.bat test jacocoTestReport` (perfil `test` + H2)
+- Arquitectura: `docs/ARCHITECTURE.md` · Publicar: `docs/PUBLISH.md`
 
 ### 2) Web
 

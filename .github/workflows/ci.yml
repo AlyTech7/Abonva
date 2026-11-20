@@ -19,7 +19,21 @@ jobs:
           java-version: "21"
           cache: gradle
       - name: Unit + isolation tests
-        run: ./gradlew test --no-daemon
+        run: ./gradlew test jacocoTestReport --no-daemon
+      - name: Coverage summary
+        run: |
+          if [ -f build/reports/jacoco/test/jacocoTestReport.xml ]; then
+            python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("build/reports/jacoco/test/jacocoTestReport.xml").getroot()
+          c = root.find("./counter[@type='LINE']")
+          if c is not None:
+              missed, covered = int(c.get("missed")), int(c.get("covered"))
+              total = missed + covered
+              pct = 100.0 * covered / total if total else 0
+              print(f"Line coverage: {pct:.1f}% ({covered}/{total})")
+          PY
+          fi
 
   web-build:
     runs-on: ubuntu-latest
@@ -34,6 +48,7 @@ jobs:
           cache: npm
           cache-dependency-path: valo-web/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
 
   android:
