@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/valo_surface" />
-    <corners
-        android:topLeftRadius="@dimen/valo_sheet_radius"
-        android:topRightRadius="@dimen/valo_sheet_radius" />
-</shape>

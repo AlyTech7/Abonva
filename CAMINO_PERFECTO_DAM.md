@@ -1,4 +1,4 @@
-# Camino perfecto DAM — VALO
+# Camino perfecto DAM — Abonva
 **Alumno:** Aly El Bachir Yara · Proyecto Intermodular 2.º DAM  
 **Principio:** profundidad académica + producto defendible + alcance realista.
 
@@ -6,11 +6,11 @@
 
 ## Regla de oro (para no morir en la exposición)
 
-Valo **no** es un banco ni un procesador de pagos.  
-Valo es la **torre de control** del gasto recurrente:
+Abonva **no** es un banco ni un procesador de pagos.  
+Abonva es la **torre de control** del gasto recurrente:
 
 > Revolut te dice qué te cobraron.  
-> Valo te dice qué te van a cobrar… y qué hacer.
+> Abonva te dice qué te van a cobrar… y qué hacer.
 
 Todo lo que meta open banking, pagos reales o cancelación automática en Netflix queda en **visión futura**, no en el núcleo evaluable.
 
@@ -20,10 +20,10 @@ Todo lo que meta open banking, pagos reales o cancelación automática en Netfli
 
 | Pregunta del tribunal | Respuesta corta |
 |-----------------------|-----------------|
-| ¿Por qué no Revolut? | Revolut informa a posteriori; Valo decide a priori. |
+| ¿Por qué no Revolut? | Revolut informa a posteriori; Abonva decide a priori. |
 | ¿Por qué no Excel? | Sin alertas, sin UX, sin móvil+web sincronizados. |
 | ¿Por qué API propia? | Misma lógica para Android y web; control total del negocio. |
-| ¿Por qué no pagar desde Valo? | Regulación/PCI/PSD2; fuera de alcance DAM. |
+| ¿Por qué no pagar desde Abonva? | Regulación/PCI/PSD2; fuera de alcance DAM. |
 | ¿Qué aporta la IA? | Apoyo a la decisión (recortes/chat); con fallback local. |
 
 ---
@@ -33,7 +33,7 @@ Todo lo que meta open banking, pagos reales o cancelación automática en Netfli
 ### Entrega 1 — Idea y análisis (AHORA)
 **Contenido obligatorio:** título, justificación, estudio del arte, objetivos.  
 **Nivel exigido:** análisis profundo (no 2 párrafos).  
-**Documento:** `Entrega1_Valo_Idea_y_analisis_inicial.pdf`
+**Documento:** `Entrega1_Abonva_Idea_y_analisis_inicial.pdf`
 
 Checklist calidad:
 - [ ] Problema + consecuencias + usuarios
@@ -98,7 +98,7 @@ Checklist:
 11. IA con Gemini **o** fallback local (imprescindible para que la demo no falle)
 
 ### Fuera de alcance (dilo tú antes de que te lo pregunten)
-- Open banking / pagar suscripciones desde Valo  
+- Open banking / pagar suscripciones desde Abonva  
 - Cancelar Netflix/Spotify automáticamente  
 - OCR avanzado de facturas en imagen  
 - iOS  
@@ -124,11 +124,11 @@ No empieces por IA ni por diseño bonito si el CRUD falla.
 
 1. **Problema (20 s):** fatiga de suscripciones / cobros sorpresa.  
 2. **Por qué no basta Revolut (20 s):** informa tarde; no decide.  
-3. **Qué es Valo (20 s):** Android + web + API; torre de control.  
+3. **Qué es Abonva (20 s):** Android + web + API; torre de control.  
 4. **Demo (2 min):** login → Radar → alerta/crisis → recorte simulado.  
 5. **Cierre (20 s):** alcance realista + visión futura (pagos/open banking).
 
-Credenciales demo: `demo@valo.app` / `valo1234`
+Credenciales demo: `demo@abonva.app` / `valo1234`
 
 ---
 

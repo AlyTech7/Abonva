@@ -1,4 +1,4 @@
-# VALO
+# Abonva
 
 [![CI](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml/badge.svg)](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml)
 ![Coverage](https://img.shields.io/badge/coverage-34%25-yellow)
@@ -11,10 +11,10 @@ Android + Panel Web + API Spring Boot + IA
 ## Estructura
 
 ```
-Valo/
-├── valo-api/        Spring Boot 4 · JWT · JPA · PostgreSQL (Neon) · IA
-├── valo-web/        React + Vite + TypeScript
-├── valo-android/    Kotlin + ViewBinding + Material 3
+Abonva/
+├── abonva-api/        Spring Boot 4 · JWT · JPA · PostgreSQL (Neon) · IA
+├── abonva-web/        React + Vite + TypeScript
+├── abonva-android/    Kotlin + ViewBinding + Material 3
 ├── docker-compose.yml   # Postgres local opcional
 └── DESIGN.md
 ```
@@ -28,32 +28,32 @@ Valo/
 3. En PowerShell, antes de arrancar la API:
 
 ```powershell
-$env:VALO_DB_URL="jdbc:postgresql://ep-XXXX.eu-central-1.aws.neon.tech/neondb?sslmode=require"
-$env:VALO_DB_USER="neondb_owner"
-$env:VALO_DB_PASSWORD="tu_password"
+$env:ABONVA_DB_URL="jdbc:postgresql://ep-XXXX.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+$env:ABONVA_DB_USER="neondb_owner"
+$env:ABONVA_DB_PASSWORD="tu_password"
 ```
 
-Plantilla: `valo-api/.env.example`. Alternativas: Supabase o `docker compose up -d` (Postgres local).
+Plantilla: `abonva-api/.env.example`. Alternativas: Supabase o `docker compose up -d` (Postgres local).
 
 ### 1) API
 
 ```powershell
-cd valo-api
-# local = secretos de desarrollo; demo = seed demo@valo.app (nunca en prod)
+cd abonva-api
+# local = secretos de desarrollo; demo = seed demo@abonva.app (nunca en prod)
 $env:SPRING_PROFILES_ACTIVE="local,demo"
 .\gradlew.bat bootRun
 ```
 
 - Health: http://localhost:8080/api/health
 - Swagger: http://localhost:8080/swagger-ui.html
-- En producción: define `VALO_JWT_SECRET` y `VALO_DB_PASSWORD`; **no** actives el perfil `demo`
+- En producción: define `ABONVA_JWT_SECRET` y `ABONVA_DB_PASSWORD`; **no** actives el perfil `demo`
 - Tests + cobertura: `.\gradlew.bat test jacocoTestReport` (perfil `test` + H2)
 - Arquitectura: `docs/ARCHITECTURE.md` · Publicar: `docs/PUBLISH.md`
 
 ### 2) Web
 
 ```bash
-cd valo-web
+cd abonva-web
 npm install
 npm run dev
 ```
@@ -62,18 +62,18 @@ Abre http://localhost:5173
 
 ### 3) Android
 
-Abre `valo-android` en Android Studio (**Kotlin + ViewBinding + Material 3**, no Compose).  
+Abre `abonva-android` en Android Studio (**Kotlin + ViewBinding + Material 3**, no Compose).  
 Emulador: `http://10.0.2.2:8080`. Tras login programa avisos locales (WorkManager) X días antes de cada cobro.
 
 ## Credenciales demo (solo perfil `demo`)
 
 El seed **no** corre sin `SPRING_PROFILES_ACTIVE` que incluya `demo`. Guion: `DEMO.md`.
 
-| Campo | Valor |
+| Campo | Abonvar |
 |-------|--------|
-| Email | `demo@valo.app` |
-| Password | `valo1234` |
-| Segundo user (hogar) | `piso@valo.app` / `valo1234` |
+| Email | `demo@abonva.app` |
+| Password | `abonva1234` |
+| Segundo user (hogar) | `piso@abonva.app` / `abonva1234` |
 
 ## API principal
 
@@ -132,8 +132,8 @@ El seed **no** corre sin `SPRING_PROFILES_ACTIVE` que incluya `demo`. Guion: `DE
 ### Gemini (opcional)
 
 ```powershell
-$env:VALO_GEMINI_API_KEY="tu_clave"
-cd valo-api
+$env:ABONVA_GEMINI_API_KEY="tu_clave"
+cd abonva-api
 .\gradlew.bat bootRun
 ```
 
@@ -153,4 +153,4 @@ Guion de clase: ver `DEMO.md`.
 docker compose up -d
 ```
 
-Activa perfiles (`local,demo`) y define `VALO_DB_PASSWORD` / `VALO_JWT_SECRET`. Sin perfil activo la API no arranca.
+Activa perfiles (`local,demo`) y define `ABONVA_DB_PASSWORD` / `ABONVA_JWT_SECRET`. Sin perfil activo la API no arranca.

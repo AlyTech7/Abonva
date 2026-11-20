@@ -1,0 +1,18 @@
+{
+  "name": "Abonva",
+  "short_name": "Abonva",
+  "description": "Ve el gasto antes de que cobren",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#5AD1FF",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/abonva.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

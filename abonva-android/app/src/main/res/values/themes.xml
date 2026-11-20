@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Abonva" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/abonva_mint_dark</item>
+        <item name="colorOnPrimary">@color/abonva_surface</item>
+        <item name="colorSecondary">@color/abonva_blue_deep</item>
+        <item name="colorOnSecondary">@color/abonva_surface</item>
+        <item name="colorSurface">@color/abonva_surface</item>
+        <item name="colorOnSurface">@color/abonva_text</item>
+        <item name="colorError">@color/abonva_danger</item>
+        <item name="android:colorAccent">@color/abonva_mint</item>
+        <item name="android:fontFamily">@font/manrope_family</item>
+        <item name="fontFamily">@font/manrope_family</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/abonva_ink</item>
+        <item name="android:navigationBarColor">@color/abonva_ink</item>
+        <item name="android:windowBackground">@color/abonva_background</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowEnterAnimation">@anim/abonva_fade_in</item>
+        <item name="android:windowExitAnimation">@anim/abonva_fade_out</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Abonva.BottomSheet</item>
+        <item name="materialButtonStyle">@style/Widget.Abonva.PrimaryButton</item>
+    </style>
+
+    <style name="ThemeOverlay.Abonva.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Abonva.BottomSheet</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Abonva.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Abonva.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/abonva_surface</item>
+        <item name="shapeAppearance">@style/Shape.Abonva.Sheet</item>
+    </style>
+
+    <style name="Shape.Abonva.Sheet" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="Animation.Abonva.BottomSheet" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/abonva_slide_up</item>
+        <item name="android:windowExitAnimation">@anim/abonva_fade_out</item>
+    </style>
+</resources>

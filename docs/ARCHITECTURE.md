@@ -1,4 +1,4 @@
-# Arquitectura Valo
+# Arquitectura Abonva
 
 ```mermaid
 flowchart TB
@@ -8,7 +8,7 @@ flowchart TB
     Swagger[Swagger UI]
   end
 
-  subgraph api [valo-api Spring Boot]
+  subgraph api [abonva-api Spring Boot]
     Auth[Auth JWT + rate limit]
     Subs[Suscripciones / Cobros]
     Spaces[Espacios / Liquidación]

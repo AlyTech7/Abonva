@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="62dp"
+    android:paddingVertical="4dp">
+
+    <TextView
+        android:id="@+id/scoreValue"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_abonva_provider"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:text="36"
+        android:textColor="@color/abonva_mint_dark"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/scoreName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Gym"
+        android:textColor="@color/abonva_text"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/scoreDescription"
+        app:layout_constraintEnd_toStartOf="@id/scoreBar"
+        app:layout_constraintStart_toEndOf="@id/scoreValue"
+        app:layout_constraintTop_toTopOf="@id/scoreValue"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/scoreDescription"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Lo usas · mantener por ahora"
+        android:textColor="@color/abonva_text_muted"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toBottomOf="@id/scoreValue"
+        app:layout_constraintEnd_toStartOf="@id/scoreBar"
+        app:layout_constraintStart_toEndOf="@id/scoreValue"
+        app:layout_constraintTop_toBottomOf="@id/scoreName" />
+
+    <View
+        android:id="@+id/scoreBar"
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:background="@color/abonva_mint_dark"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

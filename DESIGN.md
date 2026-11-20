@@ -1,4 +1,4 @@
-# VALO Design System — Nocturne Volt (híbrido)
+# Abonva Design System — Nocturne Volt (híbrido)
 
 ## Concepto
 
@@ -12,7 +12,7 @@ Rail oscuro + escenario claro = el contraste que hace decir *wow*.
 | Superficie | Tema | Por qué |
 |------------|------|---------|
 | Landing / Auth | **Night** | Drama, marca, scope radar |
-| Panel `.side` | **Night rail** | Identidad permanente VALO |
+| Panel `.side` | **Night rail** | Identidad permanente Abonva |
 | Panel `.dash-main` | **Day stage** | Legibilidad, confianza fintech |
 | Android | Paper + nav oscura | Misma lógica híbrida |
 
@@ -20,7 +20,7 @@ Oscuro-only fatiga y huele a demo. Claro-only mata el radar. **Híbrido gana.**
 
 ## Tokens night (`:root`)
 
-| Token | Valor |
+| Token | Abonvar |
 |-------|--------|
 | bg-0 | `#050810` |
 | signal | `#6BFF8C` |
@@ -29,7 +29,7 @@ Oscuro-only fatiga y huele a demo. Claro-only mata el radar. **Híbrido gana.**
 
 ## Tokens day (`.dash-main`)
 
-| Token | Valor |
+| Token | Abonvar |
 |-------|--------|
 | paper | `#E8EEF6` → `#F3F6FB` |
 | surface | `#FFFFFF` |

@@ -1,15 +1,15 @@
-# Guion demo Valo (3 minutos)
+# Guion demo Abonva (3 minutos)
 
 ## Antes
 
-1. API: `$env:SPRING_PROFILES_ACTIVE="local,demo"; cd valo-api; .\gradlew.bat bootRun`
-2. Web: `cd valo-web && npm run dev`
+1. API: `$env:SPRING_PROFILES_ACTIVE="local,demo"; cd abonva-api; .\gradlew.bat bootRun`
+2. Web: `cd abonva-web && npm run dev`
 3. Abrir http://127.0.0.1:5173
-4. Login: `demo@valo.app` / `valo1234` (solo existe con perfil `demo`)
+4. Login: `demo@abonva.app` / `abonva1234` (solo existe con perfil `demo`)
 
 ## Minuto 1 — Problema y marca
 
-- Landing: **VALO** + “Ve el gasto antes de que cobren.”
+- Landing: **Abonva** + “Ve el gasto antes de que cobren.”
 - Timeline de cobros animada.
 - Frase: “No es un listado: es una torre de control.”
 
@@ -35,12 +35,12 @@
 
 ## Cierre (15 s)
 
-> “Valo: Android + web + API Spring + previsión + anomalías + IA con fallback. Sin banco obligatorio. Listo para crecer a OCR, hogar y open banking.”
+> “Abonva: Android + web + API Spring + previsión + anomalías + IA con fallback. Sin banco obligatorio. Listo para crecer a OCR, hogar y open banking.”
 
 ## Extra si preguntan
 
 - Tablas: users, preferences, categories, payment_methods, subscriptions, price_history, charges, ai_interactions
-- Gemini: variable `VALO_GEMINI_API_KEY` (si no hay clave, motor local)
-- Android: carpeta `valo-android` en Android Studio
-- Android dispositivo físico: en `valo-android/local.properties` añade `valo.api.url=http://IP_DE_TU_PC:8080/`
-- CORS LAN: opcional `VALO_CORS_ORIGINS` / `VALO_CORS_ORIGIN_PATTERNS` en la API
+- Gemini: variable `ABONVA_GEMINI_API_KEY` (si no hay clave, motor local)
+- Android: carpeta `abonva-android` en Android Studio
+- Android dispositivo físico: en `abonva-android/local.properties` añade `abonva.api.url=http://IP_DE_TU_PC:8080/`
+- CORS LAN: opcional `ABONVA_CORS_ORIGINS` / `ABONVA_CORS_ORIGIN_PATTERNS` en la API

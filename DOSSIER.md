@@ -1,4 +1,4 @@
-# VALO — Dossier completo
+# Abonva — Dossier completo
 
 ## Visión
 
@@ -79,11 +79,11 @@ Copiloto financiero multiplataforma para suscripciones: previsión, alertas, sco
 - Espacios hogar (Personal/HOME) + miembros + % reparto
 - Preferencias editables (presupuesto, alertas)
 - Export CSV + informe TXT
-- Usuario demo extra: `piso@valo.app` / `valo1234`
+- Usuario demo extra: `piso@abonva.app` / `valo1234`
 
 ## Histórico v0.2
 
-### API (`valo-api`)
+### API (`abonva-api`)
 - Auth JWT (registro/login)
 - Entidades: users, preferences, categories, payment_methods, subscriptions, price_history, charges, ai_interactions
 - Dashboard: gasto mensual/anual, presupuesto, health score, timeline, forecast 30/90/365
@@ -91,16 +91,16 @@ Copiloto financiero multiplataforma para suscripciones: previsión, alertas, sco
 - Anomalías: duplicados, solapes, trials, presupuesto, alto coste
 - Simulador de cancelación (ahorro mes/año)
 - Parser de factura (texto → suscripción)
-- IA: recommend-cuts + chat (Gemini si hay `VALO_GEMINI_API_KEY`, si no fallback local)
-- Seed demo: `demo@valo.app` / `valo1234`
+- IA: recommend-cuts + chat (Gemini si hay `ABONVA_GEMINI_API_KEY`, si no fallback local)
+- Seed demo: `demo@abonva.app` / `valo1234`
 
-### Web (`valo-web`)
+### Web (`abonva-web`)
 - Landing Signal Finance
 - Login/Registro
 - Panel: MoneyHero, SignalBar, timeline, previsión, anomalías, alta rápida, parser, simulación, copiloto IA
 
-### Android (`valo-android`)
-- Tema Valo
+### Android (`abonva-android`)
+- Tema Abonva
 - Login + Home con score, timeline y botón IA
 - Retrofit → misma API
 

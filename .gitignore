@@ -6,13 +6,20 @@ build/
 *.iml
 .DS_Store
 .tools/
-valo-api/data/
-valo-api/.gradle/
-valo-api/build/
-valo-android/.gradle/
-valo-android/local.properties
-valo-android/app/build/
+abonva-api/data/
+abonva-api/.gradle/
+abonva-api/build/
+abonva-android/.gradle/
+abonva-android/local.properties
+abonva-android/app/build/
 *.log
 .env
 .env.local
+
+
+# Local scratch / imports
+Valo-main/
+_valo_xml_import/
+VALO-Android-XML.zip
+valo-android/
 
