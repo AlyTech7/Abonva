@@ -11,6 +11,7 @@ object SessionStore {
     private const val KEY_TOKEN = "token"
     private const val KEY_NAME = "display_name"
     private const val KEY_ONBOARDING_DONE = "onboarding_done"
+    private const val KEY_HIDE_AMOUNTS = "hide_amounts"
     private const val PLAIN_PREFS = "abonva_plain"
 
     private fun prefs(context: Context): SharedPreferences {
@@ -67,6 +68,17 @@ object SessionStore {
         context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_ONBOARDING_DONE, true)
+            .apply()
+    }
+
+    fun hideAmounts(context: Context): Boolean =
+        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_HIDE_AMOUNTS, false)
+
+    fun setHideAmounts(context: Context, hide: Boolean) {
+        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_HIDE_AMOUNTS, hide)
             .apply()
     }
 }

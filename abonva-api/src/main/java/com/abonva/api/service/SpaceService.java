@@ -9,6 +9,7 @@ import com.abonva.api.domain.SubscriptionStatus;
 import com.abonva.api.domain.UserAccount;
 import com.abonva.api.dto.SpaceDtos.MemberRequest;
 import com.abonva.api.dto.SpaceDtos.MemberResponse;
+import com.abonva.api.dto.SpaceDtos.PendingInviteResponse;
 import com.abonva.api.dto.SpaceDtos.SettlementLine;
 import com.abonva.api.dto.SpaceDtos.SettlementResponse;
 import com.abonva.api.dto.SpaceDtos.ShareUpdate;
@@ -64,9 +65,15 @@ public class SpaceService {
 				.toList();
 	}
 
-	public List<MemberResponse> pendingInvites(Long userId) {
+	public List<PendingInviteResponse> pendingInvites(Long userId) {
 		return members.findByUserIdAndStatus(userId, MemberStatus.PENDING).stream()
-				.map(this::toMember)
+				.map(m -> new PendingInviteResponse(
+						m.getSpace().getId(),
+						m.getSpace().getName(),
+						m.getId(),
+						m.getUser().getEmail(),
+						m.getUser().getDisplayName(),
+						m.getStatus()))
 				.toList();
 	}
 

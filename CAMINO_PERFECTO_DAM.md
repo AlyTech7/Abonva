@@ -128,7 +128,7 @@ No empieces por IA ni por diseño bonito si el CRUD falla.
 4. **Demo (2 min):** login → Radar → alerta/crisis → recorte simulado.  
 5. **Cierre (20 s):** alcance realista + visión futura (pagos/open banking).
 
-Credenciales demo: `demo@abonva.app` / `valo1234`
+Credenciales demo: `demo@abonva.app` / `abonva1234`
 
 ---
 

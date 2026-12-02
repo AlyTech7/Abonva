@@ -45,9 +45,9 @@ class RadarFragment : Fragment() {
             binding.monthlyForecast.text = "…"
             return
         }
-        binding.monthlyForecast.text = formatEuro(dash.monthlySpend)
+        binding.monthlyForecast.text = formatEuro(requireContext(), dash.monthlySpend)
         binding.textYearlyMeta.text =
-            "${formatEuro(dash.yearlySpend)} / año · presupuesto ${dash.budgetUsagePercent}%"
+            "${formatEuro(requireContext(), dash.yearlySpend)} / año · presupuesto ${dash.budgetUsagePercent}%"
         binding.textHealth.text = dash.healthScore.toString()
         binding.textHealthLabel.text = if (dash.healthScore >= 70) "Bajo control" else "Atención"
         binding.textHealthMeta.text = "Salud financiera · ${dash.healthScore}/100"
@@ -61,7 +61,7 @@ class RadarFragment : Fragment() {
 
         upcomingAdapter.submit(
             dash.upcoming.take(8).map { u ->
-                Triple("${u.daysUntil}d", u.name, formatEuro(u.price))
+                Triple("${u.daysUntil}d", u.name, formatEuro(requireContext(), u.price))
             },
         )
     }
@@ -79,7 +79,7 @@ class RadarFragment : Fragment() {
                 // Layout is mostly static; toast confirms live data loaded.
                 Toast.makeText(
                     requireContext(),
-                    "Ahorro potencial ${formatEuro(plan.totalSaving)}/mes",
+                    "Ahorro potencial ${formatEuro(requireContext(), plan.totalSaving)}/mes",
                     Toast.LENGTH_SHORT,
                 ).show()
             } catch (_: Exception) {

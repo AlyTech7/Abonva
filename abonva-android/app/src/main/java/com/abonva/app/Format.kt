@@ -1,9 +1,13 @@
 package com.abonva.app
 
+import android.content.Context
 import java.util.Locale
 
 fun formatEuro(value: Double): String =
     String.format(Locale.GERMANY, "%.2f €", value)
+
+fun formatEuro(context: Context, value: Double): String =
+    if (SessionStore.hideAmounts(context)) "••• €" else formatEuro(value)
 
 fun severityEs(raw: String): String = when (raw.uppercase(Locale.ROOT)) {
     "CRITICAL" -> "Crítica"

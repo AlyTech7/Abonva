@@ -1,3 +1,10 @@
+import { useState } from "react";
+import {
+  api,
+  type CancelGuide,
+  type PriceRise,
+  type Wrapped,
+} from "../../api/client";
 import { euro, money, severityLabel } from "../../lib/format";
 import { useDashboard } from "./DashboardContext";
 
@@ -23,7 +30,30 @@ export function IntelSection() {
     onChat,
     reply,
     engine,
+    setError,
   } = useDashboard();
+  const [wrapped, setWrapped] = useState<Wrapped | null>(null);
+  const [priceRises, setPriceRises] = useState<PriceRise[]>([]);
+  const [guides, setGuides] = useState<CancelGuide[]>([]);
+  const [extraLoading, setExtraLoading] = useState(false);
+
+  async function loadExtras() {
+    setExtraLoading(true);
+    try {
+      const [w, rises, g] = await Promise.all([
+        api.wrapped(),
+        api.priceRises(),
+        api.cancelGuides(),
+      ]);
+      setWrapped(w);
+      setPriceRises(rises.rises);
+      setGuides(g);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudieron cargar insights");
+    } finally {
+      setExtraLoading(false);
+    }
+  }
 
   return (
     <>
@@ -280,6 +310,53 @@ export function IntelSection() {
             {engine && <span className="engine">{engine}</span>}
             {reply}
           </p>
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Wrapped · subidas · guías</h2>
+          <button type="button" className="btn-ghost tiny" onClick={() => void loadExtras()} disabled={extraLoading}>
+            {extraLoading ? "Cargando…" : "Cargar"}
+          </button>
+        </div>
+        {wrapped && (
+          <div className="sim-box">
+            <p>{wrapped.shareText}</p>
+            <p className="mono">
+              {wrapped.year}: {money(wrapped.totalSpent, ghost)} · top {wrapped.topCategory} ·{" "}
+              {wrapped.mostExpensive}
+            </p>
+          </div>
+        )}
+        {priceRises.length > 0 && (
+          <div className="cuts">
+            {priceRises.map((r) => (
+              <div key={r.subscriptionId} className="cut-card">
+                <div>
+                  <strong>{r.name}</strong>
+                  <p>
+                    {euro(r.previousPrice)} → {euro(r.currentPrice)} (+{r.increasePercent.toFixed(1)}%)
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {guides.length > 0 && (
+          <div className="cuts">
+            {guides.slice(0, 4).map((g) => (
+              <div key={g.service} className="cut-card">
+                <div>
+                  <strong>{g.service}</strong>
+                  <p>{g.steps.slice(0, 2).join(" · ")}</p>
+                  <a href={g.cancelUrl} target="_blank" rel="noreferrer">
+                    Cancelar
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </section>
     </>

@@ -13,6 +13,7 @@ import com.abonva.api.dto.SubscriptionDtos.PaymentMethodResponse;
 import com.abonva.api.dto.SubscriptionDtos.SubscriptionRequest;
 import com.abonva.api.dto.SubscriptionDtos.SubscriptionResponse;
 import com.abonva.api.repository.CategoryRepository;
+import com.abonva.api.repository.ChargeRecordRepository;
 import com.abonva.api.repository.PaymentMethodRepository;
 import com.abonva.api.repository.PriceHistoryRepository;
 import com.abonva.api.repository.SpaceMemberRepository;
@@ -32,6 +33,7 @@ public class SubscriptionService {
 	private final CategoryRepository categories;
 	private final PaymentMethodRepository paymentMethods;
 	private final PriceHistoryRepository priceHistory;
+	private final ChargeRecordRepository charges;
 	private final UserAccountRepository users;
 	private final SpaceRepository spaces;
 	private final SpaceMemberRepository spaceMembers;
@@ -42,6 +44,7 @@ public class SubscriptionService {
 			CategoryRepository categories,
 			PaymentMethodRepository paymentMethods,
 			PriceHistoryRepository priceHistory,
+			ChargeRecordRepository charges,
 			UserAccountRepository users,
 			SpaceRepository spaces,
 			SpaceMemberRepository spaceMembers,
@@ -50,6 +53,7 @@ public class SubscriptionService {
 		this.categories = categories;
 		this.paymentMethods = paymentMethods;
 		this.priceHistory = priceHistory;
+		this.charges = charges;
 		this.users = users;
 		this.spaces = spaces;
 		this.spaceMembers = spaceMembers;
@@ -91,7 +95,10 @@ public class SubscriptionService {
 	public void delete(Long userId, Long id) {
 		Subscription sub = subscriptions.findByIdAndUserId(id, userId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Suscripción no encontrada"));
+		priceHistory.deleteBySubscriptionId(sub.getId());
+		charges.deleteBySubscriptionId(sub.getId());
 		subscriptions.delete(sub);
+		activityService.log(userId, "SUB_DELETE", "Baja: " + sub.getName());
 	}
 
 	@Transactional

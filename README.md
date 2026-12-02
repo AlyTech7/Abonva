@@ -1,6 +1,6 @@
 # Abonva
 
-[![CI](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml/badge.svg)](https://github.com/AlyTech7/Valo/actions/workflows/ci.yml)
+[![CI](https://github.com/AlyTech7/Abonva/actions/workflows/ci.yml/badge.svg)](https://github.com/AlyTech7/Abonva/actions/workflows/ci.yml)
 ![Coverage](https://img.shields.io/badge/coverage-34%25-yellow)
 
 **Control inteligente de gastos recurrentes y suscripciones**  
@@ -69,7 +69,7 @@ Emulador: `http://10.0.2.2:8080`. Tras login programa avisos locales (WorkManage
 
 El seed **no** corre sin `SPRING_PROFILES_ACTIVE` que incluya `demo`. Guion: `DEMO.md`.
 
-| Campo | Abonvar |
+| Campo | Abonva |
 |-------|--------|
 | Email | `demo@abonva.app` |
 | Password | `abonva1234` |

@@ -1,11 +1,12 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-import { api, type User } from "../api/client";
+import { AUTH_CLEARED_EVENT, api, clearAuthStorage, type User } from "../api/client";
 
 type AuthState = {
   user: User | null;
@@ -18,13 +19,27 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 function readUser(): User | null {
-  const raw = localStorage.getItem("abonva_user");
-  return raw ? (JSON.parse(raw) as User) : null;
+  try {
+    const raw = localStorage.getItem("abonva_user");
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    localStorage.removeItem("abonva_user");
+    return null;
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem("abonva_token"));
   const [user, setUser] = useState<User | null>(readUser());
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener(AUTH_CLEARED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(AUTH_CLEARED_EVENT, onUnauthorized);
+  }, []);
 
   const value = useMemo<AuthState>(
     () => ({
@@ -45,8 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(res.user);
       },
       logout() {
-        localStorage.removeItem("abonva_token");
-        localStorage.removeItem("abonva_user");
+        clearAuthStorage();
         setToken(null);
         setUser(null);
       },

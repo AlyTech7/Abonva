@@ -2,6 +2,7 @@ package com.abonva.api.config;
 
 import com.abonva.api.security.JwtAuthFilter;
 import com.abonva.api.security.JwtProperties;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +34,9 @@ public class SecurityConfig {
 	@Value("${abonva.cors.origin-patterns:}")
 	private String corsOriginPatterns;
 
+	@Value("${abonva.swagger.public:false}")
+	private boolean swaggerPublic;
+
 	@Bean
 	PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
@@ -48,16 +52,19 @@ public class SecurityConfig {
 		http.csrf(AbstractHttpConfigurer::disable)
 				.cors(Customizer.withDefaults())
 				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth
-						.requestMatchers(
-								"/api/auth/**",
-								"/api/health",
-								"/v3/api-docs/**",
-								"/swagger-ui/**",
-								"/swagger-ui.html")
-						.permitAll()
-						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.anyRequest().authenticated())
+				.authorizeHttpRequests(auth -> {
+					List<String> publicPaths = new ArrayList<>();
+					publicPaths.add("/api/auth/**");
+					publicPaths.add("/api/health");
+					if (swaggerPublic) {
+						publicPaths.add("/v3/api-docs/**");
+						publicPaths.add("/swagger-ui/**");
+						publicPaths.add("/swagger-ui.html");
+					}
+					auth.requestMatchers(publicPaths.toArray(String[]::new)).permitAll()
+							.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+							.anyRequest().authenticated();
+				})
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}

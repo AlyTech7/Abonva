@@ -56,7 +56,7 @@ class HogarFragment : Fragment() {
                 Triple(
                     m.displayName,
                     m.email,
-                    "${m.sharePercent.toInt()} %\n${formatEuro(space.sharedMonthlyEstimate * m.sharePercent / 100.0)}",
+                    "${m.sharePercent.toInt()} %\n${formatEuro(requireContext(), space.sharedMonthlyEstimate * m.sharePercent / 100.0)}",
                 )
             },
         )
@@ -76,7 +76,7 @@ class HogarFragment : Fragment() {
                     result.narrative.ifBlank { "Sin transferencias pendientes" }
                 } else {
                     result.transfers.joinToString("\n") {
-                        "${it.fromMember} → ${it.toMember}: ${formatEuro(it.amount)}"
+                        "${it.fromMember} → ${it.toMember}: ${formatEuro(requireContext(), it.amount)}"
                     }
                 }
                 Toast.makeText(requireContext(), detail, Toast.LENGTH_LONG).show()

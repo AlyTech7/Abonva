@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useState } from "react";
+import { api, type PendingInvite } from "../../api/client";
 import { kindLabel, money, roleLabel } from "../../lib/format";
 import { useDashboard } from "./DashboardContext";
 
@@ -13,7 +15,44 @@ export function HogarSection() {
     inviteEmail,
     setInviteEmail,
     inviteToHome,
+    reload,
+    setError,
+    setSuccess,
   } = useDashboard();
+  const [invites, setInvites] = useState<PendingInvite[]>([]);
+
+  const loadInvites = useCallback(async () => {
+    try {
+      setInvites(await api.spaceInvites());
+    } catch {
+      setInvites([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadInvites();
+  }, [loadInvites, spaces]);
+
+  async function acceptInvite(spaceId: number) {
+    try {
+      await api.acceptSpaceInvite(spaceId);
+      setSuccess?.("Invitación aceptada");
+      await reload();
+      await loadInvites();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo aceptar");
+    }
+  }
+
+  async function declineInvite(spaceId: number) {
+    try {
+      await api.declineSpaceInvite(spaceId);
+      setSuccess?.("Invitación rechazada");
+      await loadInvites();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo rechazar");
+    }
+  }
 
   return (
     <>
@@ -24,6 +63,30 @@ export function HogarSection() {
           <p>Espacios, miembros y liquidación del mes.</p>
         </div>
       </div>
+
+      {invites.length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Invitaciones pendientes</h2>
+            <span className="muted">{invites.length}</span>
+          </div>
+          {invites.map((inv) => (
+            <div key={inv.membershipId} className="space-card">
+              <strong>{inv.spaceName}</strong>
+              <p className="muted">Te han invitado a este espacio</p>
+              <div className="actions">
+                <button type="button" className="btn-signal tiny" onClick={() => void acceptInvite(inv.spaceId)}>
+                  Aceptar
+                </button>
+                <button type="button" className="btn-ghost tiny" onClick={() => void declineInvite(inv.spaceId)}>
+                  Rechazar
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section className="panel">
         <div className="panel-head">
           <h2>Espacios</h2>

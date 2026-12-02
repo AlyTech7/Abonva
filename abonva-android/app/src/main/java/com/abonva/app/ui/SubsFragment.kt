@@ -107,7 +107,7 @@ class SubsFragment : Fragment() {
                         statusLabel(sub.status),
                         sub.nextBillingDate,
                     ).joinToString(" · "),
-                    price = formatEuro(sub.monthlyEquivalent.takeIf { it > 0 } ?: sub.price),
+                    price = formatEuro(requireContext(), sub.monthlyEquivalent.takeIf { it > 0 } ?: sub.price),
                 )
             },
         )

@@ -36,12 +36,12 @@ async function main() {
   }
   await shot(page, "proto_web_login.png");
 
-  await page.fill('input[type="email"], input[name="email"], input', "demo@valo.app");
+  await page.fill('input[type="email"], input[name="email"], input', "demo@abonva.app");
   const inputs = page.locator("input");
   const count = await inputs.count();
   if (count >= 2) {
-    await inputs.nth(0).fill("demo@valo.app");
-    await inputs.nth(1).fill("valo1234");
+    await inputs.nth(0).fill("demo@abonva.app");
+    await inputs.nth(1).fill("abonva1234");
   }
   await page.getByRole("button", { name: /entrar/i }).click();
   await page.waitForURL("**/app**", { timeout: 15000 });

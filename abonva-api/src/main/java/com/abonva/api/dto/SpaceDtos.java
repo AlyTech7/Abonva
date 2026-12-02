@@ -31,6 +31,14 @@ public final class SpaceDtos {
 			MemberStatus status,
 			BigDecimal sharePercent) {}
 
+	public record PendingInviteResponse(
+			Long spaceId,
+			String spaceName,
+			Long membershipId,
+			String email,
+			String displayName,
+			MemberStatus status) {}
+
 	public record SpaceResponse(
 			Long id,
 			String name,

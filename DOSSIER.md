@@ -79,7 +79,7 @@ Copiloto financiero multiplataforma para suscripciones: previsión, alertas, sco
 - Espacios hogar (Personal/HOME) + miembros + % reparto
 - Preferencias editables (presupuesto, alertas)
 - Export CSV + informe TXT
-- Usuario demo extra: `piso@abonva.app` / `valo1234`
+- Usuario demo extra: `piso@abonva.app` / `abonva1234`
 
 ## Histórico v0.2
 
@@ -92,7 +92,7 @@ Copiloto financiero multiplataforma para suscripciones: previsión, alertas, sco
 - Simulador de cancelación (ahorro mes/año)
 - Parser de factura (texto → suscripción)
 - IA: recommend-cuts + chat (Gemini si hay `ABONVA_GEMINI_API_KEY`, si no fallback local)
-- Seed demo: `demo@abonva.app` / `valo1234`
+- Seed demo: `demo@abonva.app` / `abonva1234`
 
 ### Web (`abonva-web`)
 - Landing Signal Finance

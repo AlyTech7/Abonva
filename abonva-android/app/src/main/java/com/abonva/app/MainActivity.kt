@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
             val days = preferences?.alertDaysBefore ?: 3
             ChargeReminderScheduler.schedule(this@MainActivity, subscriptions, days)
             val next = dashboard?.upcoming?.firstOrNull()
-            com.abonva.app.widget.AbonvaGlanceWidget.saveSnapshot(
+            com.abonva.app.widget.AbonvaAppWidget.saveSnapshot(
                 this@MainActivity,
                 next?.name,
                 next?.price,
@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity() {
 
     fun logout() {
         ChargeReminderScheduler.clearAll(this)
-        com.abonva.app.widget.AbonvaGlanceWidget.clear(this)
+        com.abonva.app.widget.AbonvaAppWidget.clear(this)
         SessionStore.clear(this)
         startActivity(Intent(this, LoginActivity::class.java))
         finish()

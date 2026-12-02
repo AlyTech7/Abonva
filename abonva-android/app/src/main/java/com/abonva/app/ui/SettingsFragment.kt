@@ -1,5 +1,6 @@
 package com.abonva.app.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +15,9 @@ import com.abonva.app.SessionStore
 import com.abonva.app.data.NetworkModule
 import com.abonva.app.data.PreferencesRequest
 import com.abonva.app.databinding.FragmentSettingsBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class SettingsFragment : Fragment() {
@@ -33,6 +36,10 @@ class SettingsFragment : Fragment() {
         binding.saveSettingsButton.setOnClickListener { savePreferences() }
         binding.exportAccountButton.setOnClickListener { exportAccount() }
         binding.deleteAccountButton.setOnClickListener { confirmDelete() }
+        binding.privacySwitch.setOnCheckedChangeListener { _, checked ->
+            SessionStore.setHideAmounts(requireContext(), checked)
+            (activity as? MainActivity)?.refreshAll()
+        }
         bindData()
     }
 
@@ -41,8 +48,9 @@ class SettingsFragment : Fragment() {
         if (_binding == null) return
         val name = SessionStore.displayName(requireContext())
         binding.textAccountName.text = name
-        binding.avatarInitial.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "V"
+        binding.avatarInitial.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "A"
         binding.textAccountMeta.text = "Cuenta personal · Plan gratuito"
+        binding.privacySwitch.isChecked = SessionStore.hideAmounts(requireContext())
 
         val prefs = host.preferences
         val budget = prefs?.monthlyBudget ?: host.dashboard?.monthlyBudget
@@ -94,8 +102,14 @@ class SettingsFragment : Fragment() {
         val host = activity as? MainActivity ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                NetworkModule.api.exportAccount(host.authHeader)
-                Toast.makeText(requireContext(), "Exportación lista (JSON en respuesta API)", Toast.LENGTH_SHORT).show()
+                val body = NetworkModule.api.exportAccount(host.authHeader)
+                val json = withContext(Dispatchers.IO) { body.string() }
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_SUBJECT, "Abonva export")
+                    putExtra(Intent.EXTRA_TEXT, json)
+                }
+                startActivity(Intent.createChooser(share, "Exportar cuenta Abonva"))
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), e.message ?: "Error al exportar", Toast.LENGTH_SHORT).show()
             }

@@ -11,4 +11,8 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 	Optional<Subscription> findByIdAndUserId(Long id, Long userId);
 	List<Subscription> findByUserIdAndStatusIn(Long userId, List<SubscriptionStatus> statuses);
 	List<Subscription> findBySpaceIdAndStatusIn(Long spaceId, List<SubscriptionStatus> statuses);
+
+	List<Subscription> findBySpaceId(Long spaceId);
+
+	List<Subscription> findByPayerId(Long payerId);
 }

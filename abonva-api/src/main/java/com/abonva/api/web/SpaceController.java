@@ -1,7 +1,7 @@
 package com.abonva.api.web;
 
 import com.abonva.api.dto.SpaceDtos.MemberRequest;
-import com.abonva.api.dto.SpaceDtos.MemberResponse;
+import com.abonva.api.dto.SpaceDtos.PendingInviteResponse;
 import com.abonva.api.dto.SpaceDtos.SettlementResponse;
 import com.abonva.api.dto.SpaceDtos.SharesRequest;
 import com.abonva.api.dto.SpaceDtos.SpaceRequest;
@@ -35,7 +35,7 @@ public class SpaceController {
 	}
 
 	@GetMapping("/invites")
-	public List<MemberResponse> invites(@AuthenticationPrincipal AbonvaUserPrincipal principal) {
+	public List<PendingInviteResponse> invites(@AuthenticationPrincipal AbonvaUserPrincipal principal) {
 		return spaceService.pendingInvites(principal.getId());
 	}
 

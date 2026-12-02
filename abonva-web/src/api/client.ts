@@ -1,9 +1,17 @@
+export const AUTH_CLEARED_EVENT = "abonva:unauthorized";
+
+export function clearAuthStorage() {
+  localStorage.removeItem("abonva_token");
+  localStorage.removeItem("abonva_user");
+}
+
 function resolveApiUrl() {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL as string;
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host && host !== "localhost" && host !== "127.0.0.1") {
-      return `http://${host}:8080`;
+      const protocol = window.location.protocol === "https:" ? "https" : "http";
+      return `${protocol}://${host}:8080`;
     }
   }
   return "http://localhost:8080";
@@ -101,6 +109,15 @@ export type SpaceMember = {
   role: string;
   status?: string;
   sharePercent: number;
+};
+
+export type PendingInvite = {
+  spaceId: number;
+  spaceName: string;
+  membershipId: number;
+  email: string;
+  displayName: string;
+  status: string;
 };
 
 export type Space = {
@@ -253,6 +270,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { ...authHeaders(), ...(init?.headers ?? {}) },
   });
+  if (res.status === 401) {
+    clearAuthStorage();
+    window.dispatchEvent(new Event(AUTH_CLEARED_EVENT));
+    throw new Error("Sesión expirada. Vuelve a iniciar sesión.");
+  }
   if (!res.ok) {
     let message = `Error ${res.status}`;
     try {
@@ -346,6 +368,7 @@ export const api = {
       body: JSON.stringify({ text }),
     }),
   spaces: () => request<Space[]>("/api/spaces"),
+  spaceInvites: () => request<PendingInvite[]>("/api/spaces/invites"),
   createSpace: (name: string, kind: string) =>
     request<Space>("/api/spaces", {
       method: "POST",

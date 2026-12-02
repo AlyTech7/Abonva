@@ -19,7 +19,9 @@ jobs:
           java-version: "21"
           cache: gradle
       - name: Unit + isolation tests
-        run: ./gradlew test jacocoTestReport --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew test jacocoTestReport --no-daemon
       - name: Coverage summary
         run: |
           if [ -f build/reports/jacoco/test/jacocoTestReport.xml ]; then
@@ -64,4 +66,6 @@ jobs:
           java-version: "17"
           cache: gradle
       - name: Assemble debug + unit tests
-        run: ./gradlew assembleDebug testDebugUnitTest --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest --no-daemon

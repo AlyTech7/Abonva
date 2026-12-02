@@ -6,14 +6,14 @@ import android.content.Context
 import android.widget.RemoteViews
 import com.abonva.app.R
 import com.abonva.app.SessionStore
+import com.abonva.app.formatEuro
 import org.json.JSONObject
-import java.util.Locale
 
 /**
  * Widget del próximo cobro + total mensual.
  * Lee un snapshot escrito por MainActivity en SharedPreferences.
  */
-class AbonvaGlanceWidget : AppWidgetProvider() {
+class AbonvaAppWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { id -> update(context, manager, id) }
     }
@@ -32,7 +32,7 @@ class AbonvaGlanceWidget : AppWidgetProvider() {
                 .putString(KEY_SNAPSHOT, json.toString())
                 .apply()
             val mgr = AppWidgetManager.getInstance(context)
-            val component = android.content.ComponentName(context, AbonvaGlanceWidget::class.java)
+            val component = android.content.ComponentName(context, AbonvaAppWidget::class.java)
             mgr.getAppWidgetIds(component).forEach { update(context, mgr, it) }
         }
 
@@ -56,12 +56,9 @@ class AbonvaGlanceWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widgetNextName, name)
                 views.setTextViewText(
                     R.id.widgetNextAmount,
-                    amount?.let { String.format(Locale.US, "%.2f €", it) } ?: "—",
+                    amount?.let { formatEuro(context, it) } ?: "—",
                 )
-                views.setTextViewText(
-                    R.id.widgetMonthly,
-                    String.format(Locale.US, "%.2f €", monthly),
-                )
+                views.setTextViewText(R.id.widgetMonthly, formatEuro(context, monthly))
             }
             manager.updateAppWidget(id, views)
         }

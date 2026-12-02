@@ -1,7 +1,9 @@
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/AuthContext";
 import { useDashboard } from "./DashboardContext";
 
 export function AjustesSection() {
+  const { logout } = useAuth();
   const {
     downloadCsv,
     downloadReport,
@@ -31,7 +33,7 @@ export function AjustesSection() {
   async function deleteAccount() {
     if (!confirm("¿Borrar tu cuenta y todos los datos? Esta acción no se puede deshacer.")) return;
     await api.deleteAccount();
-    localStorage.removeItem("abonva_token");
+    logout();
     window.location.href = "/";
   }
 

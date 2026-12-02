@@ -18,4 +18,6 @@ public interface SpaceRepository extends JpaRepository<Space, Long> {
 	List<Space> findAllVisibleTo(@Param("userId") Long userId);
 
 	Optional<Space> findByIdAndOwnerId(Long id, Long ownerId);
+
+	List<Space> findByOwnerId(Long ownerId);
 }

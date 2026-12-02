@@ -20,7 +20,7 @@ Oscuro-only fatiga y huele a demo. Claro-only mata el radar. **Híbrido gana.**
 
 ## Tokens night (`:root`)
 
-| Token | Abonvar |
+| Token | Abonva |
 |-------|--------|
 | bg-0 | `#050810` |
 | signal | `#6BFF8C` |
@@ -29,7 +29,7 @@ Oscuro-only fatiga y huele a demo. Claro-only mata el radar. **Híbrido gana.**
 
 ## Tokens day (`.dash-main`)
 
-| Token | Abonvar |
+| Token | Abonva |
 |-------|--------|
 | paper | `#E8EEF6` → `#F3F6FB` |
 | surface | `#FFFFFF` |

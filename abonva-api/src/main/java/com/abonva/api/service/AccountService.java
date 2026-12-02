@@ -94,13 +94,9 @@ public class AccountService {
 			charges.deleteBySubscriptionId(sub.getId());
 		}
 
-		for (Subscription sub : subscriptions.findAll()) {
-			boolean dirty = false;
-			if (sub.getPayer() != null && sub.getPayer().getId().equals(userId)) {
+		for (Subscription sub : subscriptions.findByPayerId(userId)) {
+			if (!sub.getUser().getId().equals(userId)) {
 				sub.setPayer(null);
-				dirty = true;
-			}
-			if (dirty) {
 				subscriptions.save(sub);
 			}
 		}
@@ -113,17 +109,13 @@ public class AccountService {
 
 		spaceMembers.deleteByUserId(userId);
 
-		List<Space> owned = spaces.findAll().stream()
-				.filter(s -> s.getOwner().getId().equals(userId))
-				.toList();
+		List<Space> owned = spaces.findByOwnerId(userId);
 		for (Space space : owned) {
 			spaceMembers.deleteBySpaceId(space.getId());
-			for (Subscription sub : subscriptions.findAll()) {
-				if (sub.getSpace() != null && sub.getSpace().getId().equals(space.getId())) {
-					sub.setSpace(null);
-					sub.setPayer(null);
-					subscriptions.save(sub);
-				}
+			for (Subscription sub : subscriptions.findBySpaceId(space.getId())) {
+				sub.setSpace(null);
+				sub.setPayer(null);
+				subscriptions.save(sub);
 			}
 			spaces.delete(space);
 		}

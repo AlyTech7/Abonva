@@ -70,8 +70,24 @@ public class ChargeService {
 		ChargeRecord charge = charges.findById(chargeId)
 				.filter(c -> c.getSubscription().getUser().getId().equals(userId))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cobro no encontrado"));
+		boolean wasPaid = "PAID".equalsIgnoreCase(charge.getStatus());
 		charge.setStatus("PENDING");
 		charges.save(charge);
+
+		if (wasPaid) {
+			Subscription sub = charge.getSubscription();
+			LocalDate upcoming = sub.getNextBillingDate();
+			for (ChargeRecord future : charges.findBySubscriptionIdAndStatusAndChargeDate(
+					sub.getId(), "PENDING", upcoming)) {
+				if (!future.getId().equals(charge.getId())) {
+					charges.delete(future);
+				}
+			}
+			sub.setNextBillingDate(rewind(upcoming, sub.getBillingPeriod()));
+			subscriptions.save(sub);
+			activityService.log(userId, "CHARGE_PENDING",
+					"Revertido " + sub.getName() + ". Próximo cobro: " + sub.getNextBillingDate());
+		}
 		return toResponse(charge);
 	}
 
@@ -95,6 +111,16 @@ public class ChargeService {
 			case QUARTERLY -> from.plusMonths(3);
 			case YEARLY -> from.plusYears(1);
 			case CUSTOM -> from.plusMonths(1);
+		};
+	}
+
+	private LocalDate rewind(LocalDate from, BillingPeriod period) {
+		return switch (period) {
+			case WEEKLY -> from.minusWeeks(1);
+			case MONTHLY -> from.minusMonths(1);
+			case QUARTERLY -> from.minusMonths(3);
+			case YEARLY -> from.minusYears(1);
+			case CUSTOM -> from.minusMonths(1);
 		};
 	}
 

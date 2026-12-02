@@ -32,7 +32,6 @@ import com.abonva.api.service.CalendarService;
 import com.abonva.api.service.CatalogService;
 import com.abonva.api.service.CrisisService;
 import com.abonva.api.service.DashboardService;
-import com.abonva.api.service.GeminiClient;
 import com.abonva.api.service.IntelligenceService;
 import com.abonva.api.service.InvoiceParseService;
 import com.abonva.api.service.SimulationService;
@@ -55,7 +54,6 @@ public class DashboardController {
 	private final AnomalyService anomalyService;
 	private final SimulationService simulationService;
 	private final InvoiceParseService invoiceParseService;
-	private final GeminiClient geminiClient;
 	private final CrisisService crisisService;
 	private final AlertService alertService;
 	private final CalendarService calendarService;
@@ -69,7 +67,6 @@ public class DashboardController {
 			AnomalyService anomalyService,
 			SimulationService simulationService,
 			InvoiceParseService invoiceParseService,
-			GeminiClient geminiClient,
 			CrisisService crisisService,
 			AlertService alertService,
 			CalendarService calendarService,
@@ -81,7 +78,6 @@ public class DashboardController {
 		this.anomalyService = anomalyService;
 		this.simulationService = simulationService;
 		this.invoiceParseService = invoiceParseService;
-		this.geminiClient = geminiClient;
 		this.crisisService = crisisService;
 		this.alertService = alertService;
 		this.calendarService = calendarService;
@@ -95,7 +91,6 @@ public class DashboardController {
 		return Map.of(
 				"status", "UP",
 				"service", "abonva-api",
-				"ai", geminiClient.isConfigured() ? "gemini" : "local-fallback",
 				"version", "1.2.0");
 	}
 

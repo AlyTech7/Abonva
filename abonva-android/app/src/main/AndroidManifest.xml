@@ -50,8 +50,8 @@
         </receiver>
 
         <receiver
-            android:name=".widget.AbonvaGlanceWidget"
-            android:exported="false"
+            android:name=".widget.AbonvaAppWidget"
+            android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -46,7 +46,7 @@ class IntelFragment : Fragment() {
                     Triple(
                         w.cancelScore.toString(),
                         w.name,
-                        "${w.recommendation} · ${formatEuro(w.monthly)}/mes",
+                        "${w.recommendation} · ${formatEuro(requireContext(), w.monthly)}/mes",
                     )
                 },
             )
