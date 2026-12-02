@@ -17,13 +17,14 @@
         android:paddingBottom="32dp">
 
         <LinearLayout
+            android:id="@+id/headerRail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_abonva_dark_header"
             android:minHeight="@dimen/abonva_header_height"
             android:orientation="vertical"
             android:paddingStart="@dimen/abonva_screen_padding"
-            android:paddingTop="24dp"
+            android:paddingTop="18dp"
             android:paddingEnd="@dimen/abonva_screen_padding"
             android:paddingBottom="28dp">
 

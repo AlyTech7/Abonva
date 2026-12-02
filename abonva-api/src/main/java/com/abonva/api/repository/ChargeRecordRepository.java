@@ -11,5 +11,7 @@ public interface ChargeRecordRepository extends JpaRepository<ChargeRecord, Long
 	List<ChargeRecord> findBySubscriptionIdAndStatusAndChargeDate(
 			Long subscriptionId, String status, LocalDate chargeDate);
 
+	List<ChargeRecord> findBySubscriptionIdAndStatusOrderByChargeDateAsc(Long subscriptionId, String status);
+
 	void deleteBySubscriptionId(Long subscriptionId);
 }

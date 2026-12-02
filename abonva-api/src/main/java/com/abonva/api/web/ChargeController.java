@@ -57,6 +57,12 @@ public class ChargeController {
 		return chargeService.markPaid(principal.getId(), id);
 	}
 
+	@PostMapping("/subscriptions/{id}/mark-next-paid")
+	public ChargeResponse markNextPaid(
+			@AuthenticationPrincipal AbonvaUserPrincipal principal, @PathVariable Long id) {
+		return chargeService.markNextPaidForSubscription(principal.getId(), id);
+	}
+
 	@PostMapping("/charges/{id}/pending")
 	public ChargeResponse markPending(
 			@AuthenticationPrincipal AbonvaUserPrincipal principal, @PathVariable Long id) {

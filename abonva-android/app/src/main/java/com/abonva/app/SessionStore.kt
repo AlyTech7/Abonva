@@ -12,7 +12,15 @@ object SessionStore {
     private const val KEY_NAME = "display_name"
     private const val KEY_ONBOARDING_DONE = "onboarding_done"
     private const val KEY_HIDE_AMOUNTS = "hide_amounts"
+    private const val KEY_SETUP_BUDGET = "setup_budget_done"
+    private const val KEY_SETUP_SUBS = "setup_subs_done"
+    private const val KEY_SETUP_ALERTS = "setup_alerts_done"
+    private const val KEY_SETUP_DISMISSED = "setup_dismissed"
+    private const val KEY_FIRST_RUN_SHOWN = "first_run_dialog_shown"
     private const val PLAIN_PREFS = "abonva_plain"
+
+    private fun plainPrefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
 
     private fun prefs(context: Context): SharedPreferences {
         val masterKey = MasterKey.Builder(context)
@@ -61,24 +69,60 @@ object SessionStore {
     fun bearer(context: Context): String? = token(context)?.let { "Bearer $it" }
 
     fun onboardingDone(context: Context): Boolean =
-        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_ONBOARDING_DONE, false)
+        plainPrefs(context).getBoolean(KEY_ONBOARDING_DONE, false)
 
     fun setOnboardingDone(context: Context) {
-        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
-            .edit()
+        plainPrefs(context).edit()
             .putBoolean(KEY_ONBOARDING_DONE, true)
             .apply()
     }
 
     fun hideAmounts(context: Context): Boolean =
-        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_HIDE_AMOUNTS, false)
+        plainPrefs(context).getBoolean(KEY_HIDE_AMOUNTS, false)
 
     fun setHideAmounts(context: Context, hide: Boolean) {
-        context.getSharedPreferences(PLAIN_PREFS, Context.MODE_PRIVATE)
-            .edit()
+        plainPrefs(context).edit()
             .putBoolean(KEY_HIDE_AMOUNTS, hide)
             .apply()
+    }
+
+    fun setupBudgetDone(context: Context): Boolean =
+        plainPrefs(context).getBoolean(KEY_SETUP_BUDGET, false)
+
+    fun setSetupBudgetDone(context: Context, done: Boolean = true) {
+        plainPrefs(context).edit().putBoolean(KEY_SETUP_BUDGET, done).apply()
+    }
+
+    fun setupSubsDone(context: Context): Boolean =
+        plainPrefs(context).getBoolean(KEY_SETUP_SUBS, false)
+
+    fun setSetupSubsDone(context: Context, done: Boolean = true) {
+        plainPrefs(context).edit().putBoolean(KEY_SETUP_SUBS, done).apply()
+    }
+
+    fun setupAlertsDone(context: Context): Boolean =
+        plainPrefs(context).getBoolean(KEY_SETUP_ALERTS, false)
+
+    fun setSetupAlertsDone(context: Context, done: Boolean = true) {
+        plainPrefs(context).edit().putBoolean(KEY_SETUP_ALERTS, done).apply()
+    }
+
+    fun setupDismissed(context: Context): Boolean =
+        plainPrefs(context).getBoolean(KEY_SETUP_DISMISSED, false)
+
+    fun setSetupDismissed(context: Context) {
+        plainPrefs(context).edit().putBoolean(KEY_SETUP_DISMISSED, true).apply()
+    }
+
+    fun shouldShowSetupChecklist(context: Context): Boolean {
+        if (setupDismissed(context)) return false
+        return !setupBudgetDone(context) || !setupSubsDone(context) || !setupAlertsDone(context)
+    }
+
+    fun firstRunDialogShown(context: Context): Boolean =
+        plainPrefs(context).getBoolean(KEY_FIRST_RUN_SHOWN, false)
+
+    fun setFirstRunDialogShown(context: Context) {
+        plainPrefs(context).edit().putBoolean(KEY_FIRST_RUN_SHOWN, true).apply()
     }
 }

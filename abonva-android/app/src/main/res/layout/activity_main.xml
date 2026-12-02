@@ -19,30 +19,63 @@
     <FrameLayout
         android:id="@+id/bottomNavigationContainer"
         android:layout_width="0dp"
-        android:layout_height="@dimen/abonva_nav_height"
-        android:paddingStart="12dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="12dp"
+        android:layout_height="wrap_content"
+        android:background="@color/abonva_ink"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
         android:paddingBottom="@dimen/abonva_nav_inset_pad"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <com.google.android.material.bottomnavigation.BottomNavigationView
+        <LinearLayout
             android:id="@+id/bottomNavigation"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/abonva_nav_height"
             android:background="@drawable/bg_abonva_nav"
             android:elevation="10dp"
-            android:paddingTop="2dp"
-            app:itemActiveIndicatorStyle="@null"
-            app:itemIconSize="22dp"
-            app:itemIconTint="@color/nav_item_color"
-            app:itemRippleColor="@color/abonva_mint_glow"
-            app:itemTextAppearanceActive="@style/TextAppearance.Abonva.Caption"
-            app:itemTextAppearanceInactive="@style/TextAppearance.Abonva.Caption"
-            app:itemTextColor="@color/nav_item_color"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+
+            <include
+                android:id="@+id/navRadar"
+                layout="@layout/item_abonva_nav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/navSubs"
+                layout="@layout/item_abonva_nav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/navIntel"
+                layout="@layout/item_abonva_nav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/navHogar"
+                layout="@layout/item_abonva_nav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/navSettings"
+                layout="@layout/item_abonva_nav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+        </LinearLayout>
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

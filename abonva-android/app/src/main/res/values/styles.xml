@@ -61,6 +61,14 @@
         <item name="android:textSize">@dimen/abonva_caption</item>
     </style>
 
+    <style name="TextAppearance.Abonva.NavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/manrope_family</item>
+        <item name="fontFamily">@font/manrope_family</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <style name="TextAppearance.Abonva.Money" parent="TextAppearance.Material3.DisplaySmall">
         <item name="android:fontFamily">@font/jetbrains_mono_family</item>
         <item name="fontFamily">@font/jetbrains_mono_family</item>

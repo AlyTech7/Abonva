@@ -178,3 +178,22 @@ data class PreferencesRequest(
     val savingsGoal: Double,
     val aiConsent: Boolean? = null,
 )
+
+data class ChargeDto(
+    val id: Long,
+    val subscriptionId: Long,
+    val subscriptionName: String,
+    val chargeDate: String,
+    val amount: Double,
+    val status: String,
+)
+
+data class CsvBody(val csv: String)
+
+data class BankDetectedDto(
+    val merchant: String,
+    val typicalAmount: Double,
+    val occurrences: Int,
+    val lastSeen: String,
+    val nextLikelyDate: String,
+)

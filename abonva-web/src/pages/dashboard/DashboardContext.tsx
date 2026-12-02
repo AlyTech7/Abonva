@@ -112,6 +112,7 @@ export type DashboardContextValue = {
   onActivate: (id: number) => Promise<void>;
   onPause: (id: number) => Promise<void>;
   onCancel: (id: number) => Promise<void>;
+  markNextPaid: (subscriptionId: number) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onBulkPause: () => Promise<void>;
   calendar: {

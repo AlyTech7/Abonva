@@ -20,8 +20,17 @@ class LoginActivity : AppCompatActivity() {
             goMain()
             return
         }
+        com.abonva.app.ui.AbonvaSafeArea.install(this, lightContent = true)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        com.abonva.app.ui.AbonvaSafeArea.protectAll(
+            binding.root,
+            top = true,
+            bottom = true,
+            sides = true,
+            extraTopDp = 8f,
+            extraBottomDp = 8f,
+        )
 
         com.abonva.app.ui.AbonvaMotion.enter(
             binding.brandBlock,

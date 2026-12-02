@@ -323,6 +323,11 @@ export const api = {
     request<Subscription>(`/api/subscriptions/${id}/activate`, { method: "POST", body: "{}" }),
   cancelSubscription: (id: number) =>
     request<Subscription>(`/api/subscriptions/${id}/cancel`, { method: "POST", body: "{}" }),
+  markNextPaid: (subscriptionId: number) =>
+    request<Charge>(`/api/subscriptions/${subscriptionId}/mark-next-paid`, {
+      method: "POST",
+      body: "{}",
+    }),
   settlement: (spaceId: number) => request<Settlement>(`/api/spaces/${spaceId}/settlement`),
   charges: () => request<Charge[]>("/api/charges"),
   markChargePaid: (id: number) =>

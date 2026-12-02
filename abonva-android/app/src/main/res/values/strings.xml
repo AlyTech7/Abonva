@@ -39,4 +39,10 @@
     <string name="widget_next_label">Próximo</string>
     <string name="widget_month_label">Este mes</string>
     <string name="widget_empty">Sin cobros</string>
+
+    <string name="first_run_title">Configura tu torre de control</string>
+    <string name="first_run_body">Revisa presupuesto en Ajustes, añade tu primera suscripción y abre las alertas del radar cuando quieras.</string>
+    <string name="first_run_go">Ir al radar</string>
+    <string name="first_run_later">Más tarde</string>
+    <string name="savings_goal_toast">Meta ahorro: %1$d%% · %2$s</string>
 </resources>

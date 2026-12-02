@@ -33,7 +33,15 @@ $env:ABONVA_DB_USER="neondb_owner"
 $env:ABONVA_DB_PASSWORD="tu_password"
 ```
 
-Plantilla: `abonva-api/.env.example`. Alternativas: Supabase o `docker compose up -d` (Postgres local).
+Plantilla: `abonva-api/.env.example`. Alternativas: Supabase o Postgres local con Docker:
+
+```powershell
+docker compose up -d
+# Puerto host 5433 (evita choque con Postgres nativo en :5432)
+$env:ABONVA_DB_URL="jdbc:postgresql://localhost:5433/abonva"
+$env:ABONVA_DB_USER="abonva"
+$env:ABONVA_DB_PASSWORD="abonva_secret"
+```
 
 ### 1) API
 

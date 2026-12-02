@@ -175,6 +175,27 @@ interface AbonvaApi {
         @Header("Authorization") auth: String,
         @Path("code") code: String,
     ): SubscriptionDto
+
+    @GET("api/charges")
+    suspend fun charges(@Header("Authorization") auth: String): List<ChargeDto>
+
+    @POST("api/subscriptions/{id}/mark-next-paid")
+    suspend fun markNextPaid(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): ChargeDto
+
+    @POST("api/import/bank-csv/preview")
+    suspend fun previewBankCsv(
+        @Header("Authorization") auth: String,
+        @Body body: CsvBody,
+    ): List<BankDetectedDto>
+
+    @POST("api/import/bank-csv")
+    suspend fun importBankCsv(
+        @Header("Authorization") auth: String,
+        @Body body: CsvBody,
+    ): List<SubscriptionDto>
 }
 
 data class ActivityDto(

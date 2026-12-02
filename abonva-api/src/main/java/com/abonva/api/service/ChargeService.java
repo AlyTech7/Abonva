@@ -37,6 +37,31 @@ public class ChargeService {
 				.toList();
 	}
 
+	/** Marca como pagado el próximo cobro PENDING de la suscripción (Radar / decisión rápida). */
+	@Transactional
+	public ChargeResponse markNextPaidForSubscription(Long userId, Long subscriptionId) {
+		Subscription sub = subscriptions.findByIdAndUserId(subscriptionId, userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Suscripción no encontrada"));
+		List<ChargeRecord> pendingOnDate = charges.findBySubscriptionIdAndStatusAndChargeDate(
+				subscriptionId, "PENDING", sub.getNextBillingDate());
+		ChargeRecord target = pendingOnDate.stream().findFirst().orElse(null);
+		if (target == null) {
+			target = charges.findBySubscriptionIdAndStatusOrderByChargeDateAsc(subscriptionId, "PENDING")
+					.stream()
+					.findFirst()
+					.orElse(null);
+		}
+		if (target == null) {
+			target = new ChargeRecord();
+			target.setSubscription(sub);
+			target.setChargeDate(sub.getNextBillingDate());
+			target.setAmount(sub.getPrice());
+			target.setStatus("PENDING");
+			charges.save(target);
+		}
+		return markPaid(userId, target.getId());
+	}
+
 	@Transactional
 	public ChargeResponse markPaid(Long userId, Long chargeId) {
 		ChargeRecord charge = charges.findById(chargeId)

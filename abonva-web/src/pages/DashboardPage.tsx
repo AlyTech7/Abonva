@@ -28,6 +28,12 @@ import { IntelSection } from "./dashboard/IntelSection";
 import { RadarSection } from "./dashboard/RadarSection";
 import { SubsSection } from "./dashboard/SubsSection";
 import type { NavSection } from "./dashboard/types";
+import {
+  loadSetupChecklist,
+  saveSetupChecklist,
+  type SetupChecklist,
+} from "./dashboard/setupChecklist";
+import { money as fmtMoney } from "../lib/format";
 import "./dashboard.css";
 import "./dashboard-elevate.css";
 
@@ -187,6 +193,7 @@ export function DashboardPage() {
   } | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
   const [section, setSection] = useState<NavSection>("radar");
+  const [setupChecklist, setSetupChecklist] = useState<SetupChecklist>(() => loadSetupChecklist());
   const [form, setForm] = useState({
     name: "",
     price: "9.99",
@@ -197,56 +204,97 @@ export function DashboardPage() {
   });
 
   const reload = useCallback(async () => {
-    const [d, s, c, a, sp, pr, al, ch, ins, act, cal, hb, ren, cats, rem, dig, wl, sg, tpl, rw, bm, pm] =
-      await Promise.all([
-        api.dashboard(),
-        api.subscriptions(),
-        api.categories(),
-        api.anomalies(),
-        api.spaces(),
-        api.preferences(),
-        api.alerts(),
-        api.charges(),
-        api.insights(),
-        api.activity(),
-        api.calendar(),
-        api.healthBreakdown(),
-        api.renewals(30),
-        api.categoryShare(),
-        api.reminders(),
-        api.digest(),
-        api.watchlist(),
-        api.savingsGoal(),
-        api.templates(),
-        api.runway(),
-        api.benchmark(),
-        api.paymentMethods(),
-      ]);
+    const soft = <T,>(p: Promise<T>) =>
+      p.then(
+        (v) => ({ ok: true as const, v }),
+        () => ({ ok: false as const, v: undefined as T | undefined }),
+      );
+
+    // Primero lo crítico: pintar el radar al instante
+    const core = await Promise.all([
+      soft(api.dashboard()),
+      soft(api.subscriptions()),
+      soft(api.preferences()),
+      soft(api.digest()),
+      soft(api.alerts()),
+    ]);
+    const [d, s, pr, dig, al] = core.map((r) => (r.ok ? r.v : undefined));
+    if (!d) {
+      throw new Error("No se pudo cargar el radar. ¿Está abonva-api en :8080?");
+    }
     setDashboard(d);
-    setSubs(s);
-    setCategories(c);
-    setAnomalies(a);
-    setSpaces(sp);
-    setPrefs(pr);
-    setAlerts(al);
-    setCharges(ch);
-    setInsights(ins);
-    setActivity(act);
-    setCalendar(cal);
-    setHealthInfo(hb);
-    setRenewals(ren);
-    setCategoryShare(cats);
-    setReminders(rem);
-    setDigest(dig);
-    setWatchlist(wl);
-    setSavingsGoal(sg);
-    setTemplates(tpl);
-    setRunway(rw);
-    setBenchmark(bm);
-    setPaymentMethods(pm);
-    setBudgetInput(String(pr.monthlyBudget));
-    setAlertDaysInput(String(pr.alertDaysBefore));
-    setGoalInput(String(pr.savingsGoal));
+    if (s) setSubs(s);
+    if (pr) {
+      setPrefs(pr);
+      setBudgetInput(String(pr.monthlyBudget));
+      setAlertDaysInput(String(pr.alertDaysBefore));
+      setGoalInput(String(pr.savingsGoal));
+    }
+    if (dig) setDigest(dig);
+    if (al) setAlerts(al);
+
+    // Luego el resto sin bloquear la UI
+    const rest = await Promise.all([
+      soft(api.categories()),
+      soft(api.anomalies()),
+      soft(api.spaces()),
+      soft(api.charges()),
+      soft(api.insights()),
+      soft(api.activity()),
+      soft(api.calendar()),
+      soft(api.healthBreakdown()),
+      soft(api.renewals(30)),
+      soft(api.categoryShare()),
+      soft(api.reminders()),
+      soft(api.watchlist()),
+      soft(api.savingsGoal()),
+      soft(api.templates()),
+      soft(api.runway()),
+      soft(api.benchmark()),
+      soft(api.paymentMethods()),
+    ]);
+    const [
+      c,
+      a,
+      sp,
+      ch,
+      ins,
+      act,
+      cal,
+      hb,
+      ren,
+      cats,
+      rem,
+      wl,
+      sg,
+      tpl,
+      rw,
+      bm,
+      pm,
+    ] = rest.map((r) => (r.ok ? r.v : undefined));
+    if (c) setCategories(c);
+    if (a) setAnomalies(a);
+    if (sp) setSpaces(sp);
+    if (ch) setCharges(ch);
+    if (ins) setInsights(ins);
+    if (act) setActivity(act);
+    if (cal) setCalendar(cal);
+    if (hb) setHealthInfo(hb);
+    if (ren) setRenewals(ren);
+    if (cats) setCategoryShare(cats);
+    if (rem) setReminders(rem);
+    if (wl) setWatchlist(wl);
+    if (sg) setSavingsGoal(sg);
+    if (tpl) setTemplates(tpl);
+    if (rw) setRunway(rw);
+    if (bm) setBenchmark(bm);
+    if (pm) setPaymentMethods(pm);
+
+    const failed = [...core, ...rest].filter((r) => !r.ok).length;
+    if (failed > 0) {
+      setError(`Radar listo · ${failed} señal(es) secundaria(s) no respondieron`);
+      window.setTimeout(() => setError(null), 4200);
+    }
   }, []);
 
   function flash(msg: string) {
@@ -254,6 +302,49 @@ export function DashboardPage() {
     setError(null);
     window.setTimeout(() => setSuccess(null), 3200);
   }
+
+  function flashWithSavingsGoal(base: string, sg: typeof savingsGoal) {
+    if (sg && sg.goal > 0) {
+      flash(
+        `${base} · meta ${sg.percent}% (${fmtMoney(sg.progress, ghost)} de ${fmtMoney(sg.goal, ghost)})`,
+      );
+    } else {
+      flash(base);
+    }
+  }
+
+  function dismissSetupChecklist() {
+    setSetupChecklist((prev) => {
+      const next = { ...prev, dismissed: true };
+      saveSetupChecklist(next);
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (!prefs) return;
+    setSetupChecklist((prev) => {
+      const next: SetupChecklist = {
+        ...prev,
+        budgetDone: prev.budgetDone || prefs.monthlyBudget > 0,
+        subsDone: prev.subsDone || subs.length > 0,
+        alertsDone: prev.alertsDone || prefs.alertDaysBefore > 0,
+      };
+      // Si ya está todo hecho, ocultar solo — no tapar el radar
+      if (next.budgetDone && next.subsDone && next.alertsDone) {
+        next.dismissed = true;
+      }
+      if (
+        next.budgetDone !== prev.budgetDone ||
+        next.subsDone !== prev.subsDone ||
+        next.alertsDone !== prev.alertsDone ||
+        next.dismissed !== prev.dismissed
+      ) {
+        saveSetupChecklist(next);
+      }
+      return next;
+    });
+  }, [prefs, subs.length]);
 
   const filteredSubs = useMemo(() => {
     return subs.filter((s) => {
@@ -416,7 +507,9 @@ export function DashboardPage() {
     try {
       await api.pauseSubscription(id);
       await reload();
-      flash("Suscripción pausada");
+      const sg = await api.savingsGoal();
+      setSavingsGoal(sg);
+      flashWithSavingsGoal("Suscripción pausada", sg);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo pausar");
     }
@@ -451,8 +544,23 @@ export function DashboardPage() {
     try {
       await api.cancelSubscription(id);
       await reload();
+      const sg = await api.savingsGoal();
+      setSavingsGoal(sg);
+      flashWithSavingsGoal("Suscripción cancelada", sg);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo cancelar");
+    }
+  }
+
+  async function markNextPaid(subscriptionId: number) {
+    try {
+      await api.markNextPaid(subscriptionId);
+      await reload();
+      const sg = await api.savingsGoal();
+      setSavingsGoal(sg);
+      flashWithSavingsGoal("Próximo cobro marcado como pagado", sg);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo marcar el cobro");
     }
   }
 
@@ -662,6 +770,7 @@ export function DashboardPage() {
       onActivate,
       onPause,
       onCancel,
+      markNextPaid,
       onDelete,
       onBulkPause,
       calendar,
@@ -783,6 +892,43 @@ export function DashboardPage() {
         <main className="dash-main">
           {error && <p className="banner-error">{error}</p>}
           {success && <p className="banner-ok">{success}</p>}
+
+          {!setupChecklist.dismissed && (
+            <section className="setup-banner" aria-label="Primeros pasos">
+              <div className="setup-banner-head">
+                <strong>Configura Abonva en 3 pasos</strong>
+                <button type="button" className="btn-ghost tiny" onClick={dismissSetupChecklist}>
+                  Ocultar
+                </button>
+              </div>
+              <ul className="setup-checklist">
+                <li className={setupChecklist.budgetDone ? "done" : ""}>
+                  <span>Presupuesto mensual</span>
+                  {!setupChecklist.budgetDone && (
+                    <button type="button" className="link-ok" onClick={() => setSection("ajustes")}>
+                      Ir a ajustes
+                    </button>
+                  )}
+                </li>
+                <li className={setupChecklist.subsDone ? "done" : ""}>
+                  <span>Al menos una suscripción</span>
+                  {!setupChecklist.subsDone && (
+                    <button type="button" className="link-ok" onClick={() => setSection("subs")}>
+                      Añadir
+                    </button>
+                  )}
+                </li>
+                <li className={setupChecklist.alertsDone ? "done" : ""}>
+                  <span>Avisos antes del cobro</span>
+                  {!setupChecklist.alertsDone && (
+                    <button type="button" className="link-ok" onClick={() => setSection("ajustes")}>
+                      Configurar alertas
+                    </button>
+                  )}
+                </li>
+              </ul>
+            </section>
+          )}
 
           {!dashboard ? (
             <p className="loading-radar">Sincronizando radar…</p>

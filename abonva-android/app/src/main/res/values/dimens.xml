@@ -7,7 +7,7 @@
     <dimen name="abonva_control_radius">16dp</dimen>
     <dimen name="abonva_control_height">54dp</dimen>
     <dimen name="abonva_header_height">128dp</dimen>
-    <dimen name="abonva_nav_height">72dp</dimen>
+    <dimen name="abonva_nav_height">68dp</dimen>
     <dimen name="abonva_nav_inset_pad">8dp</dimen>
     <dimen name="abonva_icon">22dp</dimen>
     <dimen name="abonva_title">30sp</dimen>

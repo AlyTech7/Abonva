@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:id="@+id/alertName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/abonva_text"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Netflix" />
+
+    <TextView
+        android:id="@+id/alertMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="monospace"
+        android:textColor="@color/abonva_text_muted"
+        android:textSize="11sp"
+        tools:text="CRITICAL · en 1d" />
+
+    <TextView
+        android:id="@+id/alertMessage"
+        style="@style/TextAppearance.Abonva.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        tools:text="Cobro mañana" />
+</LinearLayout>

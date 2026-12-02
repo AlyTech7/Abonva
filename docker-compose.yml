@@ -7,7 +7,8 @@ services:
       POSTGRES_USER: abonva
       POSTGRES_PASSWORD: abonva_secret
     ports:
-      - "5432:5432"
+      # 5433 evita chocar con un Postgres nativo en :5432
+      - "5433:5432"
     volumes:
       - abonva_pg:/var/lib/postgresql/data
     healthcheck:

@@ -18,9 +18,14 @@ export function RadarSection() {
     alerts,
     categoryShare,
     categoryRows,
+    onPause,
+    markNextPaid,
   } = useDashboard();
 
   if (!dashboard) return null;
+
+  const firstUpcoming = dashboard.upcoming[0];
+  const alertSurface = criticalAlerts.length ? criticalAlerts : alerts.slice(0, 4);
 
   return (
     <>
@@ -42,7 +47,7 @@ export function RadarSection() {
           >
             <span className="mono">{dashboard.healthScore}</span>
           </div>
-          <p className="health-label">Health score</p>
+          <p className="health-label">Salud financiera</p>
         </div>
       </header>
 
@@ -60,6 +65,52 @@ export function RadarSection() {
             }}
           />
         </div>
+      </section>
+
+      <section className="decision-card" aria-label="Próxima decisión">
+        <div className="panel-head">
+          <h2>Próxima decisión</h2>
+          {firstUpcoming && (
+            <span className="muted">
+              {firstUpcoming.daysUntil <= 0 ? "hoy" : `en ${firstUpcoming.daysUntil}d`}
+            </span>
+          )}
+        </div>
+        {firstUpcoming ? (
+          <>
+            <p className="decision-lead">
+              <strong>{firstUpcoming.name}</strong> · {money(firstUpcoming.price, ghost)} ·{" "}
+              {firstUpcoming.date}
+            </p>
+            <p className="muted">{firstUpcoming.categoryName}</p>
+            <div className="quick-rail">
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => onPause(firstUpcoming.subscriptionId)}
+              >
+                Pausar
+              </button>
+              <button
+                type="button"
+                className="btn-signal"
+                onClick={() => markNextPaid(firstUpcoming.subscriptionId)}
+              >
+                Ya pagado
+              </button>
+              <button type="button" className="btn-ghost" onClick={() => setSection("subs")}>
+                Ver subs
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="empty-state">No hay cobros en el horizonte. El radar está en espera.</p>
+            <button type="button" className="btn-signal" onClick={() => setSection("subs")}>
+              Añadir primera suscripción
+            </button>
+          </>
+        )}
       </section>
 
       <section className="signal-card" aria-label="Digest">
@@ -84,13 +135,36 @@ export function RadarSection() {
         </div>
       </section>
 
+      {alerts.length > 0 && (
+        <section className="alerts-surface panel" aria-label="Alertas">
+          <div className="panel-head">
+            <h2>Alertas activas</h2>
+            <span className="muted">{alerts.length}</span>
+          </div>
+          <div className="anomaly-list">
+            {alertSurface.map((a) => (
+              <div key={`${a.subscriptionId}-${a.date}`} className={`anomaly ${a.severity.toLowerCase()}`}>
+                <strong>{a.name}</strong>
+                <span className="sev">{severityLabel(a.severity)}</span>
+                <p>{a.message}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="radar-board" aria-label="Próximos cobros">
         <div className="radar-board-head">
           <h2>Radar de cobros</h2>
           <span className="muted">{dashboard.upcoming.length} en horizonte</span>
         </div>
         {upcomingSlice.length === 0 ? (
-          <p className="empty-state">Sin cobros próximos. Radar limpio.</p>
+          <div className="empty-cta">
+            <p className="empty-state">Sin cobros próximos. Añade suscripciones para activar el radar.</p>
+            <button type="button" className="btn-signal" onClick={() => setSection("subs")}>
+              Añadir suscripción
+            </button>
+          </div>
         ) : (
           <div className="radar-timeline">
             {upcomingSlice.map((u) => (
@@ -106,19 +180,19 @@ export function RadarSection() {
       </section>
 
       <details className="more-signals">
-        <summary>Más señales · runway, alertas y previsión</summary>
+        <summary>Más señales · margen, alertas y previsión</summary>
 
         <section className="grid-3">
           {runway && (
             <article className="stat-tile">
-              <span className="muted">Runway</span>
+              <span className="muted">Margen del mes</span>
               <strong className="mono">{runway.daysLeft}d</strong>
               <em>{runway.tip}</em>
             </article>
           )}
           {benchmark && (
             <article className="stat-tile">
-              <span className="muted">Vs peer</span>
+              <span className="muted">Vs hogar típico</span>
               <strong className="mono">{benchmark.percentVsPeer}%</strong>
               <em>{benchmark.tip}</em>
             </article>

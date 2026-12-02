@@ -17,13 +17,14 @@
         android:paddingBottom="32dp">
 
         <LinearLayout
+            android:id="@+id/headerRail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_abonva_dark_header"
             android:minHeight="@dimen/abonva_header_height"
             android:orientation="vertical"
             android:paddingStart="@dimen/abonva_screen_padding"
-            android:paddingTop="24dp"
+            android:paddingTop="18dp"
             android:paddingEnd="@dimen/abonva_screen_padding"
             android:paddingBottom="28dp">
 
@@ -50,6 +51,54 @@
                 android:textColor="@color/abonva_text_on_dark_muted"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/hogarWizardCard"
+            style="@style/Widget.Abonva.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/abonva_screen_padding"
+            android:layout_marginTop="-14dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    style="@style/TextAppearance.Abonva.Kicker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="PRIMEROS PASOS"
+                    android:textColor="@color/abonva_champagne" />
+
+                <TextView
+                    style="@style/TextAppearance.Abonva.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Monta tu hogar compartido" />
+
+                <TextView
+                    android:id="@+id/wizardStepText"
+                    style="@style/TextAppearance.Abonva.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="1. Crea un espacio HOME\n2. Invita a quien comparte gastos\n3. Calcula la liquidación del mes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/wizardPrimaryButton"
+                    style="@style/Widget.Abonva.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="16dp"
+                    android:text="Crear espacio HOME" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/spaceToggle"

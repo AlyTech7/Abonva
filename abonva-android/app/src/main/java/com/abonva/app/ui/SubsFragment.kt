@@ -14,11 +14,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.abonva.app.MainActivity
+import com.abonva.app.SessionStore
+import com.abonva.app.data.CsvBody
 import com.abonva.app.data.NetworkModule
 import com.abonva.app.data.SubscriptionDto
 import com.abonva.app.data.SubscriptionRequest
 import com.abonva.app.databinding.FragmentSubsBinding
 import com.abonva.app.databinding.SheetAddSubscriptionBinding
+import com.abonva.app.databinding.SheetBankCsvBinding
 import com.abonva.app.formatEuro
 import com.abonva.app.statusLabel
 import kotlinx.coroutines.launch
@@ -29,10 +32,13 @@ class SubsFragment : Fragment() {
     private val binding get() = _binding!!
     private val adapter = SubscriptionAdapter(
         onClick = { sub -> togglePause(sub) },
+        onPauseClick = { sub -> togglePause(sub) },
         onLongClick = { sub -> confirmCancel(sub) },
     )
     private var filter: Filter = Filter.ACTIVE
     private var query: String = ""
+    private var showAddPanel = false
+    private var previewReady = false
 
     private enum class Filter { ACTIVE, PAUSED, TRIAL }
 
@@ -42,11 +48,21 @@ class SubsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        AbonvaSafeArea.protectTop(binding.headerSubs.root)
         binding.subscriptionsList.layoutManager = LinearLayoutManager(requireContext())
         binding.subscriptionsList.adapter = adapter
         binding.addNetflixButton.setOnClickListener { applyNamedTemplate("Netflix") }
         binding.addSpotifyButton.setOnClickListener { applyNamedTemplate("Spotify") }
-        binding.headerSubs.addSubscriptionButton.setOnClickListener { openAddSheet() }
+        binding.headerSubs.addSubscriptionButton.setOnClickListener { showAddTab() }
+        binding.importCsvButton.setOnClickListener { openCsvSheet() }
+        binding.emptySubsCta.setOnClickListener { showAddTab() }
+
+        binding.subsModeToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            showAddPanel = checkedId == binding.subsModeAdd.id
+            binding.listPanel.visibility = if (showAddPanel) View.GONE else View.VISIBLE
+            binding.addPanel.visibility = if (showAddPanel) View.VISIBLE else View.GONE
+        }
 
         binding.filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             filter = when {
@@ -67,6 +83,10 @@ class SubsFragment : Fragment() {
         })
 
         bindData()
+    }
+
+    private fun showAddTab() {
+        binding.subsModeToggle.check(binding.subsModeAdd.id)
     }
 
     fun bindData() {
@@ -90,13 +110,21 @@ class SubsFragment : Fragment() {
             matchesFilter && matchesQuery
         }
 
-        if (all.isEmpty()) {
-            Toast.makeText(
-                requireContext(),
-                getString(com.abonva.app.R.string.empty_subs_cta),
-                Toast.LENGTH_SHORT,
-            ).show()
+        val empty = all.isEmpty()
+        binding.emptySubsState.visibility = if (empty) View.VISIBLE else View.GONE
+        binding.subscriptionsList.visibility = if (empty) View.GONE else View.VISIBLE
+        if (empty) {
+            binding.filterGroup.visibility = View.GONE
+            binding.searchInputLayoutVisibility(false)
+        } else {
+            binding.filterGroup.visibility = View.VISIBLE
+            binding.searchInputLayoutVisibility(true)
         }
+
+        if (all.isNotEmpty()) {
+            SessionStore.setSetupSubsDone(requireContext())
+        }
+
         adapter.submit(
             filtered.map { sub ->
                 SubRow(
@@ -118,6 +146,10 @@ class SubsFragment : Fragment() {
         binding.filterActive.text = "Activas $activeCount"
         binding.filterPaused.text = "Pausadas $pausedCount"
         binding.filterTrial.text = "Prueba $trialCount"
+    }
+
+    private fun FragmentSubsBinding.searchInputLayoutVisibility(visible: Boolean) {
+        (searchInput.parent.parent as? View)?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     private fun openAddSheet() {
@@ -166,14 +198,71 @@ class SubsFragment : Fragment() {
                         ),
                     )
                     dialog.dismiss()
+                    SessionStore.setSetupSubsDone(requireContext())
                     host.refreshAll {
                         Toast.makeText(requireContext(), "$name añadida", Toast.LENGTH_SHORT).show()
+                        binding.subsModeToggle.check(binding.subsModeList.id)
                     }
                 } catch (e: Exception) {
                     Toast.makeText(requireContext(), e.message ?: "No se pudo crear", Toast.LENGTH_SHORT).show()
                 }
             }
         }
+        dialog.show()
+    }
+
+    private fun openCsvSheet() {
+        val host = activity as? MainActivity ?: return
+        val sheet = SheetBankCsvBinding.inflate(layoutInflater)
+        val dialog = BottomSheetDialog(requireContext())
+        dialog.setContentView(sheet.root)
+        val previewAdapter = BankDetectedAdapter()
+        sheet.csvPreviewList.layoutManager = LinearLayoutManager(requireContext())
+        sheet.csvPreviewList.adapter = previewAdapter
+        previewReady = false
+        sheet.csvImportButton.isEnabled = false
+
+        sheet.csvPreviewButton.setOnClickListener {
+            val csv = sheet.csvInput.text?.toString().orEmpty()
+            if (csv.isBlank()) return@setOnClickListener
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val found = NetworkModule.api.previewBankCsv(host.authHeader, CsvBody(csv))
+                    previewAdapter.submit(found)
+                    sheet.csvPreviewList.visibility = if (found.isEmpty()) View.GONE else View.VISIBLE
+                    previewReady = found.isNotEmpty()
+                    sheet.csvImportButton.isEnabled = previewReady
+                    if (found.isEmpty()) {
+                        Toast.makeText(requireContext(), "No se detectaron recurrentes", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), e.message ?: "Vista previa fallida", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        sheet.csvImportButton.setOnClickListener {
+            val csv = sheet.csvInput.text?.toString().orEmpty()
+            if (csv.isBlank() || !previewReady) return@setOnClickListener
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val imported = NetworkModule.api.importBankCsv(host.authHeader, CsvBody(csv))
+                    dialog.dismiss()
+                    SessionStore.setSetupSubsDone(requireContext())
+                    host.refreshAll {
+                        Toast.makeText(
+                            requireContext(),
+                            "${imported.size} suscripciones importadas",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        binding.subsModeToggle.check(binding.subsModeList.id)
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), e.message ?: "Importación fallida", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         dialog.show()
     }
 
@@ -188,6 +277,7 @@ class SubsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 NetworkModule.api.applyTemplate(host.authHeader, code)
+                SessionStore.setSetupSubsDone(requireContext())
                 host.refreshAll {
                     Toast.makeText(requireContext(), "$name añadido", Toast.LENGTH_SHORT).show()
                 }
@@ -199,20 +289,8 @@ class SubsFragment : Fragment() {
 
     private fun togglePause(sub: SubscriptionDto) {
         val host = activity as? MainActivity ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                if (sub.status.equals("PAUSED", true)) {
-                    NetworkModule.api.activate(host.authHeader, sub.id)
-                    Toast.makeText(requireContext(), "${sub.name} reactivada", Toast.LENGTH_SHORT).show()
-                } else {
-                    NetworkModule.api.pause(host.authHeader, sub.id)
-                    com.abonva.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
-                    Toast.makeText(requireContext(), "${sub.name} pausada", Toast.LENGTH_SHORT).show()
-                }
-                host.refreshAll()
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), e.message ?: "Acción fallida", Toast.LENGTH_SHORT).show()
-            }
+        host.runSubscriptionPause(sub.id, nameHint = sub.name) {
+            host.toastSavingsGoal()
         }
     }
 
@@ -222,16 +300,8 @@ class SubsFragment : Fragment() {
             .setTitle(sub.name)
             .setMessage("¿Cancelar en el radar o borrar del todo?")
             .setPositiveButton("Cancelar") { _, _ ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    try {
-                        NetworkModule.api.cancel(host.authHeader, sub.id)
-                        com.abonva.app.notify.ChargeReminderScheduler.cancel(requireContext(), sub.id)
-                        host.refreshAll {
-                            Toast.makeText(requireContext(), "${sub.name} cancelada", Toast.LENGTH_SHORT).show()
-                        }
-                    } catch (e: Exception) {
-                        Toast.makeText(requireContext(), e.message ?: "Error", Toast.LENGTH_SHORT).show()
-                    }
+                host.runSubscriptionCancel(sub.id, nameHint = sub.name) {
+                    host.toastSavingsGoal()
                 }
             }
             .setNeutralButton("Borrar") { _, _ ->

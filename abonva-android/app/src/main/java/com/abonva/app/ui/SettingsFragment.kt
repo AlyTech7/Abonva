@@ -30,6 +30,7 @@ class SettingsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        AbonvaSafeArea.protectTop(binding.headerRail)
         binding.logoutButton.setOnClickListener {
             (activity as? MainActivity)?.logout()
         }

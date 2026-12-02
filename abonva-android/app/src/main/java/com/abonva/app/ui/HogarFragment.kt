@@ -37,6 +37,7 @@ class HogarFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        AbonvaSafeArea.protectTop(binding.headerRail)
         invitesAdapter = PendingInviteAdapter(
             onAccept = { invite -> respondInvite(invite, accept = true) },
             onDecline = { invite -> respondInvite(invite, accept = false) },
@@ -69,6 +70,19 @@ class HogarFragment : Fragment() {
             "Tu espacio personal y suscripciones propias"
         }
 
+        val homeMissing = showHome && host.spaces.none { it.kind.equals("HOME", ignoreCase = true) }
+        binding.hogarWizardCard.visibility =
+            if (homeMissing && pendingInvites.isEmpty()) View.VISIBLE else View.GONE
+        binding.wizardPrimaryButton.text =
+            if (pendingInvites.isNotEmpty()) "Revisar invitaciones" else "Crear espacio HOME"
+        binding.wizardPrimaryButton.setOnClickListener {
+            if (pendingInvites.isNotEmpty()) {
+                binding.invitesCard.visibility = View.VISIBLE
+            } else {
+                createHomeSpace()
+            }
+        }
+
         if (space == null) {
             binding.spaceBalanceAmount.text = "— €"
             binding.spaceBalanceHint.text = if (showHome) {
@@ -84,6 +98,7 @@ class HogarFragment : Fragment() {
             binding.createSpaceButton.isEnabled = showHome
             binding.settlementCard.visibility = View.GONE
         } else {
+            binding.hogarWizardCard.visibility = View.GONE
             binding.spaceBalanceAmount.text = formatEuro(requireContext(), space.sharedMonthlyEstimate)
             binding.spaceBalanceHint.text = "${space.name} · ${space.kind} · owner ${space.ownerName}"
             val activeMembers = space.members.filter { it.status.equals("ACTIVE", ignoreCase = true) }

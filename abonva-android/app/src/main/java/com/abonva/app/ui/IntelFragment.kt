@@ -22,8 +22,10 @@ class IntelFragment : Fragment() {
     private var _binding: FragmentIntelBinding? = null
     private val binding get() = _binding!!
     private val scoresAdapter = IntelScoreAdapter()
+    private val exploreAdapter = IntelScoreAdapter()
     private var cachedSaving: Double? = null
     private var cachedSummary: String? = null
+    private var exploreMode = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentIntelBinding.inflate(inflater, container, false)
@@ -31,12 +33,28 @@ class IntelFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        AbonvaSafeArea.protectTop(binding.headerRail)
         binding.intelScoresList.layoutManager = LinearLayoutManager(requireContext())
         binding.intelScoresList.adapter = scoresAdapter
+        binding.intelExploreList.layoutManager = LinearLayoutManager(requireContext())
+        binding.intelExploreList.adapter = exploreAdapter
         binding.prepareCutButton.setOnClickListener { openPlan() }
         binding.openCopilotButton.setOnClickListener { openCopilot() }
+        binding.intelModeToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            exploreMode = checkedId == binding.intelModeExplore.id
+            applyMode()
+        }
         bindData()
         prefetchRecommend()
+    }
+
+    private fun applyMode() {
+        binding.intelTodayCard.visibility = if (exploreMode) View.GONE else View.VISIBLE
+        binding.intelScoresCard.visibility = if (exploreMode) View.GONE else View.VISIBLE
+        binding.intelExploreCard.visibility = if (exploreMode) View.VISIBLE else View.GONE
+        binding.prepareCutButton.visibility = if (exploreMode) View.GONE else View.VISIBLE
+        if (exploreMode) bindExplore()
     }
 
     fun bindData() {
@@ -77,6 +95,45 @@ class IntelFragment : Fragment() {
                 },
             )
         }
+        if (exploreMode) bindExplore()
+    }
+
+    private fun bindExplore() {
+        val host = activity as? MainActivity ?: return
+        val runway = host.runway
+        val benchmark = host.benchmark
+        val renewals = host.renewals
+        binding.intelExploreBody.text = buildString {
+            if (runway != null) {
+                append("Margen del mes: ${runway.daysLeft}d · ")
+                append(runway.tip)
+            }
+            if (benchmark != null) {
+                if (isNotEmpty()) append("\n")
+                append("Vs hogar típico: ${benchmark.percentVsPeer}% · ")
+                append(benchmark.tip)
+            }
+            if (isEmpty()) append("Explora renovaciones y señales cuando la API responda.")
+        }
+        val rows = mutableListOf<Triple<String, String, String>>()
+        renewals?.let {
+            rows += Triple(
+                "${it.horizonDays}d",
+                "Salida prevista",
+                "${formatEuro(requireContext(), it.totalOutflow)} · ${it.tip}",
+            )
+        }
+        host.anomalies.take(6).forEach { a ->
+            rows += Triple(a.severity.take(3), a.label, a.message)
+        }
+        host.benchmark?.let { b ->
+            rows += Triple(
+                "${b.percentVsPeer}%",
+                "Comparativa",
+                "${b.verdict} · ${formatEuro(requireContext(), b.delta)}",
+            )
+        }
+        exploreAdapter.submit(rows.ifEmpty { listOf(Triple("—", "Sin señales", "Vuelve más tarde")) })
     }
 
     private fun prefetchRecommend() {
@@ -117,7 +174,13 @@ class IntelFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val plan = NetworkModule.api.crisisPlan(host.authHeader)
-                CrisisPlanBinder.bind(requireContext(), sheet, plan)
+                CrisisPlanBinder.bind(
+                    requireContext(),
+                    sheet,
+                    plan,
+                    onPause = { subId -> host.runSubscriptionPause(subId) { host.toastSavingsGoal(); bindData() } },
+                    onCancel = { subId -> host.runSubscriptionCancel(subId) { host.toastSavingsGoal(); bindData() } },
+                )
                 cachedSaving = plan.totalSaving
                 cachedSummary = plan.summary
                 bindData()

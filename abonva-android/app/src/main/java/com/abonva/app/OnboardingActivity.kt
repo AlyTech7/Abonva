@@ -20,7 +20,21 @@ class OnboardingActivity : AppCompatActivity() {
             finish()
             return
         }
+        com.abonva.app.ui.AbonvaSafeArea.install(this, lightContent = false)
         setContentView(R.layout.activity_onboarding)
+        val root = findViewById<android.view.View>(android.R.id.content)
+            .let { it as android.view.ViewGroup }
+            .getChildAt(0)
+        if (root != null) {
+            com.abonva.app.ui.AbonvaSafeArea.protectAll(
+                root,
+                top = true,
+                bottom = true,
+                sides = true,
+                extraTopDp = 12f,
+                extraBottomDp = 12f,
+            )
+        }
         val titles = listOf(
             getString(R.string.onboarding_title_1),
             getString(R.string.onboarding_title_2),

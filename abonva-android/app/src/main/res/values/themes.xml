@@ -12,8 +12,10 @@
         <item name="android:fontFamily">@font/manrope_family</item>
         <item name="fontFamily">@font/manrope_family</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:statusBarColor">@color/abonva_ink</item>
-        <item name="android:navigationBarColor">@color/abonva_ink</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowBackground">@color/abonva_background</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowEnterAnimation">@anim/abonva_fade_in</item>

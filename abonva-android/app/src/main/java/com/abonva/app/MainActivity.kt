@@ -5,15 +5,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.abonva.app.notify.ChargeReminderScheduler
@@ -22,6 +19,7 @@ import com.abonva.app.data.AnomalyDto
 import com.abonva.app.data.BenchmarkDto
 import com.abonva.app.data.CalendarDto
 import com.abonva.app.data.CategoryDto
+import com.abonva.app.data.ChargeDto
 import com.abonva.app.data.CategoryShareDto
 import com.abonva.app.data.DashboardDto
 import com.abonva.app.data.DigestDto
@@ -38,6 +36,8 @@ import com.abonva.app.data.SubscriptionDto
 import com.abonva.app.data.TemplateDto
 import com.abonva.app.data.WatchlistDto
 import com.abonva.app.databinding.ActivityMainBinding
+import com.abonva.app.databinding.ItemAbonvaNavBinding
+import com.abonva.app.ui.AbonvaSafeArea
 import com.abonva.app.ui.HogarFragment
 import com.abonva.app.ui.IntelFragment
 import com.abonva.app.ui.RadarFragment
@@ -49,6 +49,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private var selectedNavId: Int = R.id.nav_radar
+    private lateinit var navTabs: List<NavTab>
 
     var dashboard: DashboardDto? = null
         private set
@@ -82,6 +84,8 @@ class MainActivity : AppCompatActivity() {
         private set
     var savingsGoal: SavingsGoalDto? = null
         private set
+    var charges: List<ChargeDto> = emptyList()
+        private set
     var subscriptions: List<SubscriptionDto> = emptyList()
         private set
     var categories: List<CategoryDto> = emptyList()
@@ -104,27 +108,25 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        AbonvaSafeArea.install(this, lightContent = true)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemInsets(binding.root, binding.bottomNavigationContainer)
+        AbonvaSafeArea.protectMainShell(
+            activity = this,
+            root = binding.root,
+            fragmentHost = binding.fragmentContainer,
+            bottomBar = binding.bottomNavigationContainer,
+            extraBottomDp = 8f,
+        )
         ChargeReminderScheduler.ensureChannel(this)
         requestNotificationPermissionIfNeeded()
-
-        binding.bottomNavigation.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_radar -> show(RadarFragment())
-                R.id.nav_subs -> show(SubsFragment())
-                R.id.nav_intel -> show(IntelFragment())
-                R.id.nav_hogar -> show(HogarFragment())
-                R.id.nav_settings -> show(SettingsFragment())
-                else -> false
-            }
-            true
-        }
+        setupBottomNav()
 
         if (savedInstanceState == null) {
-            binding.bottomNavigation.selectedItemId = R.id.nav_radar
+            selectNav(R.id.nav_radar, force = true)
+        } else {
+            selectedNavId = savedInstanceState.getInt(STATE_NAV, R.id.nav_radar)
+            paintNavSelection(selectedNavId)
         }
         if (BuildConfig.DEBUG) {
             applyDebugTab(intent)
@@ -133,11 +135,65 @@ class MainActivity : AppCompatActivity() {
         refreshAll()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_NAV, selectedNavId)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (BuildConfig.DEBUG && ::binding.isInitialized) {
             applyDebugTab(intent)
+        }
+    }
+
+    private data class NavTab(
+        val id: Int,
+        val binding: ItemAbonvaNavBinding,
+        val iconRes: Int,
+        val labelRes: Int,
+        val factory: () -> Fragment,
+    )
+
+    private fun setupBottomNav() {
+        navTabs = listOf(
+            NavTab(R.id.nav_radar, binding.navRadar, R.drawable.ic_radar, R.string.nav_radar) { RadarFragment() },
+            NavTab(R.id.nav_subs, binding.navSubs, R.drawable.ic_layers, R.string.nav_subs) { SubsFragment() },
+            NavTab(R.id.nav_intel, binding.navIntel, R.drawable.ic_chart, R.string.nav_intel) { IntelFragment() },
+            NavTab(R.id.nav_hogar, binding.navHogar, R.drawable.ic_users, R.string.nav_hogar) { HogarFragment() },
+            NavTab(R.id.nav_settings, binding.navSettings, R.drawable.ic_sliders, R.string.nav_settings) { SettingsFragment() },
+        )
+        navTabs.forEach { tab ->
+            tab.binding.navIcon.setImageResource(tab.iconRes)
+            tab.binding.navLabel.setText(tab.labelRes)
+            tab.binding.root.contentDescription = getString(tab.labelRes)
+            tab.binding.root.setOnClickListener { selectNav(tab.id) }
+        }
+        paintNavSelection(selectedNavId)
+    }
+
+    private fun selectNav(id: Int, force: Boolean = false) {
+        if (!force && id == selectedNavId) return
+        val tab = navTabs.firstOrNull { it.id == id } ?: return
+        selectedNavId = id
+        paintNavSelection(id)
+        show(tab.factory())
+    }
+
+    private fun paintNavSelection(id: Int) {
+        val active = ContextCompat.getColor(this, R.color.abonva_mint)
+        val inactive = ContextCompat.getColor(this, R.color.abonva_nav_inactive)
+        navTabs.forEach { tab ->
+            val selected = tab.id == id
+            val color = if (selected) active else inactive
+            tab.binding.navLabel.setTextColor(color)
+            tab.binding.root.isSelected = selected
+            val icon = tab.binding.navIcon.drawable?.mutate()
+            if (icon != null) {
+                DrawableCompat.setTint(icon, color)
+                tab.binding.navIcon.setImageDrawable(icon)
+            }
         }
     }
 
@@ -152,7 +208,7 @@ class MainActivity : AppCompatActivity() {
             "ajustes", "settings" -> R.id.nav_settings
             else -> return
         }
-        binding.bottomNavigation.selectedItemId = id
+        selectNav(id, force = true)
     }
 
     fun refreshAll(onDone: (() -> Unit)? = null) {
@@ -185,6 +241,7 @@ class MainActivity : AppCompatActivity() {
                 val benchmarkJob = async { safe { NetworkModule.api.benchmark(token) } }
                 val savingsJob = async { safe { NetworkModule.api.savingsGoal(token) } }
                 val subsJob = async { safe { NetworkModule.api.subscriptions(token) } }
+                val chargesJob = async { safe { NetworkModule.api.charges(token) } }
                 val catsJob = async { safe { NetworkModule.api.categories(token) } }
                 val prefsJob = async { safe { NetworkModule.api.preferences(token) } }
 
@@ -205,10 +262,12 @@ class MainActivity : AppCompatActivity() {
                 benchmark = benchmarkJob.await() ?: benchmark
                 savingsGoal = savingsJob.await() ?: savingsGoal
                 subscriptions = subsJob.await() ?: subscriptions
+                charges = chargesJob.await() ?: charges
                 categories = catsJob.await() ?: categories
                 preferences = prefsJob.await() ?: preferences
             }
 
+            syncSetupFlags()
             notifyActiveFragment()
             val days = preferences?.alertDaysBefore ?: 3
             ChargeReminderScheduler.schedule(this@MainActivity, subscriptions, days)
@@ -226,7 +285,81 @@ class MainActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG,
                 ).show()
             }
+            maybeShowFirstRunDialog()
             onDone?.invoke()
+        }
+    }
+
+    private fun syncSetupFlags() {
+        if (subscriptions.isNotEmpty()) {
+            SessionStore.setSetupSubsDone(this)
+        }
+        val budget = preferences?.monthlyBudget ?: 0.0
+        if (budget > 0) {
+            SessionStore.setSetupBudgetDone(this)
+        }
+    }
+
+    private fun maybeShowFirstRunDialog() {
+        if (SessionStore.firstRunDialogShown(this)) return
+        if (!SessionStore.shouldShowSetupChecklist(this)) {
+            SessionStore.setFirstRunDialogShown(this)
+            return
+        }
+        SessionStore.setFirstRunDialogShown(this)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.first_run_title)
+            .setMessage(R.string.first_run_body)
+            .setPositiveButton(R.string.first_run_go) { _, _ -> selectNav(R.id.nav_radar, force = true) }
+            .setNegativeButton(R.string.first_run_later) { _, _ ->
+                SessionStore.setSetupDismissed(this)
+            }
+            .show()
+    }
+
+    fun toastSavingsGoal() {
+        val goal = savingsGoal ?: return
+        val text = getString(R.string.savings_goal_toast, goal.percent, goal.tip)
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    }
+
+    fun runSubscriptionPause(subId: Long, nameHint: String? = null, onDone: (() -> Unit)? = null) {
+        val token = authHeader
+        if (token.isBlank()) return
+        val sub = subscriptions.firstOrNull { it.id == subId }
+        val label = nameHint ?: sub?.name ?: "Suscripción"
+        lifecycleScope.launch {
+            try {
+                if (sub?.status.equals("PAUSED", true)) {
+                    NetworkModule.api.activate(token, subId)
+                    Toast.makeText(this@MainActivity, "$label reactivada", Toast.LENGTH_SHORT).show()
+                } else {
+                    NetworkModule.api.pause(token, subId)
+                    ChargeReminderScheduler.cancel(this@MainActivity, subId)
+                    Toast.makeText(this@MainActivity, "$label pausada", Toast.LENGTH_SHORT).show()
+                }
+                refreshAll { onDone?.invoke() }
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, e.message ?: "Acción fallida", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun runSubscriptionCancel(subId: Long, nameHint: String? = null, onDone: (() -> Unit)? = null) {
+        val token = authHeader
+        if (token.isBlank()) return
+        val label = nameHint ?: subscriptions.firstOrNull { it.id == subId }?.name ?: "Suscripción"
+        lifecycleScope.launch {
+            try {
+                NetworkModule.api.cancel(token, subId)
+                ChargeReminderScheduler.cancel(this@MainActivity, subId)
+                refreshAll {
+                    Toast.makeText(this@MainActivity, "$label cancelada", Toast.LENGTH_SHORT).show()
+                    onDone?.invoke()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, e.message ?: "Error", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -257,6 +390,7 @@ class MainActivity : AppCompatActivity() {
                 R.anim.abonva_fade_out,
             )
             .replace(R.id.fragmentContainer, fragment)
+            .runOnCommit { AbonvaSafeArea.request(binding.fragmentContainer) }
             .commit()
         return true
     }
@@ -272,13 +406,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applySystemInsets(root: View, navContainer: View) {
-        val basePad = resources.getDimensionPixelSize(R.dimen.abonva_nav_inset_pad)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            navContainer.updatePadding(bottom = bars.bottom + basePad)
-            insets
-        }
-        root.requestApplyInsets()
+    companion object {
+        private const val STATE_NAV = "abonva_selected_nav"
     }
 }
