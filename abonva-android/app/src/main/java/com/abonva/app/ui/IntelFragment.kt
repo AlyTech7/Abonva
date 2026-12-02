@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import android.view.inputmethod.EditorInfo
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,6 +22,8 @@ class IntelFragment : Fragment() {
     private var _binding: FragmentIntelBinding? = null
     private val binding get() = _binding!!
     private val scoresAdapter = IntelScoreAdapter()
+    private var cachedSaving: Double? = null
+    private var cachedSummary: String? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentIntelBinding.inflate(inflater, container, false)
@@ -34,15 +36,33 @@ class IntelFragment : Fragment() {
         binding.prepareCutButton.setOnClickListener { openPlan() }
         binding.openCopilotButton.setOnClickListener { openCopilot() }
         bindData()
+        prefetchRecommend()
     }
 
     fun bindData() {
         val host = activity as? MainActivity ?: return
         if (_binding == null) return
+
+        val saving = cachedSaving ?: host.watchlist?.items?.maxOfOrNull { it.monthly }
+        binding.intelSavingAmount.text = if (saving != null) {
+            "${formatEuro(requireContext(), saving)} / mes"
+        } else {
+            "— € / mes"
+        }
+        binding.intelHeroTitle.text = "Lo que no usas,\nno tiene que pesar."
+        binding.intelHeroBody.text = when {
+            !cachedSummary.isNullOrBlank() -> cachedSummary
+            host.watchlist?.items?.isNotEmpty() == true ->
+                "Prioriza por score de cancelación. Revisa permanencias antes de cortar."
+            host.anomalies.isNotEmpty() ->
+                "Hay señales raras en tus cobros. Abre el plan para un recorte concreto."
+            else -> "Pulsa «Preparar el recorte» para generar un plan con datos reales."
+        }
+
         val watch = host.watchlist?.items.orEmpty()
         if (watch.isNotEmpty()) {
             scoresAdapter.submit(
-                watch.take(6).map { w ->
+                watch.take(8).map { w ->
                     Triple(
                         w.cancelScore.toString(),
                         w.name,
@@ -52,10 +72,37 @@ class IntelFragment : Fragment() {
             )
         } else {
             scoresAdapter.submit(
-                host.anomalies.take(5).map { a ->
+                host.anomalies.take(6).map { a ->
                     Triple(a.severity.take(3), a.label, a.message)
                 },
             )
+        }
+    }
+
+    private fun prefetchRecommend() {
+        val host = activity as? MainActivity ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val rec = NetworkModule.api.recommendCuts(host.authHeader)
+                cachedSaving = rec.potentialMonthlySaving
+                cachedSummary = rec.summary.ifBlank {
+                    rec.cuts.firstOrNull()?.let { "Empieza por ${it.name}" }
+                }
+                bindData()
+                if (rec.cuts.isNotEmpty() && host.watchlist?.items.isNullOrEmpty()) {
+                    scoresAdapter.submit(
+                        rec.cuts.take(8).map { cut ->
+                            Triple(
+                                cut.priority.toString(),
+                                cut.name,
+                                "${cut.reason} · ${formatEuro(requireContext(), cut.monthlySaving)}/mes",
+                            )
+                        },
+                    )
+                }
+            } catch (_: Exception) {
+                // La pantalla sigue usable con watchlist/anomalías.
+            }
         }
     }
 
@@ -64,14 +111,19 @@ class IntelFragment : Fragment() {
         val sheet = SheetPlanBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(requireContext())
         dialog.setContentView(sheet.root)
+        sheet.planSummary.text = "Calculando plan…"
         sheet.completePlanButton.setOnClickListener { dialog.dismiss() }
         dialog.show()
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val plan = NetworkModule.api.crisisPlan(host.authHeader)
-                Toast.makeText(requireContext(), plan.summary, Toast.LENGTH_LONG).show()
+                CrisisPlanBinder.bind(requireContext(), sheet, plan)
+                cachedSaving = plan.totalSaving
+                cachedSummary = plan.summary
+                bindData()
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                sheet.planSummary.text = e.message ?: "No se pudo calcular el plan"
+                sheet.planSavingAmount.text = "— € / mes"
             }
         }
     }
@@ -81,31 +133,54 @@ class IntelFragment : Fragment() {
         val sheet = SheetCopilotBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(requireContext())
         dialog.setContentView(sheet.root)
-        dialog.show()
+
+        val messages = mutableListOf(
+            CopilotMessage(
+                "Abonva",
+                "Pregúntame por cortes, renovaciones o si te puedes permitir un servicio.",
+            ),
+        )
+        val adapter = CopilotMessageAdapter(messages.toList())
+        sheet.copilotMessagesList.layoutManager = LinearLayoutManager(requireContext())
+        sheet.copilotMessagesList.adapter = adapter
+
+        val consented = host.preferences?.aiConsent == true
+        sheet.copilotConsentHint.visibility = if (consented) View.GONE else View.VISIBLE
+
+        fun refreshMessages() {
+            adapter.submit(messages.toList())
+            sheet.copilotMessagesList.scrollToPosition(messages.lastIndex.coerceAtLeast(0))
+        }
 
         fun send() {
             val input = sheet.copilotInput.text?.toString()?.trim().orEmpty()
             if (input.isBlank()) return
+            messages += CopilotMessage("Tú", input)
+            refreshMessages()
+            sheet.copilotInput.setText("")
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     val res = NetworkModule.api.chat(host.authHeader, ChatRequest(input))
-                    Toast.makeText(requireContext(), res.reply, Toast.LENGTH_LONG).show()
-                    sheet.copilotInput.setText("")
+                    val engine = res.engine.ifBlank { "local" }
+                    messages += CopilotMessage("Abonva · $engine", res.reply)
+                    refreshMessages()
                 } catch (e: Exception) {
-                    Toast.makeText(requireContext(), e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                    messages += CopilotMessage("Abonva", e.message ?: "No se pudo responder")
+                    refreshMessages()
                 }
             }
         }
 
-        // sheet may only have input; send on IME action or long-press primary area
-        sheet.copilotInput.setOnEditorActionListener { _, _, _ ->
-            send()
-            true
+        sheet.copilotInputLayout.setEndIconOnClickListener { send() }
+        sheet.copilotInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEND || actionId == EditorInfo.IME_ACTION_DONE) {
+                send()
+                true
+            } else {
+                false
+            }
         }
-        sheet.root.setOnLongClickListener {
-            send()
-            true
-        }
+        dialog.show()
     }
 
     override fun onDestroyView() {

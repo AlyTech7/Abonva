@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_abonva_sheet"
@@ -26,11 +27,13 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/planSummary"
         style="@style/TextAppearance.Abonva.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Recupera margen este mismo mes." />
+        android:text="Calculando plan…"
+        tools:text="Recupera margen este mismo mes." />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -48,21 +51,25 @@
             android:textColor="@color/abonva_mint_dark" />
 
         <TextView
+            android:id="@+id/planSavingAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:fontFamily="monospace"
-            android:text="59,99 € / mes"
+            android:text="— € / mes"
             android:textColor="@color/abonva_money"
             android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="59,99 € / mes" />
 
         <TextView
+            android:id="@+id/planSavingMeta"
             style="@style/TextAppearance.Abonva.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Impacto anual estimado al completar el plan" />
+            android:text="Tras el plan quedarás bajo presupuesto"
+            tools:text="Tras el plan: 120 €/mes" />
     </LinearLayout>
 
     <TextView
@@ -70,35 +77,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:text="01  Revisa la permanencia" />
+        android:text="Pasos recomendados" />
 
-    <TextView
-        style="@style/TextAppearance.Abonva.Body"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/planStepsList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Comprueba que no haya penalización." />
-
-    <TextView
-        style="@style/TextAppearance.Abonva.SectionTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="02  Descarga tus archivos" />
-
-    <TextView
-        style="@style/TextAppearance.Abonva.Body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Guarda cualquier proyecto crítico." />
-
-    <TextView
-        style="@style/TextAppearance.Abonva.SectionTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="03  Cancela antes del cobro" />
+        android:layout_marginTop="8dp"
+        android:nestedScrollingEnabled="false"
+        android:overScrollMode="never"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:itemCount="3"
+        tools:listitem="@layout/item_intel_score" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/completePlanButton"
@@ -106,7 +96,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/abonva_control_height"
         android:layout_marginTop="22dp"
-        android:text="Marcar plan como listo"
+        android:text="Cerrar plan"
         app:icon="@drawable/ic_arrow_up_right"
         app:iconGravity="textEnd" />
 </LinearLayout>

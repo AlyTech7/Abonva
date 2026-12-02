@@ -97,6 +97,9 @@ interface AbonvaApi {
     @GET("api/spaces")
     suspend fun spaces(@Header("Authorization") auth: String): List<SpaceDto>
 
+    @GET("api/spaces/invites")
+    suspend fun spaceInvites(@Header("Authorization") auth: String): List<PendingInviteDto>
+
     @POST("api/spaces")
     suspend fun createSpace(
         @Header("Authorization") auth: String,
@@ -109,6 +112,18 @@ interface AbonvaApi {
         @Path("id") id: Long,
         @Body body: MemberRequest,
     ): SpaceDto
+
+    @POST("api/spaces/{id}/accept")
+    suspend fun acceptSpaceInvite(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): SpaceDto
+
+    @POST("api/spaces/{id}/decline")
+    suspend fun declineSpaceInvite(
+        @Header("Authorization") auth: String,
+        @Path("id") id: Long,
+    ): okhttp3.ResponseBody?
 
     @GET("api/spaces/{id}/settlement")
     suspend fun settlement(

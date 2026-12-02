@@ -42,6 +42,7 @@
                 android:text="Hogar" />
 
             <TextView
+                android:id="@+id/hogarSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -97,20 +98,85 @@
                 android:textColor="@color/abonva_text_muted" />
 
             <TextView
+                android:id="@+id/spaceBalanceAmount"
                 style="@style/TextAppearance.Abonva.Money"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:textSize="42sp"
-                android:text="— €" />
+                android:text="— €"
+                tools:text="184,50 €" />
 
             <TextView
+                android:id="@+id/spaceBalanceHint"
                 style="@style/TextAppearance.Abonva.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="El reparto del hogar aparece abajo. Mantén pulsado Hogar para invitar." />
+                android:text="Crea un espacio HOME o acepta una invitación para empezar." />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/abonva_screen_padding"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/createSpaceButton"
+                style="@style/Widget.Abonva.PrimaryButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Crear HOME"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/inviteMemberButton"
+                style="@style/Widget.Abonva.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Invitar"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/invitesCard"
+            style="@style/Widget.Abonva.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/abonva_screen_padding"
+            android:layout_marginTop="18dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/TextAppearance.Abonva.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Invitaciones pendientes" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/pendingInvitesList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="1"
+                    tools:listitem="@layout/item_pending_invite" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Abonva.Card"
@@ -126,10 +192,20 @@
                 android:padding="18dp">
 
                 <TextView
+                    android:id="@+id/membersSectionTitle"
                     style="@style/TextAppearance.Abonva.SectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Reparto del hogar" />
+
+                <TextView
+                    android:id="@+id/membersEmpty"
+                    style="@style/TextAppearance.Abonva.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Aún no hay miembros en este espacio."
+                    android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/houseMembersList"
@@ -144,6 +220,48 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/settlementCard"
+            style="@style/Widget.Abonva.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/abonva_screen_padding"
+            android:layout_marginTop="18dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/TextAppearance.Abonva.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Liquidación" />
+
+                <TextView
+                    android:id="@+id/settlementNarrative"
+                    style="@style/TextAppearance.Abonva.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    tools:text="Luis debe 12 € a Ana." />
+
+                <TextView
+                    android:id="@+id/settlementTransfers"
+                    style="@style/TextAppearance.Abonva.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/abonva_money"
+                    tools:text="Luis → Ana: 12,00 €" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settleButton"
             style="@style/Widget.Abonva.PrimaryButton"
@@ -151,7 +269,7 @@
             android:layout_height="@dimen/abonva_control_height"
             android:layout_marginHorizontal="@dimen/abonva_screen_padding"
             android:layout_marginTop="18dp"
-            android:text="Registrar liquidación"
+            android:text="Calcular liquidación"
             app:icon="@drawable/ic_arrow_up_right"
             app:iconGravity="textEnd" />
     </LinearLayout>

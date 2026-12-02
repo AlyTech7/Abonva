@@ -97,8 +97,17 @@ data class SpaceRequest(val name: String, val kind: String)
 
 data class MemberRequest(
     val email: String,
-    val role: String = "MEMBER",
+    val role: String = "EDITOR",
     val sharePercent: Double = 50.0,
+)
+
+data class PendingInviteDto(
+    val spaceId: Long,
+    val spaceName: String,
+    val membershipId: Long,
+    val email: String,
+    val displayName: String,
+    val status: String,
 )
 
 data class SettlementLineDto(

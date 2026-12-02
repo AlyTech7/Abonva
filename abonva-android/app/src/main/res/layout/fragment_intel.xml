@@ -73,6 +73,7 @@
                     android:textColor="@color/abonva_mint_dark" />
 
                 <TextView
+                    android:id="@+id/intelHeroTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -93,16 +94,19 @@
                     android:textSize="11sp" />
 
                 <TextView
+                    android:id="@+id/intelSavingAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:letterSpacing="-0.03"
-                    android:text="59,99 € / mes"
+                    android:text="— € / mes"
                     android:textColor="@color/abonva_money"
                     android:textSize="34sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="59,99 € / mes" />
 
                 <TextView
+                    android:id="@+id/intelHeroBody"
                     style="@style/TextAppearance.Abonva.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

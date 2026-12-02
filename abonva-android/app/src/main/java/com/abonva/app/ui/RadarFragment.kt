@@ -4,13 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.abonva.app.MainActivity
-import com.abonva.app.SessionStore
 import com.abonva.app.data.NetworkModule
 import com.abonva.app.databinding.FragmentRadarBinding
 import com.abonva.app.databinding.SheetPlanBinding
@@ -38,8 +36,6 @@ class RadarFragment : Fragment() {
     fun bindData() {
         val host = activity as? MainActivity ?: return
         if (_binding == null) return
-        val name = SessionStore.displayName(requireContext())
-        binding.textGreeting.text = "Hola, $name"
         val dash = host.dashboard
         if (dash == null) {
             binding.monthlyForecast.text = "…"
@@ -71,18 +67,15 @@ class RadarFragment : Fragment() {
         val sheetBinding = SheetPlanBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(requireContext())
         dialog.setContentView(sheetBinding.root)
+        sheetBinding.planSummary.text = "Calculando plan…"
         sheetBinding.completePlanButton.setOnClickListener { dialog.dismiss() }
         dialog.show()
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val plan = NetworkModule.api.crisisPlan(host.authHeader)
-                // Layout is mostly static; toast confirms live data loaded.
-                Toast.makeText(
-                    requireContext(),
-                    "Ahorro potencial ${formatEuro(requireContext(), plan.totalSaving)}/mes",
-                    Toast.LENGTH_SHORT,
-                ).show()
-            } catch (_: Exception) {
+                CrisisPlanBinder.bind(requireContext(), sheetBinding, plan)
+            } catch (e: Exception) {
+                sheetBinding.planSummary.text = e.message ?: "No se pudo calcular el plan"
             }
         }
     }
