@@ -211,14 +211,19 @@ export function DashboardPage() {
       );
 
     // Primero lo crítico: pintar el radar al instante
-    const core = await Promise.all([
+    // (sin .map: conserva la tupla tipada de cada soft())
+    const [dR, sR, prR, digR, alR] = await Promise.all([
       soft(api.dashboard()),
       soft(api.subscriptions()),
       soft(api.preferences()),
       soft(api.digest()),
       soft(api.alerts()),
     ]);
-    const [d, s, pr, dig, al] = core.map((r) => (r.ok ? r.v : undefined));
+    const d = dR.ok ? dR.v : undefined;
+    const s = sR.ok ? sR.v : undefined;
+    const pr = prR.ok ? prR.v : undefined;
+    const dig = digR.ok ? digR.v : undefined;
+    const al = alR.ok ? alR.v : undefined;
     if (!d) {
       throw new Error("No se pudo cargar el radar. ¿Está abonva-api en :8080?");
     }
@@ -234,7 +239,25 @@ export function DashboardPage() {
     if (al) setAlerts(al);
 
     // Luego el resto sin bloquear la UI
-    const rest = await Promise.all([
+    const [
+      cR,
+      aR,
+      spR,
+      chR,
+      insR,
+      actR,
+      calR,
+      hbR,
+      renR,
+      catsR,
+      remR,
+      wlR,
+      sgR,
+      tplR,
+      rwR,
+      bmR,
+      pmR,
+    ] = await Promise.all([
       soft(api.categories()),
       soft(api.anomalies()),
       soft(api.spaces()),
@@ -253,25 +276,23 @@ export function DashboardPage() {
       soft(api.benchmark()),
       soft(api.paymentMethods()),
     ]);
-    const [
-      c,
-      a,
-      sp,
-      ch,
-      ins,
-      act,
-      cal,
-      hb,
-      ren,
-      cats,
-      rem,
-      wl,
-      sg,
-      tpl,
-      rw,
-      bm,
-      pm,
-    ] = rest.map((r) => (r.ok ? r.v : undefined));
+    const c = cR.ok ? cR.v : undefined;
+    const a = aR.ok ? aR.v : undefined;
+    const sp = spR.ok ? spR.v : undefined;
+    const ch = chR.ok ? chR.v : undefined;
+    const ins = insR.ok ? insR.v : undefined;
+    const act = actR.ok ? actR.v : undefined;
+    const cal = calR.ok ? calR.v : undefined;
+    const hb = hbR.ok ? hbR.v : undefined;
+    const ren = renR.ok ? renR.v : undefined;
+    const cats = catsR.ok ? catsR.v : undefined;
+    const rem = remR.ok ? remR.v : undefined;
+    const wl = wlR.ok ? wlR.v : undefined;
+    const sg = sgR.ok ? sgR.v : undefined;
+    const tpl = tplR.ok ? tplR.v : undefined;
+    const rw = rwR.ok ? rwR.v : undefined;
+    const bm = bmR.ok ? bmR.v : undefined;
+    const pm = pmR.ok ? pmR.v : undefined;
     if (c) setCategories(c);
     if (a) setAnomalies(a);
     if (sp) setSpaces(sp);
@@ -290,7 +311,10 @@ export function DashboardPage() {
     if (bm) setBenchmark(bm);
     if (pm) setPaymentMethods(pm);
 
-    const failed = [...core, ...rest].filter((r) => !r.ok).length;
+    const failed = [
+      dR, sR, prR, digR, alR,
+      cR, aR, spR, chR, insR, actR, calR, hbR, renR, catsR, remR, wlR, sgR, tplR, rwR, bmR, pmR,
+    ].filter((r) => !r.ok).length;
     if (failed > 0) {
       setError(`Radar listo · ${failed} señal(es) secundaria(s) no respondieron`);
       window.setTimeout(() => setError(null), 4200);
