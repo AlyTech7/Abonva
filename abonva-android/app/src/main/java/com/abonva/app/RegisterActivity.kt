@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.abonva.app.data.GoogleLoginRequest
 import com.abonva.app.data.NetworkModule
 import com.abonva.app.data.RegisterRequest
 import com.abonva.app.databinding.ActivityRegisterBinding
@@ -34,7 +35,8 @@ class RegisterActivity : AppCompatActivity() {
             attemptRegister()
         }
         binding.googleRegisterButton.setOnClickListener {
-            Toast.makeText(this, "Google Sign-In pendiente de configurar", Toast.LENGTH_SHORT).show()
+            com.abonva.app.ui.AbonvaMotion.pulse(binding.googleRegisterButton)
+            attemptGoogleRegister()
         }
     }
 
@@ -56,6 +58,22 @@ class RegisterActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Toast.makeText(this@RegisterActivity, e.message ?: "Error de registro", Toast.LENGTH_SHORT).show()
                 binding.registerButton.isEnabled = true
+            }
+        }
+    }
+
+    private fun attemptGoogleRegister() {
+        binding.googleRegisterButton.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val idToken = GoogleSignInHelper.requestIdToken(this@RegisterActivity)
+                val res = NetworkModule.api.loginGoogle(GoogleLoginRequest(idToken))
+                SessionStore.save(this@RegisterActivity, res.token, res.user.displayName)
+                startActivity(Intent(this@RegisterActivity, MainActivity::class.java))
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@RegisterActivity, e.message ?: "Error con Google", Toast.LENGTH_SHORT).show()
+                binding.googleRegisterButton.isEnabled = true
             }
         }
     }

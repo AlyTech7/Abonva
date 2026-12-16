@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" font-family="Times New Roman, Times, serif">
+  <rect width="700" height="380" fill="#fff"/>
+  <text x="350" y="22" text-anchor="middle" font-size="14" font-weight="bold">Figura — Diagrama de secuencia: UC07 Marcar cobro pagado</text>
+
+  <text x="55" y="55" text-anchor="middle" font-size="11" font-weight="bold">Usuario</text>
+  <rect x="25" y="65" width="60" height="22" fill="#fff" stroke="#000"/>
+
+  <text x="170" y="55" text-anchor="middle" font-size="11" font-weight="bold">Cliente</text>
+  <rect x="140" y="65" width="60" height="22" fill="#fff" stroke="#000"/>
+
+  <text x="310" y="48" text-anchor="middle" font-size="10" font-weight="bold">Charge</text>
+  <text x="310" y="60" text-anchor="middle" font-size="10" font-weight="bold">Controller</text>
+  <rect x="270" y="65" width="80" height="22" fill="#fff" stroke="#000"/>
+
+  <text x="450" y="48" text-anchor="middle" font-size="10" font-weight="bold">Charge</text>
+  <text x="450" y="60" text-anchor="middle" font-size="10" font-weight="bold">Service</text>
+  <rect x="410" y="65" width="80" height="22" fill="#fff" stroke="#000"/>
+
+  <text x="590" y="55" text-anchor="middle" font-size="11" font-weight="bold">BD</text>
+  <rect x="560" y="65" width="60" height="22" fill="#fff" stroke="#000"/>
+
+  <line x1="55" y1="87" x2="55" y2="350" stroke="#000" stroke-dasharray="3 3"/>
+  <line x1="170" y1="87" x2="170" y2="350" stroke="#000" stroke-dasharray="3 3"/>
+  <line x1="310" y1="87" x2="310" y2="350" stroke="#000" stroke-dasharray="3 3"/>
+  <line x1="450" y1="87" x2="450" y2="350" stroke="#000" stroke-dasharray="3 3"/>
+  <line x1="590" y1="87" x2="590" y2="350" stroke="#000" stroke-dasharray="3 3"/>
+
+  <line x1="55" y1="115" x2="170" y2="115" stroke="#000"/>
+  <polygon points="170,115 164,112 164,118" fill="#000"/>
+  <text x="112" y="110" text-anchor="middle" font-size="10">1: marcar pagado</text>
+
+  <line x1="170" y1="145" x2="310" y2="145" stroke="#000"/>
+  <polygon points="310,145 304,142 304,148" fill="#000"/>
+  <text x="240" y="140" text-anchor="middle" font-size="10">2: POST .../mark-next-paid</text>
+
+  <line x1="310" y1="175" x2="450" y2="175" stroke="#000"/>
+  <polygon points="450,175 444,172 444,178" fill="#000"/>
+  <text x="380" y="170" text-anchor="middle" font-size="10">3: markNextPaid()</text>
+
+  <line x1="450" y1="205" x2="590" y2="205" stroke="#000"/>
+  <polygon points="590,205 584,202 584,208" fill="#000"/>
+  <text x="520" y="200" text-anchor="middle" font-size="10">4: cobro PENDING</text>
+
+  <rect x="90" y="230" width="520" height="100" fill="#fff" stroke="#000"/>
+  <text x="100" y="248" font-size="10" font-weight="bold">alt</text>
+  <line x1="90" y1="270" x2="610" y2="270" stroke="#000" stroke-dasharray="2 2"/>
+  <text x="100" y="265" font-size="10">[existe] 5: UPDATE status=PAID; recalcular fecha; 200 OK</text>
+  <text x="100" y="295" font-size="10">[no existe] 5': 404 / 409</text>
+  <text x="100" y="318" font-size="10">6: actualizar vista Radar (cliente)</text>
+</svg>

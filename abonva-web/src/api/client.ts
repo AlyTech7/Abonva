@@ -301,6 +301,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ email, password, displayName }),
     }),
+  loginGoogle: (idToken: string) =>
+    request<{ token: string; user: User }>("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ idToken }),
+    }),
   dashboard: () => request<Dashboard>("/api/dashboard"),
   subscriptions: () => request<Subscription[]>("/api/subscriptions"),
   categories: () => request<Category[]>("/api/categories"),

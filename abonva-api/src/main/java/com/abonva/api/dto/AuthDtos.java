@@ -16,6 +16,8 @@ public final class AuthDtos {
 			@Email @NotBlank String email,
 			@NotBlank String password) {}
 
+	public record GoogleLoginRequest(@NotBlank String idToken) {}
+
 	public record AuthResponse(String token, UserResponse user) {}
 
 	public record UserResponse(Long id, String email, String displayName) {}

@@ -1,5 +1,6 @@
 package com.abonva.api.config;
 
+import com.abonva.api.security.GoogleAuthProperties;
 import com.abonva.api.security.JwtAuthFilter;
 import com.abonva.api.security.JwtProperties;
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, GoogleAuthProperties.class})
 public class SecurityConfig {
 
 	@Value("${abonva.cors.origins}")

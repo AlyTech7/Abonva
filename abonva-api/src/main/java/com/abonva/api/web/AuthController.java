@@ -1,6 +1,7 @@
 package com.abonva.api.web;
 
 import com.abonva.api.dto.AuthDtos.AuthResponse;
+import com.abonva.api.dto.AuthDtos.GoogleLoginRequest;
 import com.abonva.api.dto.AuthDtos.LoginRequest;
 import com.abonva.api.dto.AuthDtos.RegisterRequest;
 import com.abonva.api.service.AuthService;
@@ -34,6 +35,11 @@ public class AuthController {
 	@PostMapping("/login")
 	public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
 		return authService.login(request, clientIp(http));
+	}
+
+	@PostMapping("/google")
+	public AuthResponse google(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest http) {
+		return authService.loginWithGoogle(request.idToken(), clientIp(http));
 	}
 
 	private String clientIp(HttpServletRequest http) {

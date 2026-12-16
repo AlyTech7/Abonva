@@ -1,0 +1,127 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam roundCorner 2
+
+skinparam class {
+  BackgroundColor #E8F0FE
+  BorderColor #1E88E5
+  HeaderBackgroundColor #1565C0
+  FontColor #0D47A1
+  AttributeFontColor #263238
+  BorderThickness 1.3
+}
+skinparam enum {
+  BackgroundColor #FFF3E0
+  BorderColor #EF6C00
+  HeaderBackgroundColor #EF6C00
+  FontColor #E65100
+  BorderThickness 1.2
+}
+skinparam arrow {
+  Color #455A64
+  Thickness 1.2
+  FontColor #607D8B
+  FontSize 11
+}
+
+title Diagrama de clases — dominio API Abonva
+
+class User {
+  - id: UUID
+  - email: String
+  - passwordHash: String
+  - displayName: String
+  - createdAt: Instant
+  --
+  + getId(): UUID
+}
+
+class UserPreferences {
+  - userId: UUID
+  - budgetMonthly: BigDecimal
+  - notifyDaysBefore: int
+  - aiConsent: boolean
+  - locale: String
+}
+
+class Subscription {
+  - id: UUID
+  - userId: UUID
+  - name: String
+  - amount: BigDecimal
+  - currency: String
+  - billingCycle: BillingCycle
+  - nextBillingDate: LocalDate
+  - status: SubscriptionStatus
+  - spaceId: UUID
+}
+
+class Charge {
+  - id: UUID
+  - subscriptionId: UUID
+  - dueDate: LocalDate
+  - amount: BigDecimal
+  - status: ChargeStatus
+  - paidAt: Instant
+}
+
+class Space {
+  - id: UUID
+  - name: String
+  - ownerId: UUID
+  - inviteCode: String
+}
+
+class SpaceMember {
+  - spaceId: UUID
+  - userId: UUID
+  - role: MemberRole
+  - joinedAt: Instant
+}
+
+class Settlement {
+  - id: UUID
+  - spaceId: UUID
+  - fromUser: UUID
+  - toUser: UUID
+  - amount: BigDecimal
+  - status: SettlementStatus
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  WEEKLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum ChargeStatus {
+  PENDING
+  PAID
+  SKIPPED
+}
+
+User "1" --> "1" UserPreferences
+User "1" --> "*" Subscription
+Subscription "1" --> "*" Charge
+User "1" --> "*" Space : owns
+Space "1" --> "*" SpaceMember
+User "1" --> "*" SpaceMember
+Space "1" --> "*" Settlement
+Subscription "*" --> "0..1" Space
+Subscription --> BillingCycle
+Subscription --> SubscriptionStatus
+Charge --> ChargeStatus
+
+@enduml

@@ -15,6 +15,9 @@ interface AbonvaApi {
     @POST("api/auth/register")
     suspend fun register(@Body body: RegisterRequest): AuthResponse
 
+    @POST("api/auth/google")
+    suspend fun loginGoogle(@Body body: GoogleLoginRequest): AuthResponse
+
     @GET("api/dashboard")
     suspend fun dashboard(@Header("Authorization") auth: String): DashboardDto
 

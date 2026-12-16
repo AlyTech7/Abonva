@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 200
+
+skinparam sequence {
+  ArrowColor #37474F
+  ArrowThickness 1.3
+  LifeLineBorderColor #90A4AE
+  LifeLineBackgroundColor #ECEFF1
+  ParticipantBorderColor #1565C0
+  ParticipantBackgroundColor #E3F2FD
+  ParticipantFontColor #0D47A1
+  ActorBorderColor #37474F
+  ActorBackgroundColor #ECEFF1
+  ActorFontColor #263238
+  GroupBorderColor #1565C0
+  GroupBackgroundColor #E3F2FD
+  GroupHeaderFontColor #0D47A1
+  DividerBorderColor #B0BEC5
+  BoxBorderColor #90A4AE
+}
+
+title UC02 — Secuencia: inicio de sesión JWT
+
+actor Usuario
+participant "Cliente\n(Web / Android)" as C
+participant "AuthController" as A
+participant "AuthService" as S
+database "PostgreSQL" as DB
+
+Usuario -> C : email + password
+activate C
+C -> A : POST /api/auth/login
+activate A
+A -> S : authenticate(credentials)
+activate S
+S -> DB : SELECT user BY email
+activate DB
+DB --> S : user + password_hash
+deactivate DB
+S -> S : BCrypt.verify(password)
+
+alt credenciales válidas
+  S -> S : emitir JWT
+  S --> A : AuthResponse(token, user)
+  A --> C : 200 OK + JWT
+  C --> Usuario : navegar a Radar
+else credenciales inválidas
+  S --> A : Unauthorized
+  A --> C : 401 Unauthorized
+  C --> Usuario : mensaje de error
+end
+
+deactivate S
+deactivate A
+deactivate C
+
+@enduml

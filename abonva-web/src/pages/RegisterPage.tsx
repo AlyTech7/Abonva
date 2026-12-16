@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { GoogleSignInButton } from "../auth/GoogleSignInButton";
 import "./auth.css";
 
 export function RegisterPage() {
-  const { register, token } = useAuth();
+  const { register, loginGoogle, token } = useAuth();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,6 +85,24 @@ export function RegisterPage() {
         <button className="btn-signal full" disabled={loading}>
           {loading ? "Creando…" : "Activar radar"}
         </button>
+        <div className="auth-divider" role="separator">
+          <span>o</span>
+        </div>
+        <GoogleSignInButton
+          disabled={loading}
+          onCredential={async (idToken) => {
+            setLoading(true);
+            setError(null);
+            try {
+              await loginGoogle(idToken);
+              navigate("/app");
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "No se pudo registrar con Google");
+            } finally {
+              setLoading(false);
+            }
+          }}
+        />
         <p className="muted">
           ¿Ya tienes cuenta? <Link to="/login">Entrar</Link>
         </p>

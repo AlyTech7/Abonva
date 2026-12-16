@@ -1,0 +1,1110 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Abonva — Dossier · Análisis · Planificación · Diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+<style>
+@page {
+  size: A4;
+  margin: 16mm 16mm 18mm 16mm;
+}
+@page :first {
+  margin: 0;
+}
+
+:root {
+  --ink: #1c1b19;
+  --paper: #f7f5f0;
+  --card: #ffffff;
+  --pine: #1f4d3e;
+  --pine-soft: #d8e5df;
+  --sand: #e8e4db;
+  --muted: #5e5a52;
+  --line: #d2cec4;
+  --alert: #9a3412;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Source Serif 4", "Times New Roman", Georgia, serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+
+.chrome {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.65rem 1.1rem;
+  background: var(--ink); color: #f3f1eb;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.chrome strong { color: #fff; }
+.chrome button {
+  border: 0; background: #fff; color: var(--ink);
+  font-family: inherit; font-weight: 700;
+  padding: 0.45rem 0.9rem; cursor: pointer;
+}
+
+.wrap { max-width: 820px; margin: 0 auto; padding: 0 1rem 3rem; }
+
+/* Cover — portada institucional A4 */
+.cover {
+  position: relative;
+  margin: 1rem auto 0;
+  max-width: 820px;
+  min-height: calc(100vh - 3.5rem);
+  background: #fff;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.cover-rail {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 10px;
+  background: var(--pine);
+}
+.cover-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.4rem 2.4rem 2.2rem 2.8rem;
+  position: relative;
+  z-index: 1;
+}
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.cover-top strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  margin-bottom: 0.2rem;
+}
+.cover-badge {
+  text-align: right;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pine);
+  font-weight: 700;
+  border: 1px solid var(--pine);
+  padding: 0.45rem 0.65rem;
+  white-space: nowrap;
+}
+.cover-hero {
+  padding: 2rem 0 1.5rem;
+  max-width: 28rem;
+}
+.cover-kicker {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0 0 1rem;
+  font-weight: 700;
+}
+.brand {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.4rem, 10vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin: 0 0 0.75rem;
+  color: var(--ink);
+}
+.brand em { font-style: normal; color: var(--pine); }
+.cover-doc-title {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 0.65rem;
+  letter-spacing: -0.02em;
+}
+.cover-tag {
+  margin: 0;
+  max-width: 38ch;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cover-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.95rem 2rem;
+  border-top: 2px solid var(--ink);
+  padding-top: 1.25rem;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.88rem;
+}
+.cover-meta dt {
+  margin: 0 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.cover-meta dd { margin: 0; font-weight: 700; color: var(--ink); }
+.cover-foot {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.front {
+  padding-top: 1.5rem;
+}
+.dossier {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.25rem;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.chip {
+  border: 1px solid var(--ink); padding: 0.28rem 0.55rem;
+  font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase;
+  background: transparent;
+}
+.chip.on { background: var(--pine); color: #fff; border-color: var(--pine); }
+
+.toc {
+  border: 1px solid var(--ink); background: var(--card); margin: 0 0 1.5rem;
+}
+.toc a {
+  display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 0.75rem;
+  align-items: baseline; padding: 0.7rem 0.9rem;
+  text-decoration: none; color: inherit;
+  border-bottom: 1px solid var(--line);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.toc a:last-child { border-bottom: 0; }
+.toc .n { font-weight: 800; color: var(--pine); }
+.toc .t { font-weight: 600; }
+.toc .p { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; }
+
+.chapter { margin: 0 0 1.5rem; }
+.sec-head {
+  display: flex; align-items: baseline; gap: 0.85rem;
+  margin: 0 0 1rem; padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+.sec-num {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 800; font-size: 1.6rem; color: var(--pine);
+  letter-spacing: -0.03em; line-height: 1;
+}
+.sec-label {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 0.15rem;
+}
+.sec-title {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; margin: 0;
+}
+
+h3 {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 1rem; font-weight: 700; margin: 1.15rem 0 0.45rem;
+  break-after: avoid; page-break-after: avoid;
+}
+h4 {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.92rem; margin: 0.9rem 0 0.35rem;
+  break-after: avoid; page-break-after: avoid;
+}
+p { margin: 0 0 0.7rem; }
+ul, ol { margin: 0 0 0.85rem; padding-left: 1.15rem; }
+li { margin: 0.2rem 0; }
+
+.lede { font-size: 1.05rem; max-width: 52ch; }
+.pull {
+  margin: 0.9rem 0 1rem; padding: 0.85rem 1rem;
+  border-left: 4px solid var(--pine);
+  background: var(--pine-soft);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 650; font-size: 1.05rem; line-height: 1.35;
+}
+.pull small {
+  display: block; margin-top: 0.45rem;
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--pine); font-weight: 600;
+}
+.callout {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.75rem;
+  margin: 0.9rem 0; padding: 0.8rem 0.95rem;
+  border: 1px solid var(--ink); background: var(--card);
+}
+.callout .mark {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 800; font-size: 0.65rem; letter-spacing: 0.1em;
+  writing-mode: vertical-rl; transform: rotate(180deg); color: var(--pine);
+}
+
+.table-wrap { margin: 0.55rem 0 0.95rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--card); }
+thead th {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  text-align: left; background: var(--ink); color: #fff;
+  padding: 0.45rem 0.55rem;
+}
+td { padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) td { background: #fbfaf7; }
+td code, p code, li code {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.84em; background: var(--sand); padding: 0.05em 0.25em;
+}
+.prio {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.15rem 0.35rem; display: inline-block;
+}
+.prio.alta { background: var(--pine); color: #fff; }
+.prio.media { background: var(--sand); color: var(--ink); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 0.7rem 0; }
+@media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+.tile {
+  background: var(--card); border: 1px solid var(--line); padding: 0.75rem 0.85rem;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.tile .k {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.tile .v {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 700; font-size: 0.98rem; margin-top: 0.15rem;
+}
+.tile p { margin: 0.35rem 0 0; font-size: 0.86rem; color: var(--muted); }
+
+.scope {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0.7rem 0 1rem;
+  border: 1px solid var(--ink);
+}
+@media (max-width: 700px) { .scope { grid-template-columns: 1fr; } }
+.scope > div { padding: 0.85rem 0.95rem; }
+.scope .in { background: var(--card); }
+.scope .out { background: var(--ink); color: #f3f1eb; }
+.scope h4 {
+  margin: 0 0 0.45rem; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.scope .out h4 { color: #a7c4b8; }
+.scope ul { margin: 0; padding-left: 1rem; font-size: 0.88rem; }
+
+.keep { margin: 0.7rem 0; }
+.uc-block { margin: 0.7rem 0; }
+.uc { break-inside: avoid; page-break-inside: avoid; }
+.uc { border: 1px solid var(--ink); background: var(--card); margin: 0; }
+.uc-h {
+  display: flex; flex-wrap: wrap; gap: 0.45rem 0.85rem; align-items: baseline;
+  padding: 0.5rem 0.8rem; background: var(--ink); color: #fff;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.uc-h .id { color: #a7c4b8; font-weight: 800; }
+.uc-h .name { font-weight: 700; }
+.uc-b { padding: 0.7rem 0.8rem 0.85rem; }
+.uc-b dl {
+  display: grid; grid-template-columns: 7rem 1fr; gap: 0.25rem 0.6rem; margin: 0; font-size: 0.88rem;
+}
+.uc-b dt {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.uc-b dd { margin: 0; }
+
+.diagram {
+  margin: 1rem 0 1.2rem;
+  background: #fff;
+  border: 1px solid #bbb;
+  overflow: hidden;
+}
+.diagram .cap {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #ddd;
+  font-family: "Source Serif 4", "Times New Roman", serif;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #333;
+}
+.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 160mm;
+  object-fit: contain;
+  object-position: top center;
+  background: #fff;
+}
+
+.panel {
+  margin: 0.7rem 0; background: #f3f1eb; border-left: 3px solid var(--pine);
+  padding: 0.7rem 0.85rem; font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.72rem; line-height: 1.35; white-space: pre; overflow-x: auto;
+}
+.panel .cap {
+  display: block; margin-bottom: 0.4rem;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--pine); white-space: normal;
+}
+
+.gantt { margin: 0.7rem 0; border: 1px solid var(--ink); background: var(--card); overflow-x: auto; }
+.gantt table { font-size: 0.72rem; }
+.gantt thead th { font-size: 0.58rem; }
+.gantt .bar {
+  height: 0.55rem; background: var(--pine); display: block;
+}
+.gantt .bar.ms { background: var(--alert); }
+.gantt .label {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+}
+
+.cost-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0.75rem; margin: 0.7rem 0; }
+@media (max-width: 700px) { .cost-hero { grid-template-columns: 1fr; } }
+.cost-total {
+  background: var(--pine); color: #fff; padding: 1.1rem 1rem;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.cost-total .k {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85;
+}
+.cost-total .n {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-weight: 800; font-size: 2.2rem; letter-spacing: -0.03em; margin: 0.3rem 0;
+}
+.cost-total p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+
+.viable { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.55rem 0 0.85rem; }
+.viable span {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.3rem 0.5rem; background: var(--pine-soft); color: var(--pine); font-weight: 700;
+}
+
+.screens {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.7rem 0;
+}
+@media (max-width: 760px) { .screens { grid-template-columns: 1fr 1fr; } }
+.screen {
+  min-height: 7.2rem; padding: 0.7rem; background: var(--card);
+  border: 1px solid var(--line); break-inside: avoid; page-break-inside: avoid;
+}
+.screen .id {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pine);
+}
+.screen h4 { margin: 0.25rem 0 0.3rem; font-size: 0.95rem; }
+.screen p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+.flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem;
+  margin: 0.45rem 0 0.85rem;
+  font-family: "Source Sans 3", system-ui, sans-serif; font-size: 0.75rem; font-weight: 650;
+}
+.flow i { font-style: normal; background: var(--ink); color: #fff; padding: 0.28rem 0.45rem; }
+.flow .arr { color: var(--muted); }
+
+.end {
+  margin: 1.5rem 0 0.5rem; padding: 1.1rem;
+  border: 1px solid var(--ink); text-align: center;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.end .brand-mini { font-weight: 800; font-size: 1.35rem; color: var(--pine); letter-spacing: -0.02em; }
+.end p {
+  margin: 0.4rem 0 0; font-size: 0.72rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+@media print {
+  .chrome { display: none !important; }
+  body {
+    background: #fff;
+    font-size: 10pt;
+    orphans: 3;
+    widows: 3;
+  }
+  .wrap { max-width: none; padding: 0; margin: 0; }
+
+  /* Portada: una hoja completa, sin recortes */
+  .cover {
+    margin: 0;
+    max-width: none;
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    border: 0;
+    page-break-after: always;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cover-inner { padding: 22mm 22mm 20mm 26mm; }
+  .cover-rail { width: 8mm; }
+
+  /* Índice + intro juntos; luego capítulos limpios */
+  .front {
+    page-break-after: always;
+    break-after: page;
+  }
+  #analisis, #plan, #diseno {
+    page-break-before: always;
+    break-before: page;
+  }
+  #intro, #traza, #anexos {
+    page-break-before: auto;
+    break-before: auto;
+  }
+  .chapter { page-break-before: auto; break-before: auto; }
+
+  /* Evitar cortes solo en bloques compactos (no en diagramas enormes juntos) */
+  .uc, .tile, .screen, .cost-total, .pull, .callout, .scope, .end, .sec-head {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .diagram {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    page-break-before: auto;
+  }
+  .diagram img { max-height: 145mm; }
+
+  h2, h3, h4, .sec-head {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  /* Tablas largas: pueden partir; cabecera se repite */
+  thead { display: table-header-group; }
+  tbody tr { page-break-inside: auto; break-inside: auto; }
+  .table-wrap, .gantt { page-break-inside: auto; }
+
+  a { color: inherit; text-decoration: none; }
+  .grid-2, .screens, .cost-hero, .scope {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  thead th, .pull, .cost-total, .scope .out, .uc-h, .chip.on, .prio.alta, .flow i, .cover-rail, .cover-badge {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="chrome no-print">
+  <div><strong>ABONVA</strong> · Dossier académico · Fase 6.1–6.3</div>
+  <button type="button" onclick="window.print()">Exportar PDF</button>
+</div>
+
+<!-- ================= COVER ================= -->
+<header class="cover">
+  <div class="cover-rail" aria-hidden="true"></div>
+  <div class="cover-inner">
+    <div class="cover-top">
+      <div>
+        <strong>IES Francisco Rodríguez Marín</strong>
+        CFGS Desarrollo de Aplicaciones Multiplataforma
+      </div>
+      <div class="cover-badge">Entrega · 23 dic 2026</div>
+    </div>
+
+    <div class="cover-hero">
+      <p class="cover-kicker">Proyecto integrador · Seguimiento</p>
+      <h1 class="brand">ABON<em>VA</em></h1>
+      <h2 class="cover-doc-title">Fase de Análisis, Planificación y Diseño</h2>
+      <p class="cover-tag">Plataforma multiplataforma de control de suscripciones y previsión de cobros (Android, Web y API).</p>
+    </div>
+
+    <div>
+      <dl class="cover-meta">
+        <div>
+          <dt>Alumno</dt>
+          <dd>Aly El Bachir Yara</dd>
+        </div>
+        <div>
+          <dt>Tutora</dt>
+          <dd>Angélica Prados Montaño</dd>
+        </div>
+        <div>
+          <dt>Curso académico</dt>
+          <dd>2025 / 2026</dd>
+        </div>
+        <div>
+          <dt>Repositorio</dt>
+          <dd>github.com/AlyTech7/Abonva</dd>
+        </div>
+      </dl>
+      <div class="cover-foot">
+        <span>Rúbrica del módulo · apartados 6.1 · 6.2 · 6.3</span>
+        <span>Documento de seguimiento</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="front">
+  <div class="dossier">
+    <span class="chip on">Clasificación · académica</span>
+    <span class="chip">Marca · Abonva</span>
+    <span class="chip">Ex-Valo · mismo alcance</span>
+    <span class="chip">Rúbrica · §6.1–6.3</span>
+  </div>
+
+  <nav class="toc" aria-label="Índice">
+    <a href="#intro"><span class="n">00</span><span class="t">Objeto del dossier</span><span class="p">contexto</span></a>
+    <a href="#analisis"><span class="n">01</span><span class="t">Análisis</span><span class="p">§6.1</span></a>
+    <a href="#plan"><span class="n">02</span><span class="t">Planificación</span><span class="p">§6.2</span></a>
+    <a href="#diseno"><span class="n">03</span><span class="t">Diseño</span><span class="p">§6.3</span></a>
+    <a href="#traza"><span class="n">04</span><span class="t">Trazabilidad</span><span class="p">RF → repo</span></a>
+    <a href="#anexos"><span class="n">05</span><span class="t">Anexos y cierre</span><span class="p">diagramas</span></a>
+  </nav>
+
+  <!-- INTRO -->
+  <section class="chapter" id="intro">
+    <div class="sec-head">
+      <div class="sec-num">00</div>
+      <div>
+        <p class="sec-label">Introducción</p>
+        <h2 class="sec-title">Por qué existe este documento</h2>
+      </div>
+    </div>
+    <p class="lede">
+      Cubre la fase de <strong>Análisis, Planificación y Diseño</strong> del proyecto integrador
+      (guía §6.1–6.3). No es la memoria final: es el baseline que demuestra que Abonva está
+      pensado antes de seguir construyendo.
+    </p>
+    <div class="callout">
+      <div class="mark">NOTA</div>
+      <div>
+        El anteproyecto usó el nombre de trabajo <strong>Valo</strong>. El producto, el monorepo y
+        esta entrega se llaman <strong>Abonva</strong>. Mismo problema, mismos objetivos; solo cambia la marca.
+        Jira/Figma no son bloqueantes en esta fase: backlog en GitHub; UI real como fuente de verdad visual.
+      </div>
+    </div>
+  </section>
+</div><!-- /front -->
+
+  <!-- ANÁLISIS -->
+  <section class="chapter" id="analisis">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <p class="sec-label">Fase · §6.1</p>
+        <h2 class="sec-title">Análisis</h2>
+      </div>
+    </div>
+
+    <h3>2.1 · El problema</h3>
+    <div class="pull">
+      El gasto en suscripciones se descubre después del cobro — nunca antes.
+      <small>Hipótesis de producto · Abonva</small>
+    </div>
+    <p>
+      Streaming, software, móvil, gym, cloud… se acumulan opacos. Las hojas de cálculo y las apps
+      genéricas de finanzas no priorizan la <strong>fecha del próximo cobro</strong>, la
+      <strong>decisión accionable</strong>, el <strong>hogar compartido</strong> ni una
+      <strong>inteligencia sin banco obligatorio</strong>.
+    </p>
+    <p>
+      Abonva es la torre de control: Android + Web + API, con Radar, Inteligencia y Espacios.
+    </p>
+
+    <h3>2.2 · Objetivos</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Objetivo</th></tr></thead>
+        <tbody>
+          <tr><td>General</td><td>Solución multiplataforma para anticipar, entender y decidir el gasto en suscripciones.</td></tr>
+          <tr><td>Esp. 1</td><td>API REST JWT + PostgreSQL + Flyway.</td></tr>
+          <tr><td>Esp. 2</td><td>Web PWA (React + Vite + TypeScript).</td></tr>
+          <tr><td>Esp. 3</td><td>Android nativo (Kotlin, Material 3) con recordatorios.</td></tr>
+          <tr><td>Esp. 4</td><td>Módulos Radar, Suscripciones, Inteligencia, Hogar.</td></tr>
+          <tr><td>Esp. 5</td><td>RGPD mínimo: exportar / borrar; IA solo con consentimiento.</td></tr>
+          <tr><td>Académico</td><td>Documentar según rúbrica IES (análisis → memoria).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.3 · Alcance</h3>
+    <div class="scope">
+      <div class="in">
+        <h4>Incluye · v1</h4>
+        <ul>
+          <li>Auth registro/login JWT</li>
+          <li>CRUD suscripciones + cobros</li>
+          <li>CSV / plantillas</li>
+          <li>Radar + alertas + mark-paid</li>
+          <li>Inteligencia + simulación + chat IA</li>
+          <li>Espacios / liquidación</li>
+          <li>Export + borrado · Docker local</li>
+        </ul>
+      </div>
+      <div class="out">
+        <h4>Fuera · v1</h4>
+        <ul>
+          <li>Open banking / PSD2 obligatorio</li>
+          <li>OCR facturas en producción</li>
+          <li>Pasarela de pagos reales</li>
+          <li>Multi-tenant empresarial</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>2.4 · Actores</h3>
+    <div class="grid-2">
+      <div class="tile"><div class="k">Actor</div><div class="v">Usuario titular</div><p>Cuenta propia, suscripciones, Radar.</p></div>
+      <div class="tile"><div class="k">Actor</div><div class="v">Miembro de espacio</div><p>Hogar / piso · liquidación.</p></div>
+      <div class="tile"><div class="k">Actor</div><div class="v">Sistema</div><p>WorkManager · recordatorios.</p></div>
+      <div class="tile"><div class="k">Actor</div><div class="v">Tutora</div><p>Validación académica y demo.</p></div>
+    </div>
+
+    <h3>2.5 · Requisitos funcionales</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Pri.</th></tr></thead>
+        <tbody>
+          <tr><td>RF01</td><td>Registro email + contraseña</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF02</td><td>Login JWT + logout cliente</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF03</td><td>CRUD suscripciones (pausa/cancelación)</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF04</td><td>Cobros asociados a suscripciones</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF05</td><td>Marcar próximo cobro pagado</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF06</td><td>Import CSV + plantillas</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF07</td><td>Radar: timeline, presupuesto, CTAs</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF08</td><td>Alertas con deep-link</td><td><span class="prio media">Media</span></td></tr>
+          <tr><td>RF09</td><td>Inteligencia: anomalías, plan de choque</td><td><span class="prio media">Media</span></td></tr>
+          <tr><td>RF10</td><td>Simulación de ahorro</td><td><span class="prio media">Media</span></td></tr>
+          <tr><td>RF11</td><td>Chat IA local; Gemini con consent</td><td><span class="prio media">Media</span></td></tr>
+          <tr><td>RF12</td><td>Espacios: crear, invitar, liquidar</td><td><span class="prio media">Media</span></td></tr>
+          <tr><td>RF13</td><td>Preferencias presupuesto / avisos</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF14</td><td>Exportar + borrar cuenta (RGPD)</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF15</td><td>Android + recordatorios</td><td><span class="prio alta">Alta</span></td></tr>
+          <tr><td>RF16</td><td>Web PWA núcleo equivalente</td><td><span class="prio alta">Alta</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.6 · Requisitos no funcionales</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Ámbito</th><th>Requisito</th></tr></thead>
+        <tbody>
+          <tr><td>RNF01</td><td>Seguridad</td><td>BCrypt · JWT · rate limit auth</td></tr>
+          <tr><td>RNF02</td><td>Privacidad</td><td>IA externa opt-in</td></tr>
+          <tr><td>RNF03</td><td>Usabilidad</td><td>Lenguaje de decisión, no jerga</td></tr>
+          <tr><td>RNF04</td><td>Rendimiento</td><td>API local/demo &lt; 500 ms típico</td></tr>
+          <tr><td>RNF05</td><td>Disponibilidad</td><td>Docker + perfiles Spring</td></tr>
+          <tr><td>RNF06</td><td>Mantenibilidad</td><td>Monorepo + Flyway</td></tr>
+          <tr><td>RNF07</td><td>Compatibilidad</td><td>Android API 26+ · navegadores modernos</td></tr>
+          <tr><td>RNF08</td><td>Portabilidad</td><td>PaaS API · web estático · AAB</td></tr>
+          <tr><td>RNF09</td><td>Accesibilidad</td><td>Material 3 · safe areas</td></tr>
+          <tr><td>RNF10</td><td>Legal</td><td>Minimización + borrado RGPD</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.7 · Mapa de casos de uso</h3>
+    <figure class="diagram">
+      <div class="cap">Fig. — Casos de uso (UML 2 · PlantUML)</div>
+      <img src="diagrams/02-casos-uso.png" alt="Casos de uso Abonva" />
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Caso de uso</th><th>Actor</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>UC01</td><td>Registrar cuenta</td><td>Usuario</td><td>Cuenta creada</td></tr>
+          <tr><td>UC02</td><td>Iniciar sesión</td><td>Usuario</td><td>JWT → Radar</td></tr>
+          <tr><td>UC03</td><td>Preferencias</td><td>Usuario</td><td>Presupuesto / avisos / IA</td></tr>
+          <tr><td>UC04</td><td>CRUD suscripciones</td><td>Usuario</td><td>Catálogo coherente</td></tr>
+          <tr><td>UC05</td><td>CSV / plantillas</td><td>Usuario</td><td>Altas en bloque</td></tr>
+          <tr><td>UC06</td><td>Consultar Radar</td><td>Usuario / miembro</td><td>Cobros + decisión</td></tr>
+          <tr><td>UC07</td><td>Marcar cobro pagado</td><td>Usuario</td><td>PAID + fechas OK</td></tr>
+          <tr><td>UC08</td><td>Inteligencia</td><td>Usuario</td><td>Plan de choque</td></tr>
+          <tr><td>UC09</td><td>Simular corte</td><td>Usuario</td><td>Ahorro estimado</td></tr>
+          <tr><td>UC10</td><td>Chat IA</td><td>Usuario</td><td>Respuesta (+ Gemini opt-in)</td></tr>
+          <tr><td>UC11</td><td>Crear / unirse espacio</td><td>Usuario / miembro</td><td>Espacio activo</td></tr>
+          <tr><td>UC12</td><td>Liquidar</td><td>Miembros</td><td>Saldos claros</td></tr>
+          <tr><td>UC13</td><td>Exportar</td><td>Usuario</td><td>Fichero</td></tr>
+          <tr><td>UC14</td><td>Borrar cuenta</td><td>Usuario</td><td>Supresión</td></tr>
+          <tr><td>UC15</td><td>Recordatorio</td><td>Sistema</td><td>Notificación local</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.8 · Casos críticos (detalle)</h3>
+
+    <div class="uc-block">
+    <article class="uc">
+      <div class="uc-h"><span class="id">UC02</span><span class="name">Iniciar sesión · JWT</span></div>
+      <div class="uc-b">
+        <dl>
+          <dt>Pre</dt><dd>Usuario registrado</dd>
+          <dt>Flujo</dt><dd><code>POST /api/auth/login</code> → BCrypt → JWT → persistencia → Radar</dd>
+          <dt>Alt</dt><dd>401 inválidas · rate limit</dd>
+          <dt>Post</dt><dd>Sesión autenticada en cliente</dd>
+        </dl>
+      </div>
+    </article>
+    <figure class="diagram">
+      <div class="cap">Fig. — Secuencia UC02 (UML 2 · PlantUML)</div>
+      <img src="diagrams/05-secuencia-login.png" alt="Secuencia login JWT" />
+    </figure>
+    </div>
+
+    <div class="uc-block">
+    <article class="uc">
+      <div class="uc-h"><span class="id">UC07</span><span class="name">Marcar próximo cobro pagado</span></div>
+      <div class="uc-b">
+        <dl>
+          <dt>Pre</dt><dd>Suscripción con cobro <code>PENDING</code></dd>
+          <dt>Flujo</dt><dd><code>POST /api/subscriptions/{id}/mark-next-paid</code> → PAID → recalcular fecha</dd>
+          <dt>Alt</dt><dd>404 / 409 si no hay pendiente</dd>
+        </dl>
+      </div>
+    </article>
+    <figure class="diagram">
+      <div class="cap">Fig. — Secuencia UC07 (UML 2 · PlantUML)</div>
+      <img src="diagrams/06-secuencia-mark-paid.png" alt="Secuencia mark-next-paid" />
+    </figure>
+    </div>
+
+    <article class="uc">
+      <div class="uc-h"><span class="id">UC08–09</span><span class="name">Inteligencia + simulación</span></div>
+      <div class="uc-b">
+        <p style="margin:0">Plan de choque ordenado → simular corte → ver ahorro → pausar/cancelar → cierre de loop en Radar.</p>
+      </div>
+    </article>
+
+    <article class="uc">
+      <div class="uc-h"><span class="id">UC11–12</span><span class="name">Hogar</span></div>
+      <div class="uc-b">
+        <p style="margin:0">Crear espacio → invitar (email/código) → liquidar saldos entre miembros.</p>
+      </div>
+    </article>
+
+    <h3>2.9 · Historias (muestra)</h3>
+    <ul>
+      <li>Como <strong>usuario</strong>, quiero ver próximos cobros en el Radar, para decidir antes del cobro.</li>
+      <li>Como <strong>usuario</strong>, quiero marcar un cobro pagado, para mantener la previsión al día.</li>
+      <li>Como <strong>compañero de piso</strong>, quiero un espacio compartido, para saber quién debe a quién.</li>
+      <li>Como <strong>usuario</strong>, quiero borrar mi cuenta, para ejercer la supresión.</li>
+    </ul>
+  </section>
+
+  <!-- PLAN -->
+  <section class="chapter" id="plan">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <p class="sec-label">Fase · §6.2</p>
+        <h2 class="sec-title">Planificación</h2>
+      </div>
+    </div>
+
+    <h3>3.1 · Método</h3>
+    <p>
+      Iterativo-incremental (sprints 1–2 semanas). Git/GitHub. Issues como tablero.
+      <em>Hecho</em> = usable en web y/o Android + API verde + documentado.
+    </p>
+
+    <h3>3.2–3.3 · Recursos</h3>
+    <div class="grid-2">
+      <div class="tile"><div class="k">Humano</div><div class="v">Aly · full-stack</div><p>~15–20 h/semana · tutora en revisiones · peers en feedback.</p></div>
+      <div class="tile"><div class="k">Material</div><div class="v">Stack cero coste</div><p>JDK 21 · Docker · Android Studio · Node · GitHub · free tiers cloud.</p></div>
+    </div>
+
+    <h3>3.4 · Coste estimado</h3>
+    <div class="cost-hero">
+      <div class="cost-total">
+        <div class="k">Inversión formativa valorada</div>
+        <div class="n">2.992 €</div>
+        <p>~320 h × 8 €/h + 10 % contingencia · opex MVP &lt; 15 €/mes</p>
+      </div>
+      <div class="table-wrap" style="margin:0">
+        <table>
+          <thead><tr><th>Partida</th><th>€</th></tr></thead>
+          <tbody>
+            <tr><td>Análisis / planificación</td><td>320</td></tr>
+            <tr><td>Diseño</td><td>280</td></tr>
+            <tr><td>API</td><td>640</td></tr>
+            <tr><td>Web</td><td>480</td></tr>
+            <tr><td>Android</td><td>560</td></tr>
+            <tr><td>Pruebas</td><td>200</td></tr>
+            <tr><td>Documentación</td><td>240</td></tr>
+            <tr><td>Contingencia 10 %</td><td>272</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>3.5 · Gantt</h3>
+    <div class="gantt">
+      <table>
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Oct25</th><th>Nov</th><th>Dic</th><th>Ene26</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th>
+            <th>Dic26★</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="label">RF / contexto</td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Casos de uso</td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Costes / riesgos</td><td></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Arquitectura / E-R</td><td></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">UI flujos</td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">API</td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Web Radar/Intel</td><td></td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Android</td><td></td><td></td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td><td></td></tr>
+          <tr><td class="label">Hogar + pulido</td><td></td><td></td><td></td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td><td></td></tr>
+          <tr><td class="label">Pruebas / memoria</td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="bar"></span></td><td><span class="bar"></span></td><td></td></tr>
+          <tr><td class="label">Entrega Moodle</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="bar ms"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted)">★ Hito documentación 23/12/2026. Barras Oct–May = plan de curso.</p>
+
+    <h3>3.6 · Seguimiento</h3>
+    <p>
+      Jira es ejemplo de la guía para <strong>desarrollo</strong>. Aquí el backlog vive en
+      <code>backlog-github.md</code> / Issues. Suficiente para §6.1–6.3.
+    </p>
+
+    <h3>3.7 · Viabilidad</h3>
+    <div class="viable">
+      <span>Técnica · OK</span>
+      <span>Económica · OK</span>
+      <span>Legal · OK</span>
+      <span>Temporal · OK</span>
+    </div>
+    <p>
+      Stack DAM (Spring, SQL, Android, TS). IA con fallback local. Sin open banking.
+      ~3 k€ valorados; opex mínimo. BCrypt/JWT/borrado/consentimiento. Gantt con buffer y MVP congelado.
+    </p>
+
+    <h3>3.8 · Riesgos</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Riesgo</th><th>P</th><th>I</th><th>Mitigación</th></tr></thead>
+        <tbody>
+          <tr><td>Sobreambición</td><td>Media</td><td>Alto</td><td>Congelar fuera de alcance</td></tr>
+          <tr><td>Emulador / red</td><td>Media</td><td>Medio</td><td><code>10.0.2.2</code> · Docker 5433 · DEMO.md</td></tr>
+          <tr><td>Gemini</td><td>Baja</td><td>Medio</td><td>IA local + consent</td></tr>
+          <tr><td>Datos demo</td><td>Baja</td><td>Medio</td><td>Seed + Flyway</td></tr>
+          <tr><td>Valo / Abonva</td><td>Baja</td><td>Bajo</td><td>Nota explícita</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DISEÑO -->
+  <section class="chapter" id="diseno">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <p class="sec-label">Fase · §6.3</p>
+        <h2 class="sec-title">Diseño</h2>
+      </div>
+    </div>
+
+    <h3>4.1 · Arquitectura</h3>
+    <p>Cliente–servidor. Una API REST. Dos clientes. Una verdad en PostgreSQL.</p>
+    <figure class="diagram">
+      <div class="cap">Fig. — Arquitectura lógica (componentes · PlantUML)</div>
+      <img src="diagrams/01-arquitectura.png" alt="Arquitectura Abonva" />
+    </figure>
+    <div class="grid-2">
+      <div class="tile"><div class="k">Decisión</div><div class="v">API first</div><p>Mismos contratos para web y Android.</p></div>
+      <div class="tile"><div class="k">Decisión</div><div class="v">JWT + Flyway</div><p>Stateless y esquema reproducible.</p></div>
+      <div class="tile"><div class="k">Decisión</div><div class="v">PWA + nativo</div><p>Cobertura real del ciclo DAM.</p></div>
+      <div class="tile"><div class="k">Decisión</div><div class="v">Sin banco v1</div><p>Menos fricción legal y técnica.</p></div>
+    </div>
+
+    <h3>4.2 · Modelo E-R</h3>
+    <figure class="diagram">
+      <div class="cap">Fig. — Modelo E-R (PlantUML)</div>
+      <img src="diagrams/03-modelo-er.png" alt="Modelo E-R Abonva" />
+    </figure>
+
+    <h3>4.3 · Clases de dominio</h3>
+    <figure class="diagram">
+      <div class="cap">Fig. — Diagrama de clases (UML 2 · PlantUML)</div>
+      <img src="diagrams/04-clases-dominio.png" alt="Clases de dominio Abonva" />
+    </figure>
+    <p>
+      Servicios de aplicación (no dibujados): Auth, Subscription, Charge, Space, Insight.
+    </p>
+
+    <h3>4.4 · Interfaz · mapa de pantallas</h3>
+    <div class="screens">
+      <div class="screen"><div class="id">01</div><h4>Login</h4><p>Marca, acceso, demo.</p></div>
+      <div class="screen"><div class="id">02</div><h4>Radar</h4><p>Timeline, presupuesto, próxima decisión, alertas.</p></div>
+      <div class="screen"><div class="id">03</div><h4>Suscripciones</h4><p>Lista / añadir, pausar, CSV, plantillas.</p></div>
+      <div class="screen"><div class="id">04</div><h4>Inteligencia</h4><p>Hoy / explorar, plan de choque, simulación, chat.</p></div>
+      <div class="screen"><div class="id">05</div><h4>Hogar</h4><p>Wizard, invitación, liquidación.</p></div>
+      <div class="screen"><div class="id">06</div><h4>Ajustes</h4><p>Presupuesto, IA, exportar, borrar.</p></div>
+    </div>
+
+    <p style="font-family:'Syne',sans-serif;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.35rem">Flujos</p>
+    <div class="flow">
+      <i>Registro</i><span class="arr">→</span><i>Checklist</i><span class="arr">→</span><i>Primera sub</i><span class="arr">→</span><i>Radar</i>
+    </div>
+    <div class="flow">
+      <i>Alerta</i><span class="arr">→</span><i>Detalle</i><span class="arr">→</span><i>Mark paid / Pausar</i>
+    </div>
+    <div class="flow">
+      <i>Crisis</i><span class="arr">→</span><i>Plan choque</i><span class="arr">→</span><i>Simular</i><span class="arr">→</span><i>Ahorro</i>
+    </div>
+
+    <div class="callout">
+      <div class="mark">UI</div>
+      <div>
+        Fuente de verdad visual = producto real (web/Android). Principios: una decisión por pantalla,
+        lenguaje de cliente, CTAs ejecutables, safe areas, first-run checklist.
+      </div>
+    </div>
+
+    <h3>4.5 · Contratos API</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Método</th><th>Ruta</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td>POST</td><td>/api/auth/register · /login</td><td>Alta / JWT</td></tr>
+          <tr><td>CRUD</td><td>/api/subscriptions</td><td>Suscripciones</td></tr>
+          <tr><td>POST</td><td>/api/subscriptions/{id}/mark-next-paid</td><td>UC07</td></tr>
+          <tr><td>GET</td><td>/api/charges · agregados</td><td>Radar</td></tr>
+          <tr><td>GET</td><td>/api/insights/…</td><td>Inteligencia</td></tr>
+          <tr><td>CRUD</td><td>/api/spaces…</td><td>Hogar</td></tr>
+          <tr><td>GET/DEL</td><td>/api/account/…</td><td>Export / borrado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.6 · Seguridad</h3>
+    <p>HTTPS prod · BCrypt · JWT con expiración · rate limit · consentimiento Gemini · borrado en cascada.</p>
+
+    <h3>4.7 · Entorno</h3>
+    <div class="panel"><span class="cap">Arranque local // DEMO.md</span>docker compose up          → Postgres :5433
+SPRING_PROFILES_ACTIVE=local,demo + bootRun
+npm run dev                → http://127.0.0.1:5173
+Android emulator API       → http://10.0.2.2:8080/
+demo@abonva.app / abonva1234</div>
+  </section>
+
+  <!-- TRAZA -->
+  <section class="chapter" id="traza">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <p class="sec-label">Puente</p>
+        <h2 class="sec-title">Trazabilidad RF → repo</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>RF</th><th>Diseño</th><th>Evidencia</th></tr></thead>
+        <tbody>
+          <tr><td>RF01–02</td><td>UC01–02 · seq login</td><td>Auth API + clientes</td></tr>
+          <tr><td>RF03–06</td><td>UC04–05 · E-R</td><td>Subscription / Charge</td></tr>
+          <tr><td>RF05</td><td>UC07 · seq mark-paid</td><td><code>POST …/mark-next-paid</code></td></tr>
+          <tr><td>RF07–08</td><td>Pantalla Radar</td><td>Web Dashboard + Android</td></tr>
+          <tr><td>RF09–11</td><td>Intel + AI opt-in</td><td>Insight + consent</td></tr>
+          <tr><td>RF12</td><td>Hogar</td><td>Spaces API + UI</td></tr>
+          <tr><td>RF14</td><td>Cuenta</td><td>Export / delete</td></tr>
+          <tr><td>RF15–16</td><td>Clientes</td><td>abonva-android · abonva-web</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ANEXOS -->
+  <section class="chapter" id="anexos">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <p class="sec-label">Cierre</p>
+        <h2 class="sec-title">Conclusiones y anexos</h2>
+      </div>
+    </div>
+    <ol>
+      <li>Problema acotado · RF/RNF priorizados.</li>
+      <li>Plan (Gantt, ~2.992 €, riesgos) viable.</li>
+      <li>Diseño alineado con el monorepo real.</li>
+      <li>Esta entrega Moodle queda cubierta.</li>
+      <li>Siguiente: desarrollo detallado, pruebas, memoria.</li>
+    </ol>
+
+    <h3>Anexo A · Diagramas (SVG / PNG / PlantUML)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Artefacto</th><th>Contenido</th></tr></thead>
+        <tbody>
+          <tr><td>01-arquitectura</td><td>Arquitectura lógica</td></tr>
+          <tr><td>02-casos-uso</td><td>Casos de uso</td></tr>
+          <tr><td>03-modelo-er</td><td>Modelo E-R</td></tr>
+          <tr><td>04-clases-dominio</td><td>Clases de dominio</td></tr>
+          <tr><td>05-secuencia-login</td><td>UC02 Login JWT</td></tr>
+          <tr><td>06-secuencia-mark-paid</td><td>UC07 Mark-next-paid</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Cada diagrama existe como <code>.svg</code> (edición), <code>.png</code> (entrega) y <code>.puml</code> (fuente editable con skin Abonva).</p>
+
+    <h3>Anexo B · Referencias</h3>
+    <p>
+      Repo AlyTech7/Abonva · <code>docs/ARCHITECTURE.md</code> · <code>DEMO.md</code> ·
+      <code>backlog-github.md</code> · anteproyecto Valo.
+    </p>
+
+    <h3>Anexo C · Declaración</h3>
+    <p>
+      El alumno declara que este dossier refleja el análisis, la planificación y el diseño reales
+      de <strong>Abonva</strong>, coherentes con el anteproyecto (Valo) y el repositorio en la fecha de entrega.
+    </p>
+  </section>
+
+  <div class="end">
+    <div class="brand-mini">ABONVA</div>
+    <p>Dossier · Análisis · Planificación · Diseño · DAM · Angélica Prados Montaño</p>
+  </div>
+</main>
+
+</body>
+</html>
+

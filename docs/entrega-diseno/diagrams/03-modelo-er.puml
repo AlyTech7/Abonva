@@ -1,0 +1,111 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam linetype ortho
+skinparam roundCorner 2
+
+skinparam entity {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+  FontColor #0D47A1
+  BorderThickness 1.3
+}
+skinparam arrow {
+  Color #37474F
+  Thickness 1.2
+  FontColor #546E7A
+  FontSize 11
+}
+
+title Modelo entidad–relación — Abonva
+
+entity "USERS" as users {
+  * **id** : UUID <<PK>>
+  --
+  email : varchar
+  password_hash : varchar
+  display_name : varchar
+  created_at : timestamptz
+}
+
+entity "USER_PREFERENCES" as prefs {
+  * **user_id** : UUID <<PK,FK>>
+  --
+  budget_monthly : numeric
+  notify_days_before : int
+  ai_consent : boolean
+  locale : varchar
+}
+
+entity "SUBSCRIPTIONS" as subs {
+  * **id** : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  name : varchar
+  amount : numeric
+  currency : varchar
+  billing_cycle : varchar
+  next_billing_date : date
+  status : varchar
+  space_id : UUID <<FK>>
+}
+
+entity "CHARGES" as charges {
+  * **id** : UUID <<PK>>
+  --
+  * subscription_id : UUID <<FK>>
+  due_date : date
+  amount : numeric
+  status : varchar
+  paid_at : timestamptz
+}
+
+entity "SPACES" as spaces {
+  * **id** : UUID <<PK>>
+  --
+  name : varchar
+  * owner_id : UUID <<FK>>
+  invite_code : varchar
+}
+
+entity "SPACE_MEMBERS" as members {
+  * **space_id** : UUID <<PK,FK>>
+  * **user_id** : UUID <<PK,FK>>
+  --
+  role : varchar
+  joined_at : timestamptz
+}
+
+entity "SETTLEMENTS" as settlements {
+  * **id** : UUID <<PK>>
+  --
+  * space_id : UUID <<FK>>
+  from_user : UUID <<FK>>
+  to_user : UUID <<FK>>
+  amount : numeric
+  status : varchar
+}
+
+entity "ALERTS" as alerts {
+  * **id** : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  type : varchar
+  payload : jsonb
+  read_at : timestamptz
+}
+
+users ||--|| prefs
+users ||--o{ subs
+subs ||--o{ charges
+users ||--o{ spaces
+spaces ||--o{ members
+users ||--o{ members
+spaces ||--o{ settlements
+users ||--o{ alerts
+spaces ||--o{ subs
+
+@enduml

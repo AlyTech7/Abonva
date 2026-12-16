@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.abonva.app.data.GoogleLoginRequest
 import com.abonva.app.data.LoginRequest
 import com.abonva.app.data.NetworkModule
 import com.abonva.app.databinding.ActivityLoginBinding
@@ -38,7 +39,6 @@ class LoginActivity : AppCompatActivity() {
             binding.orbitInner,
         )
 
-        // Debug: adb shell am start -n com.abonva.app/.LoginActivity --ez demo true
         if (BuildConfig.DEBUG && intent.getBooleanExtra("demo", false)) {
             binding.emailInput.setText("demo@abonva.app")
             binding.passwordInput.setText("abonva1234")
@@ -57,7 +57,8 @@ class LoginActivity : AppCompatActivity() {
             )
         }
         binding.googleLoginButton.setOnClickListener {
-            Toast.makeText(this, "Google Sign-In pendiente de configurar", Toast.LENGTH_SHORT).show()
+            com.abonva.app.ui.AbonvaMotion.pulse(binding.googleLoginButton)
+            attemptGoogleLogin()
         }
     }
 
@@ -81,6 +82,22 @@ class LoginActivity : AppCompatActivity() {
                 showError(e.message ?: "Error de login")
                 binding.loginButton.isEnabled = true
                 binding.loginButton.text = "Entrar al radar"
+            }
+        }
+    }
+
+    private fun attemptGoogleLogin() {
+        binding.googleLoginButton.isEnabled = false
+        binding.textError.visibility = View.GONE
+        lifecycleScope.launch {
+            try {
+                val idToken = GoogleSignInHelper.requestIdToken(this@LoginActivity)
+                val res = NetworkModule.api.loginGoogle(GoogleLoginRequest(idToken))
+                SessionStore.save(this@LoginActivity, res.token, res.user.displayName)
+                goMain()
+            } catch (e: Exception) {
+                showError(e.message ?: "Error con Google")
+                binding.googleLoginButton.isEnabled = true
             }
         }
     }

@@ -31,6 +31,21 @@ val abonvaApiUrlRelease = run {
     if (url.endsWith("/")) url else "$url/"
 }
 
+/** Client ID tipo *Web* de Google Cloud (se usa como serverClientId en Credential Manager). */
+val abonvaGoogleWebClientId = run {
+    var id = ""
+    val f = rootProject.file("local.properties")
+    if (f.exists()) {
+        f.readLines().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("abonva.google.web.client.id=")) {
+                id = trimmed.substringAfter("=").trim().trim('"')
+            }
+        }
+    }
+    id
+}
+
 android {
     namespace = "com.abonva.app"
     compileSdk = 35
@@ -47,10 +62,12 @@ android {
         debug {
             // Emulador / LAN: abonva.api.url en local.properties
             buildConfigField("String", "BASE_URL", "\"$abonvaApiUrlDebug\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$abonvaGoogleWebClientId\"")
         }
         release {
             // Producción: https por defecto; override con abonva.api.url.release
             buildConfigField("String", "BASE_URL", "\"$abonvaApiUrlRelease\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$abonvaGoogleWebClientId\"")
             isMinifyEnabled = false
         }
     }
@@ -89,4 +106,7 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-moshi:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

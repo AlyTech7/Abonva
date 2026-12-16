@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+
+skinparam sequence {
+  ArrowColor #37474F
+  ArrowThickness 1.3
+  LifeLineBorderColor #90A4AE
+  LifeLineBackgroundColor #ECEFF1
+  ParticipantBorderColor #2E7D32
+  ParticipantBackgroundColor #E8F5E9
+  ParticipantFontColor #1B5E20
+  ActorBorderColor #37474F
+  ActorBackgroundColor #ECEFF1
+  GroupBorderColor #2E7D32
+  GroupBackgroundColor #E8F5E9
+  GroupHeaderFontColor #1B5E20
+}
+
+title UC07 — Secuencia: marcar próximo cobro como pagado
+
+actor Usuario
+participant "Cliente" as C
+participant "ChargeController" as Ctrl
+participant "ChargeService" as Svc
+database "PostgreSQL" as DB
+
+Usuario -> C : acción «Marcar pagado»
+activate C
+C -> Ctrl : POST /api/subscriptions/{id}/mark-next-paid
+activate Ctrl
+Ctrl -> Svc : markNextPaidForSubscription(userId, id)
+activate Svc
+Svc -> DB : cargar cobro PENDING más próximo
+activate DB
+DB --> Svc : Charge | vacío
+deactivate DB
+
+alt existe cobro pendiente
+  Svc -> DB : UPDATE status=PAID, paid_at=now()
+  activate DB
+  Svc -> DB : recalcular next_billing_date
+  DB --> Svc : ok
+  deactivate DB
+  Svc --> Ctrl : ChargeDto
+  Ctrl --> C : 200 OK
+  C --> Usuario : Radar / lista actualizados
+else no hay cobro pendiente
+  Svc --> Ctrl : NotFound / Conflict
+  Ctrl --> C : 404 / 409
+  C --> Usuario : feedback de error
+end
+
+deactivate Svc
+deactivate Ctrl
+deactivate C
+
+@enduml

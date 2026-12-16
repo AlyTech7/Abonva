@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 13
+skinparam roundCorner 4
+skinparam dpi 150
+skinparam nodesep 40
+skinparam ranksep 40
+
+skinparam package {
+  BackgroundColor #F7F9FC
+  BorderColor #5B7C99
+  FontColor #2C3E50
+  FontStyle bold
+  BorderThickness 1.5
+}
+skinparam component {
+  BackgroundColor #EAF2FA
+  BorderColor #3D6F99
+  FontColor #1A2A3A
+  BorderThickness 1.2
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontColor #1B5E20
+}
+skinparam cloud {
+  BackgroundColor #FFF8E1
+  BorderColor #F9A825
+  FontColor #5D4037
+}
+skinparam arrow {
+  Color #455A64
+  Thickness 1.3
+  FontColor #546E7A
+  FontSize 11
+}
+
+title Arquitectura lógica — Abonva\nCliente / servidor / datos
+
+package "Capa de presentación" as P {
+  [App Android\nKotlin · Material 3] as Android
+  [Web PWA\nReact · Vite · TypeScript] as Web
+  [Swagger UI\nOpenAPI] as Swagger
+}
+
+package "Capa de negocio — abonva-api\nSpring Boot 3 / Java 21" as N {
+  [Auth\nJWT + rate limit] as Auth
+  [Suscripciones\ny Cobros] as Subs
+  [Espacios\ny Liquidación] as Spaces
+  [Inteligencia\nInsights] as Intel
+  [IA\nlocal / Gemini*] as AI
+  [Cuenta\nExport · Flyway] as Account
+}
+
+database "PostgreSQL\n(fuente de verdad)" as DB
+cloud "Google Gemini\n(* opt-in)" as Gemini
+
+Android -[#3D6F99]-> Auth : REST / JSON
+Web -[#3D6F99]-> Auth
+Swagger -[#90A4AE]-> N
+Auth --> DB
+Subs --> DB
+Spaces --> DB
+Intel --> DB
+Account --> DB
+AI --> DB
+AI ..[#F9A825]> Gemini : aiConsent=true
+
+legend right
+  |= Estilo |
+  | Línea continua | Flujo principal |
+  | Línea discontinua | Dependencia opcional |
+endlegend
+
+@enduml

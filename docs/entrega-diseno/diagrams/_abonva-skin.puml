@@ -1,0 +1,39 @@
+' Abonva shared skin — tinta + señal lima (incluir con !include)
+!$INK = "#0B1410"
+!$FOG = "#E8EEE9"
+!$SIGNAL = "#C6F24A"
+!$MUTED = "#7A8B82"
+!$CARD = "#14201A"
+!$LINE = "#2A3A32"
+
+skinparam backgroundColor $INK
+skinparam shadowing false
+skinparam defaultFontName Syne
+skinparam defaultFontSize 13
+skinparam defaultFontColor $FOG
+skinparam dpi 160
+skinparam roundCorner 0
+skinparam Padding 8
+skinparam ArrowColor $SIGNAL
+skinparam ArrowThickness 1.4
+skinparam ArrowFontColor $MUTED
+skinparam ArrowFontSize 11
+
+skinparam note {
+  BackgroundColor $CARD
+  BorderColor $SIGNAL
+  FontColor $FOG
+  BorderThickness 1.2
+}
+
+skinparam title {
+  FontColor $SIGNAL
+  FontSize 16
+  FontStyle bold
+}
+
+skinparam legend {
+  BackgroundColor $CARD
+  BorderColor $LINE
+  FontColor $FOG
+}

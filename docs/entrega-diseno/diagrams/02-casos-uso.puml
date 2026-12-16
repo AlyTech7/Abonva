@@ -1,0 +1,74 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #263238
+}
+skinparam usecase {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+  FontColor #212121
+  BorderThickness 1.2
+}
+skinparam rectangle {
+  BackgroundColor #FAFBFC
+  BorderColor #546E7A
+  FontColor #263238
+  BorderThickness 1.5
+}
+skinparam arrow {
+  Color #455A64
+  Thickness 1.1
+  FontColor #607D8B
+  FontSize 10
+}
+
+title Diagrama de casos de uso — Abonva
+
+actor "Usuario\n(titular)" as U
+actor "Miembro\nde espacio" as M
+actor "Sistema" as S
+
+rectangle "Abonva" {
+  usecase "UC01\nRegistrar cuenta" as UC01
+  usecase "UC02\nIniciar sesión (JWT)" as UC02
+  usecase "UC04\nCRUD suscripciones" as UC04
+  usecase "UC05\nImportar CSV / plantillas" as UC05
+  usecase "UC06\nConsultar Radar" as UC06
+  usecase "UC07\nMarcar cobro pagado" as UC07
+  usecase "UC08\nConsultar Inteligencia" as UC08
+  usecase "UC09\nSimular corte" as UC09
+  usecase "UC11\nGestionar espacio" as UC11
+  usecase "UC12\nLiquidar gastos" as UC12
+  usecase "UC14\nBorrar cuenta" as UC14
+  usecase "UC15\nEnviar recordatorio" as UC15
+}
+
+U --> UC01
+U --> UC02
+U --> UC04
+U --> UC05
+U --> UC06
+U --> UC07
+U --> UC08
+U --> UC09
+U --> UC11
+U --> UC12
+U --> UC14
+M --> UC06
+M --> UC11
+M --> UC12
+S --> UC15
+UC08 ..> UC09 : <<extend>>
+UC15 ..> UC06 : <<include>>
+
+@enduml

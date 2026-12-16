@@ -20,8 +20,13 @@ public class UserAccount {
 	@Column(nullable = false, unique = true, length = 120)
 	private String email;
 
-	@Column(nullable = false)
+	/** Null si la cuenta solo entra con Google (u otro IdP). */
+	@Column
 	private String passwordHash;
+
+	/** PASSWORD | GOOGLE | PASSWORD+GOOGLE */
+	@Column(nullable = false, length = 32)
+	private String authProvider = "PASSWORD";
 
 	@Column(nullable = false, length = 80)
 	private String displayName;
@@ -58,6 +63,14 @@ public class UserAccount {
 
 	public void setPasswordHash(String passwordHash) {
 		this.passwordHash = passwordHash;
+	}
+
+	public String getAuthProvider() {
+		return authProvider;
+	}
+
+	public void setAuthProvider(String authProvider) {
+		this.authProvider = authProvider;
 	}
 
 	public String getDisplayName() {

@@ -13,6 +13,7 @@ type AuthState = {
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string) => Promise<void>;
+  loginGoogle: (idToken: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -54,6 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async register(email, password, displayName) {
         const res = await api.register(email, password, displayName);
+        localStorage.setItem("abonva_token", res.token);
+        localStorage.setItem("abonva_user", JSON.stringify(res.user));
+        setToken(res.token);
+        setUser(res.user);
+      },
+      async loginGoogle(idToken) {
+        const res = await api.loginGoogle(idToken);
         localStorage.setItem("abonva_token", res.token);
         localStorage.setItem("abonva_user", JSON.stringify(res.user));
         setToken(res.token);
