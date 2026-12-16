@@ -8,6 +8,7 @@ import {
 } from "../../api/client";
 import { euro, money, severityLabel } from "../../lib/format";
 import { useDashboard } from "./DashboardContext";
+import { engineHumanLabel } from "./engineLabels";
 
 type IntelTab = "hoy" | "explorar";
 
@@ -160,6 +161,11 @@ export function IntelSection() {
               )}
               {ai && (
                 <div className="cuts">
+                  {engineHumanLabel(ai.engine) && (
+                    <p className="muted tiny-note">
+                      Motor: {engineHumanLabel(ai.engine)}
+                    </p>
+                  )}
                   <p className="ai-summary">{ai.summary}</p>
                   <p className="mono save">Ahorro potencial {euro(ai.potentialMonthlySaving)}/mes</p>
                   {ai.cuts.map((cut) => (
@@ -386,7 +392,9 @@ export function IntelSection() {
             </form>
             {reply && (
               <p className="ai-reply">
-                {engine && <span className="engine">{engine}</span>}
+                {engineHumanLabel(engine) && (
+                  <span className="engine">{engineHumanLabel(engine)}</span>
+                )}
                 {reply}
               </p>
             )}

@@ -1,7 +1,7 @@
 # Abonva
 
 [![CI](https://github.com/AlyTech7/Abonva/actions/workflows/ci.yml/badge.svg)](https://github.com/AlyTech7/Abonva/actions/workflows/ci.yml)
-![Coverage](https://img.shields.io/badge/coverage-34%25-yellow)
+![Coverage](https://img.shields.io/badge/coverage-40%25-yellow)
 
 **Control inteligente de gastos recurrentes y suscripciones**  
 Android + Panel Web + API Spring Boot + IA

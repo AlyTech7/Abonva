@@ -37,7 +37,9 @@ public final class DashboardDtos {
 			String reason,
 			int priority) {}
 
-	public record AiRecommendResponse(List<CutRecommendation> cuts, String summary, BigDecimal potentialMonthlySaving) {}
+	/** engine: local | gemini | hybrid (cortes locales + resumen Gemini) */
+	public record AiRecommendResponse(
+			List<CutRecommendation> cuts, String summary, BigDecimal potentialMonthlySaving, String engine) {}
 
 	public record AiChatRequest(@NotBlank String message) {}
 

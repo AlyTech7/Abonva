@@ -11,6 +11,8 @@ import com.abonva.api.dto.SubscriptionDtos.SubscriptionResponse;
 import com.abonva.api.repository.CategoryRepository;
 import com.abonva.api.repository.SubscriptionRepository;
 import com.abonva.api.repository.UserPreferencesRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
+import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -23,44 +25,42 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class CatalogService {
 
-	private static final List<TemplateItem> TEMPLATES = List.of(
-			new TemplateItem("netflix", "Netflix", new BigDecimal("15.99"), "MONTHLY", "Streaming", "Serie/cine"),
-			new TemplateItem("spotify", "Spotify", new BigDecimal("10.99"), "MONTHLY", "Música", "Música y podcasts"),
-			new TemplateItem("disney", "Disney+", new BigDecimal("8.99"), "MONTHLY", "Streaming", "Familia/cine"),
-			new TemplateItem("youtube", "YouTube Premium", new BigDecimal("11.99"), "MONTHLY", "Streaming", "Sin anuncios"),
-			new TemplateItem("icloud", "iCloud+", new BigDecimal("2.99"), "MONTHLY", "Cloud", "Almacenamiento"),
-			new TemplateItem("chatgpt", "ChatGPT Plus", new BigDecimal("20.00"), "MONTHLY", "Productividad", "IA"),
-			new TemplateItem("adobe", "Adobe CC", new BigDecimal("59.99"), "MONTHLY", "Productividad", "Creativos"),
-			new TemplateItem("gym", "Gimnasio", new BigDecimal("29.90"), "MONTHLY", "Salud", "Deporte"),
-			new TemplateItem("notion", "Notion Plus", new BigDecimal("10.00"), "MONTHLY", "Productividad", "Notas"),
-			new TemplateItem("prime", "Amazon Prime", new BigDecimal("49.90"), "YEARLY", "Streaming", "Anual"));
-
 	private final CategoryRepository categories;
 	private final SubscriptionRepository subscriptions;
 	private final UserPreferencesRepository preferences;
 	private final SubscriptionService subscriptionService;
 	private final ActivityService activityService;
+	private final CatalogResourceLoader catalogLoader;
+	private List<TemplateItem> templates = List.of();
 
 	public CatalogService(
 			CategoryRepository categories,
 			SubscriptionRepository subscriptions,
 			UserPreferencesRepository preferences,
 			SubscriptionService subscriptionService,
-			ActivityService activityService) {
+			ActivityService activityService,
+			CatalogResourceLoader catalogLoader) {
 		this.categories = categories;
 		this.subscriptions = subscriptions;
 		this.preferences = preferences;
 		this.subscriptionService = subscriptionService;
 		this.activityService = activityService;
+		this.catalogLoader = catalogLoader;
+	}
+
+	@PostConstruct
+	void loadTemplates() {
+		this.templates = List.copyOf(
+				catalogLoader.loadList("catalog/subscription-templates.json", new TypeReference<>() {}));
 	}
 
 	public List<TemplateItem> templates() {
-		return TEMPLATES;
+		return templates;
 	}
 
 	@Transactional
 	public SubscriptionResponse applyTemplate(Long userId, String code) {
-		TemplateItem tpl = TEMPLATES.stream()
+		TemplateItem tpl = templates.stream()
 				.filter(t -> t.code().equalsIgnoreCase(code))
 				.findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Plantilla no encontrada"));

@@ -72,6 +72,7 @@ export type AiRecommend = {
   cuts: CutRecommendation[];
   summary: string;
   potentialMonthlySaving: number;
+  engine?: string;
 };
 
 export type Anomaly = {

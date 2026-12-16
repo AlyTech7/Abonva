@@ -5,6 +5,8 @@ import com.abonva.api.domain.MemberStatus;
 import com.abonva.api.domain.PaymentMethod;
 import com.abonva.api.domain.PriceHistory;
 import com.abonva.api.domain.Space;
+import com.abonva.api.domain.SpaceMember;
+import com.abonva.api.domain.SpaceRole;
 import com.abonva.api.domain.Subscription;
 import com.abonva.api.domain.SubscriptionStatus;
 import com.abonva.api.domain.UserAccount;
@@ -180,11 +182,14 @@ public class SubscriptionService {
 		if (request.spaceId() != null) {
 			Space space = spaces.findById(request.spaceId())
 					.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Espacio inválido"));
-			boolean allowed = spaceMembers.findBySpaceIdAndUserId(space.getId(), user.getId())
-					.map(m -> m.getStatus() == MemberStatus.ACTIVE)
-					.orElse(false);
-			if (!allowed) {
-				throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a ese espacio");
+			SpaceMember membership = spaceMembers.findBySpaceIdAndUserId(space.getId(), user.getId())
+					.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No perteneces a ese espacio"));
+			if (membership.getStatus() != MemberStatus.ACTIVE) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Debes aceptar la invitación al espacio");
+			}
+			if (membership.getRole() == SpaceRole.VIEWER) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+						"Los VIEWER no pueden asignar suscripciones al espacio (solo OWNER/EDITOR)");
 			}
 			sub.setSpace(space);
 			if (request.payerId() != null) {

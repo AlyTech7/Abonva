@@ -54,6 +54,12 @@ public class AiService {
 
 	@Transactional
 	public AiRecommendResponse recommendCuts(Long userId) {
+		return recommendCuts(userId, true);
+	}
+
+	/** @param allowGemini si false, solo heurística local (evita doble llamada desde chat). */
+	@Transactional
+	public AiRecommendResponse recommendCuts(Long userId, boolean allowGemini) {
 		List<Subscription> active = activeSubs(userId);
 		List<CutRecommendation> localCuts = buildLocalCuts(active);
 		BigDecimal saving = localCuts.stream()
@@ -63,8 +69,9 @@ public class AiService {
 
 		String summary = "He analizado tu radar de cobros. Si aplicas estos 3 cortes, recuperas "
 				+ saving + " EUR/mes sin tocar lo esencial.";
+		String engine = "local";
 
-		if (mayCallGemini(userId)) {
+		if (allowGemini && mayCallGemini(userId)) {
 			String context = contextBlock(active);
 			String geminiText = gemini.generate(
 					"Eres Abonva, copiloto financiero de suscripciones. Responde en español, breve y accionable.",
@@ -72,11 +79,12 @@ public class AiService {
 							+ localCuts.stream().map(CutRecommendation::name).collect(Collectors.joining(", ")));
 			if (geminiText != null && !geminiText.isBlank()) {
 				summary = geminiText.trim();
+				engine = "hybrid";
 			}
 		}
 
 		persist(userId, "RECOMMEND", "recomendar-recortes", summary);
-		return new AiRecommendResponse(localCuts, summary, saving);
+		return new AiRecommendResponse(localCuts, summary, saving, engine);
 	}
 
 	@Transactional
@@ -118,7 +126,7 @@ public class AiService {
 					+ " servicios activos. Los próximos cobros están en tu timeline.";
 		}
 		if (lower.contains("cort") || lower.contains("cancel") || lower.contains("ahor")) {
-			AiRecommendResponse rec = recommendCuts(userId);
+			AiRecommendResponse rec = recommendCuts(userId, false);
 			return rec.summary() + " Prioriza: "
 					+ rec.cuts().stream().map(CutRecommendation::name).collect(Collectors.joining(", ")) + ".";
 		}

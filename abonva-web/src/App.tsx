@@ -13,7 +13,8 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/app" element={<DashboardPage />} />
+          <Route path="/app" element={<Navigate to="/app/radar" replace />} />
+          <Route path="/app/:section" element={<DashboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

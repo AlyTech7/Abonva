@@ -103,7 +103,9 @@ public class SpaceService {
 		if ("PERSONAL".equalsIgnoreCase(space.getKind())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se invitan miembros a un espacio PERSONAL");
 		}
-		if (request.sharePercent().compareTo(HUNDRED) > 0 || request.sharePercent().signum() < 0) {
+		SpaceRole role = request.role() == SpaceRole.OWNER ? SpaceRole.EDITOR : request.role();
+		BigDecimal share = role == SpaceRole.VIEWER ? BigDecimal.ZERO.setScale(2) : request.sharePercent();
+		if (share.compareTo(HUNDRED) > 0 || share.signum() < 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Porcentaje inválido");
 		}
 
@@ -121,8 +123,8 @@ public class SpaceService {
 			}
 			// Reinvitar tras DECLINED
 			member.setStatus(MemberStatus.PENDING);
-			member.setRole(request.role() == SpaceRole.OWNER ? SpaceRole.EDITOR : request.role());
-			member.setSharePercent(request.sharePercent());
+			member.setRole(role);
+			member.setSharePercent(share);
 			members.save(member);
 			return toResponse(space);
 		}
@@ -130,9 +132,9 @@ public class SpaceService {
 		SpaceMember member = new SpaceMember();
 		member.setSpace(space);
 		member.setUser(invitee);
-		member.setRole(request.role() == SpaceRole.OWNER ? SpaceRole.EDITOR : request.role());
+		member.setRole(role);
 		member.setStatus(MemberStatus.PENDING);
-		member.setSharePercent(request.sharePercent());
+		member.setSharePercent(share);
 		members.save(member);
 		return toResponse(space);
 	}
@@ -151,9 +153,12 @@ public class SpaceService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La invitación no está pendiente");
 		}
 		invite.setStatus(MemberStatus.ACTIVE);
+		if (invite.getRole() == SpaceRole.VIEWER) {
+			invite.setSharePercent(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+		}
 		members.save(invite);
 		rebalanceOwnerShare(spaceId);
-		assertActiveSharesSum100(spaceId);
+		assertSettlingSharesSum100(spaceId);
 		return toResponse(invite.getSpace());
 	}
 
@@ -179,10 +184,14 @@ public class SpaceService {
 			if (member == null) {
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Miembro activo no encontrado: " + update.memberId());
 			}
-			member.setSharePercent(update.sharePercent());
+			if (member.getRole() == SpaceRole.VIEWER) {
+				member.setSharePercent(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+			} else {
+				member.setSharePercent(update.sharePercent());
+			}
 			members.save(member);
 		}
-		assertActiveSharesSum100(spaceId);
+		assertSettlingSharesSum100(spaceId);
 		return toResponse(spaces.findById(spaceId).orElseThrow());
 	}
 
@@ -216,11 +225,15 @@ public class SpaceService {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Debes aceptar la invitación antes de liquidar");
 		}
 
-		assertActiveSharesSum100(spaceId);
+		assertSettlingSharesSum100(spaceId);
 
 		List<MemberResponse> activeMembers = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
 				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
 				.map(this::toMember)
+				.toList();
+		// VIEWER no participa en liquidación (share 0); solo OWNER/EDITOR.
+		List<MemberResponse> settling = activeMembers.stream()
+				.filter(m -> m.role() != SpaceRole.VIEWER)
 				.toList();
 
 		List<Subscription> spaceSubs = subscriptions.findBySpaceIdAndStatusIn(spaceId, BILLABLE);
@@ -233,7 +246,7 @@ public class SpaceService {
 				.collect(Collectors.toMap(MemberResponse::userId, MemberResponse::displayName));
 		Map<Long, BigDecimal> fairShare = new java.util.HashMap<>();
 		Map<Long, BigDecimal> paid = new java.util.HashMap<>();
-		for (MemberResponse m : activeMembers) {
+		for (MemberResponse m : settling) {
 			fairShare.put(m.userId(), total.multiply(m.sharePercent())
 					.divide(HUNDRED, 2, RoundingMode.HALF_UP));
 			paid.put(m.userId(), BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
@@ -309,14 +322,12 @@ public class SpaceService {
 	}
 
 	private void rebalanceOwnerShare(Long spaceId) {
-		List<SpaceMember> active = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
-				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
-				.toList();
-		SpaceMember owner = active.stream()
+		List<SpaceMember> settling = settlingMembers(spaceId);
+		SpaceMember owner = settling.stream()
 				.filter(m -> m.getRole() == SpaceRole.OWNER)
 				.findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Espacio sin owner"));
-		BigDecimal others = active.stream()
+		BigDecimal others = settling.stream()
 				.filter(m -> !m.getId().equals(owner.getId()))
 				.map(SpaceMember::getSharePercent)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -328,21 +339,28 @@ public class SpaceService {
 		members.save(owner);
 	}
 
-	private void assertActiveSharesSum100(Long spaceId) {
-		BigDecimal sum = members.findBySpaceIdOrderByIdAsc(spaceId).stream()
-				.filter(m -> m.getStatus() == MemberStatus.ACTIVE)
+	/** Solo OWNER/EDITOR ACTIVE cuentan para el 100% de liquidación; VIEWER siempre 0%. */
+	private void assertSettlingSharesSum100(Long spaceId) {
+		BigDecimal sum = settlingMembers(spaceId).stream()
 				.map(SpaceMember::getSharePercent)
 				.reduce(BigDecimal.ZERO, BigDecimal::add)
 				.setScale(2, RoundingMode.HALF_UP);
 		if (sum.compareTo(HUNDRED) != 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-					"Los porcentajes ACTIVE deben sumar 100 (ahora " + sum + ")");
+					"Los porcentajes de OWNER/EDITOR deben sumar 100 (ahora " + sum + ")");
 		}
+	}
+
+	private List<SpaceMember> settlingMembers(Long spaceId) {
+		return members.findBySpaceIdOrderByIdAsc(spaceId).stream()
+				.filter(m -> m.getStatus() == MemberStatus.ACTIVE && m.getRole() != SpaceRole.VIEWER)
+				.toList();
 	}
 
 	private Space requireOwner(Long spaceId, Long userId) {
 		return spaces.findByIdAndOwnerId(spaceId, userId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el owner puede gestionar miembros"));
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.FORBIDDEN, "Solo el OWNER puede invitar o cambiar shares"));
 	}
 
 	private SpaceResponse toResponse(Space space) {

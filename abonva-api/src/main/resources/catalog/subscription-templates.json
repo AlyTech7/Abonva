@@ -1,0 +1,82 @@
+[
+  {
+    "code": "netflix",
+    "name": "Netflix",
+    "price": 15.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Streaming",
+    "blurb": "Serie/cine"
+  },
+  {
+    "code": "spotify",
+    "name": "Spotify",
+    "price": 10.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Música",
+    "blurb": "Música y podcasts"
+  },
+  {
+    "code": "disney",
+    "name": "Disney+",
+    "price": 8.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Streaming",
+    "blurb": "Familia/cine"
+  },
+  {
+    "code": "youtube",
+    "name": "YouTube Premium",
+    "price": 11.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Streaming",
+    "blurb": "Sin anuncios"
+  },
+  {
+    "code": "icloud",
+    "name": "iCloud+",
+    "price": 2.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Cloud",
+    "blurb": "Almacenamiento"
+  },
+  {
+    "code": "chatgpt",
+    "name": "ChatGPT Plus",
+    "price": 20.0,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Productividad",
+    "blurb": "IA"
+  },
+  {
+    "code": "adobe",
+    "name": "Adobe CC",
+    "price": 59.99,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Productividad",
+    "blurb": "Creativos"
+  },
+  {
+    "code": "gym",
+    "name": "Gimnasio",
+    "price": 29.9,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Salud",
+    "blurb": "Deporte"
+  },
+  {
+    "code": "notion",
+    "name": "Notion Plus",
+    "price": 10.0,
+    "billingPeriod": "MONTHLY",
+    "categoryName": "Productividad",
+    "blurb": "Notas"
+  },
+  {
+    "code": "prime",
+    "name": "Amazon Prime",
+    "price": 49.9,
+    "billingPeriod": "YEARLY",
+    "categoryName": "Streaming",
+    "blurb": "Anual"
+  }
+]

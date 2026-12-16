@@ -7,12 +7,15 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.abonva.app.notify.ChargeReminderScheduler
 import com.abonva.app.data.AlertDto
 import com.abonva.app.data.AnomalyDto
@@ -25,7 +28,6 @@ import com.abonva.app.data.DashboardDto
 import com.abonva.app.data.DigestDto
 import com.abonva.app.data.HealthBreakdownDto
 import com.abonva.app.data.InsightsDto
-import com.abonva.app.data.NetworkModule
 import com.abonva.app.data.PreferencesDto
 import com.abonva.app.data.RemindersDto
 import com.abonva.app.data.RenewalsDto
@@ -43,11 +45,10 @@ import com.abonva.app.ui.IntelFragment
 import com.abonva.app.ui.RadarFragment
 import com.abonva.app.ui.SettingsFragment
 import com.abonva.app.ui.SubsFragment
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    private val vm: AbonvaViewModel by viewModels()
     private lateinit var binding: ActivityMainBinding
     private var selectedNavId: Int = R.id.nav_radar
     private lateinit var navTabs: List<NavTab>
@@ -130,6 +131,15 @@ class MainActivity : AppCompatActivity() {
         }
         if (BuildConfig.DEBUG) {
             applyDebugTab(intent)
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.uiState.collect { state ->
+                    applyUiState(state)
+                    notifyActiveFragment()
+                }
+            }
         }
 
         refreshAll()
@@ -215,60 +225,9 @@ class MainActivity : AppCompatActivity() {
         val token = authHeader
         if (token.isBlank()) return
         lifecycleScope.launch {
-            var failures = 0
-            suspend fun <T> safe(block: suspend () -> T): T? = try {
-                block()
-            } catch (_: Exception) {
-                failures++
-                null
-            }
-
-            coroutineScope {
-                val dashJob = async { safe { NetworkModule.api.dashboard(token) } }
-                val digestJob = async { safe { NetworkModule.api.digest(token) } }
-                val alertsJob = async { safe { NetworkModule.api.alerts(token) } }
-                val remindersJob = async { safe { NetworkModule.api.reminders(token) } }
-                val healthJob = async { safe { NetworkModule.api.healthBreakdown(token) } }
-                val templatesJob = async { safe { NetworkModule.api.templates(token) } }
-                val renewalsJob = async { safe { NetworkModule.api.renewals(token) } }
-                val categoryShareJob = async { safe { NetworkModule.api.categoryShare(token) } }
-                val calendarJob = async { safe { NetworkModule.api.calendar(token) } }
-                val anomaliesJob = async { safe { NetworkModule.api.anomalies(token) } }
-                val watchlistJob = async { safe { NetworkModule.api.watchlist(token) } }
-                val insightsJob = async { safe { NetworkModule.api.insights(token) } }
-                val spacesJob = async { safe { NetworkModule.api.spaces(token) } }
-                val runwayJob = async { safe { NetworkModule.api.runway(token) } }
-                val benchmarkJob = async { safe { NetworkModule.api.benchmark(token) } }
-                val savingsJob = async { safe { NetworkModule.api.savingsGoal(token) } }
-                val subsJob = async { safe { NetworkModule.api.subscriptions(token) } }
-                val chargesJob = async { safe { NetworkModule.api.charges(token) } }
-                val catsJob = async { safe { NetworkModule.api.categories(token) } }
-                val prefsJob = async { safe { NetworkModule.api.preferences(token) } }
-
-                dashboard = dashJob.await() ?: dashboard
-                digest = digestJob.await() ?: digest
-                alerts = alertsJob.await() ?: alerts
-                reminders = remindersJob.await() ?: reminders
-                health = healthJob.await() ?: health
-                templates = templatesJob.await() ?: templates
-                renewals = renewalsJob.await() ?: renewals
-                categoryShare = categoryShareJob.await() ?: categoryShare
-                calendar = calendarJob.await() ?: calendar
-                anomalies = anomaliesJob.await() ?: anomalies
-                watchlist = watchlistJob.await() ?: watchlist
-                insights = insightsJob.await() ?: insights
-                spaces = spacesJob.await() ?: spaces
-                runway = runwayJob.await() ?: runway
-                benchmark = benchmarkJob.await() ?: benchmark
-                savingsGoal = savingsJob.await() ?: savingsGoal
-                subscriptions = subsJob.await() ?: subscriptions
-                charges = chargesJob.await() ?: charges
-                categories = catsJob.await() ?: categories
-                preferences = prefsJob.await() ?: preferences
-            }
-
+            val failures = vm.refreshAll(token)
+            applyUiState(vm.uiState.value)
             syncSetupFlags()
-            notifyActiveFragment()
             val days = preferences?.alertDaysBefore ?: 3
             ChargeReminderScheduler.schedule(this@MainActivity, subscriptions, days)
             val next = dashboard?.upcoming?.firstOrNull()
@@ -288,6 +247,29 @@ class MainActivity : AppCompatActivity() {
             maybeShowFirstRunDialog()
             onDone?.invoke()
         }
+    }
+
+    private fun applyUiState(state: AbonvaUiState) {
+        dashboard = state.dashboard
+        digest = state.digest
+        alerts = state.alerts
+        reminders = state.reminders
+        health = state.health
+        templates = state.templates
+        renewals = state.renewals
+        categoryShare = state.categoryShare
+        calendar = state.calendar
+        anomalies = state.anomalies
+        watchlist = state.watchlist
+        insights = state.insights
+        spaces = state.spaces
+        runway = state.runway
+        benchmark = state.benchmark
+        savingsGoal = state.savingsGoal
+        subscriptions = state.subscriptions
+        charges = state.charges
+        categories = state.categories
+        preferences = state.preferences
     }
 
     private fun syncSetupFlags() {
@@ -326,21 +308,19 @@ class MainActivity : AppCompatActivity() {
     fun runSubscriptionPause(subId: Long, nameHint: String? = null, onDone: (() -> Unit)? = null) {
         val token = authHeader
         if (token.isBlank()) return
-        val sub = subscriptions.firstOrNull { it.id == subId }
-        val label = nameHint ?: sub?.name ?: "Suscripción"
-        lifecycleScope.launch {
-            try {
-                if (sub?.status.equals("PAUSED", true)) {
-                    NetworkModule.api.activate(token, subId)
-                    Toast.makeText(this@MainActivity, "$label reactivada", Toast.LENGTH_SHORT).show()
-                } else {
-                    NetworkModule.api.pause(token, subId)
-                    ChargeReminderScheduler.cancel(this@MainActivity, subId)
-                    Toast.makeText(this@MainActivity, "$label pausada", Toast.LENGTH_SHORT).show()
+        vm.runSubscriptionPause(token, subId, nameHint) { outcome ->
+            when (outcome) {
+                is SubscriptionActionOutcome.ToggledPause -> {
+                    if (!outcome.reactivated) {
+                        ChargeReminderScheduler.cancel(this, subId)
+                    }
+                    val msg = if (outcome.reactivated) "${outcome.label} reactivada" else "${outcome.label} pausada"
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    refreshAll { onDone?.invoke() }
                 }
-                refreshAll { onDone?.invoke() }
-            } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, e.message ?: "Acción fallida", Toast.LENGTH_SHORT).show()
+                is SubscriptionActionOutcome.Failed ->
+                    Toast.makeText(this, outcome.message, Toast.LENGTH_SHORT).show()
+                is SubscriptionActionOutcome.Cancelled -> { /* no aplica */ }
             }
         }
     }
@@ -348,17 +328,18 @@ class MainActivity : AppCompatActivity() {
     fun runSubscriptionCancel(subId: Long, nameHint: String? = null, onDone: (() -> Unit)? = null) {
         val token = authHeader
         if (token.isBlank()) return
-        val label = nameHint ?: subscriptions.firstOrNull { it.id == subId }?.name ?: "Suscripción"
-        lifecycleScope.launch {
-            try {
-                NetworkModule.api.cancel(token, subId)
-                ChargeReminderScheduler.cancel(this@MainActivity, subId)
-                refreshAll {
-                    Toast.makeText(this@MainActivity, "$label cancelada", Toast.LENGTH_SHORT).show()
-                    onDone?.invoke()
+        vm.runSubscriptionCancel(token, subId, nameHint) { outcome ->
+            when (outcome) {
+                is SubscriptionActionOutcome.Cancelled -> {
+                    ChargeReminderScheduler.cancel(this, subId)
+                    refreshAll {
+                        Toast.makeText(this@MainActivity, "${outcome.label} cancelada", Toast.LENGTH_SHORT).show()
+                        onDone?.invoke()
+                    }
                 }
-            } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                is SubscriptionActionOutcome.Failed ->
+                    Toast.makeText(this, outcome.message, Toast.LENGTH_SHORT).show()
+                is SubscriptionActionOutcome.ToggledPause -> { /* no aplica */ }
             }
         }
     }

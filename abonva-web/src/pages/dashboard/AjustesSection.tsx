@@ -95,6 +95,17 @@ export function AjustesSection() {
                 onChange={(e) => setGoalInput(e.target.value)}
               />
             </label>
+            <div className="muted tiny-note" style={{ marginBottom: "0.75rem" }}>
+              <p>
+                <strong>IA en Abonva:</strong> sin tu consentimiento, los recortes y el chat usan el{" "}
+                <strong>motor local</strong> (reglas en tu navegador/API, sin enviar nombres ni importes a
+                terceros).
+              </p>
+              <p style={{ marginTop: "0.35rem" }}>
+                Con consentimiento activado, Abonva puede usar <strong>Gemini</strong> o un modo{" "}
+                <strong>híbrido</strong> (cortes locales + resumen en la nube) para textos más ricos.
+              </p>
+            </div>
             <label className="muted" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <input
                 type="checkbox"
@@ -104,7 +115,7 @@ export function AjustesSection() {
                   setPrefs({ ...prefs, aiConsent: e.target.checked });
                 }}
               />
-              Permitir enviar mis suscripciones a Gemini (IA)
+              Permitir enviar datos de suscripciones a Gemini (IA en la nube)
             </label>
             {savingsGoal && (
               <div className="goal-box">

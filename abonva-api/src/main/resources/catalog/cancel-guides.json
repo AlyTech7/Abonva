@@ -1,0 +1,52 @@
+[
+  {
+    "service": "Netflix",
+    "cancelUrl": "https://www.netflix.com/cancelplan",
+    "steps": [
+      "Entra en Cuenta → Plan de suscripción",
+      "Pulsa Cancelar suscripción",
+      "Confirma; mantienes acceso hasta el fin del periodo pagado"
+    ],
+    "letterTemplate": "Asunto: Cancelación de suscripción Netflix\n\nHola,\nSolicito la cancelación de mi suscripción a Netflix asociada a este correo.\nConfirmo que no deseo renovación automática al finalizar el periodo actual.\nGracias."
+  },
+  {
+    "service": "Spotify",
+    "cancelUrl": "https://www.spotify.com/account/subscription/",
+    "steps": [
+      "Abre Cuenta → Tu plan",
+      "Elige Cancelar Premium (o Cambiar a Free)",
+      "Confirma; Premium sigue hasta la fecha de cobro"
+    ],
+    "letterTemplate": "Asunto: Baja de Spotify Premium\n\nHola,\nQuiero cancelar Spotify Premium en esta cuenta y pasar a Free al terminar el ciclo.\nPor favor confirmen la fecha en la que deja de cobrarse.\nGracias."
+  },
+  {
+    "service": "Adobe",
+    "cancelUrl": "https://account.adobe.com/plans",
+    "steps": [
+      "Entra en Planes y productos",
+      "Gestionar plan → Cancelar plan",
+      "Si es anual, revisa penalización; guarda el correo de confirmación"
+    ],
+    "letterTemplate": "Asunto: Cancelación plan Adobe\n\nHola,\nSolicito cancelar mi plan Adobe Creative Cloud / suscripción asociada a este correo.\nNo deseo renovación. Indiquen la fecha de fin de servicio y cargos pendientes.\nGracias."
+  },
+  {
+    "service": "Disney+",
+    "cancelUrl": "https://www.disneyplus.com/account",
+    "steps": [
+      "Cuenta → Suscripción",
+      "Cancelar suscripción",
+      "Confirma el email de baja"
+    ],
+    "letterTemplate": "Asunto: Cancelación Disney+\n\nHola,\nCancelo mi suscripción a Disney+ en esta cuenta. Sin renovación automática.\nGracias."
+  },
+  {
+    "service": "YouTube Premium",
+    "cancelUrl": "https://www.youtube.com/paid_memberships",
+    "steps": [
+      "Abre Membresías de pago en YouTube",
+      "Administrar membresía → Cancelar",
+      "Confirma"
+    ],
+    "letterTemplate": "Asunto: Baja YouTube Premium\n\nHola,\nSolicito cancelar YouTube Premium / Music asociados a esta cuenta Google.\nGracias."
+  }
+]
