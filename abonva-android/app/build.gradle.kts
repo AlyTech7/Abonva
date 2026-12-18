@@ -46,6 +46,18 @@ val abonvaGoogleWebClientId = run {
     id
 }
 
+fun localProp(key: String): String? {
+    val f = rootProject.file("local.properties")
+    if (!f.exists()) return null
+    f.readLines().forEach { line ->
+        val trimmed = line.trim()
+        if (trimmed.startsWith("$key=")) {
+            return trimmed.substringAfter("=").trim().trim('"')
+        }
+    }
+    return null
+}
+
 android {
     namespace = "com.abonva.app"
     compileSdk = 35
@@ -56,6 +68,24 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    val ksPath = localProp("abonva.keystore.path")
+    val ksPass = localProp("abonva.keystore.password")
+    val keyAlias = localProp("abonva.key.alias")
+    val keyPass = localProp("abonva.key.password")
+    val hasReleaseSigning =
+        !ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !keyAlias.isNullOrBlank() && !keyPass.isNullOrBlank()
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                this.keyAlias = keyAlias
+                keyPassword = keyPass
+            }
+        }
     }
 
     buildTypes {
@@ -69,6 +99,9 @@ android {
             buildConfigField("String", "BASE_URL", "\"$abonvaApiUrlRelease\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$abonvaGoogleWebClientId\"")
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

@@ -1,0 +1,11 @@
+.gradle
+build
+.git
+.idea
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+bootRun-test.log
+.DS_Store

@@ -5,8 +5,23 @@ export function clearAuthStorage() {
   localStorage.removeItem("abonva_user");
 }
 
-function resolveApiUrl() {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL as string;
+export type Health = {
+  service: string;
+  version: string;
+  status: string;
+};
+
+function resolveApiUrl(): string {
+  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (envUrl) return envUrl;
+
+  if (import.meta.env.PROD) {
+    const msg =
+      "[Abonva] VITE_API_URL no está configurada. En producción debes definir la URL pública de la API al construir (ej. VITE_API_URL=https://api.tudominio.com).";
+    console.error(msg);
+    throw new Error(msg);
+  }
+
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host && host !== "localhost" && host !== "127.0.0.1") {
@@ -291,7 +306,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; ai: string }>("/api/health"),
+  health: () => request<Health>("/api/health"),
   login: (email: string, password: string) =>
     request<{ token: string; user: User }>("/api/auth/login", {
       method: "POST",

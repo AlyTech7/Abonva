@@ -2,13 +2,24 @@
 
 ## JDK
 
-Necesitas **JDK 17** para Gradle (no Java 25).
+Necesitas **JDK 17 o 21** para Gradle (**no Java 25** — rompe el daemon Kotlin / Metaspace).
 
 En Android Studio:
 1. **File → Settings → Build Tools → Gradle**
-2. **Gradle JDK** → elige **17** (Temurin / Oracle)
+2. **Gradle JDK** → **17** o **21** (p. ej. `jbr-21` en `~/.jdks`)
 3. **Sync Project with Gradle Files**
 4. Emulador → **▶ Run**
+
+`local.properties` (gitignored) ejemplo:
+
+```properties
+sdk.dir=C\:\\Users\\…\\AppData\\Local\\Android\\Sdk
+abonva.api.url=http://10.0.2.2:8080/
+abonva.api.url.release=https://api.abonva.app/
+abonva.google.web.client.id=….apps.googleusercontent.com
+```
+
+Firma release (opcional, para `assembleRelease` firmado): ver `docs/PUBLISH.md`.
 
 ## API
 

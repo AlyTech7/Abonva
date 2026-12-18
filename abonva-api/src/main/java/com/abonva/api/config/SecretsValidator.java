@@ -17,14 +17,17 @@ public class SecretsValidator {
 
 	private final String jwtSecret;
 	private final String dbPassword;
+	private final String corsOrigins;
 	private final Environment environment;
 
 	public SecretsValidator(
 			@Value("${abonva.jwt.secret:}") String jwtSecret,
 			@Value("${spring.datasource.password:}") String dbPassword,
+			@Value("${abonva.cors.origins:}") String corsOrigins,
 			Environment environment) {
 		this.jwtSecret = jwtSecret == null ? "" : jwtSecret.trim();
 		this.dbPassword = dbPassword == null ? "" : dbPassword;
+		this.corsOrigins = corsOrigins == null ? "" : corsOrigins.trim();
 		this.environment = environment;
 	}
 
@@ -47,6 +50,7 @@ public class SecretsValidator {
 
 		boolean local = profiles.contains("local");
 		boolean test = profiles.contains("test");
+		boolean prod = profiles.contains("prod");
 
 		if (!local && !test && LOCAL_DEV_JWT_SECRET.equals(jwtSecret)) {
 			throw new IllegalStateException(
@@ -57,6 +61,11 @@ public class SecretsValidator {
 				|| "abonva_local_dev_only".equals(dbPassword))) {
 			throw new IllegalStateException(
 					"spring.datasource.password inseguro o vacío. Define ABONVA_DB_PASSWORD en producción.");
+		}
+
+		if (prod && corsOrigins.isBlank()) {
+			throw new IllegalStateException(
+					"abonva.cors.origins vacío en prod. Define ABONVA_CORS_ORIGINS (orígenes del front, separados por coma).");
 		}
 	}
 }

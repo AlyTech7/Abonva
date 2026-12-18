@@ -15,7 +15,10 @@ abonva-android/app/build/
 *.log
 .env
 .env.local
-
+*.jks
+*.keystore
+*.apk
+!docs/**/*.md
 
 # Local scratch / imports
 Valo-main/
