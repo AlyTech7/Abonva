@@ -71,4 +71,12 @@ jobs:
       - name: Assemble debug + unit tests
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug testDebugUnitTest --no-daemon
+          # Maven Central a veces rate-limita (HTTP 429); reintentar el job Android.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug testDebugUnitTest --no-daemon; then
+              exit 0
+            fi
+            echo "Android Gradle falló (intento $attempt/3). Esperando y reintentando…"
+            sleep $((attempt * 25))
+          done
+          exit 1
