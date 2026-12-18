@@ -1,155 +1,159 @@
 .auth-page {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 440px);
-  gap: clamp(1.75rem, 5vw, 4rem);
-  align-items: center;
-  padding: clamp(28px, 5vw, 64px);
-  position: relative;
   isolation: isolate;
   overflow-x: clip;
-  width: 100%;
-  max-width: 100vw;
+  padding: 0 clamp(16px, 3.5vw, 40px) 2.5rem;
 }
 
-.auth-page::before {
-  content: "";
-  position: absolute;
-  width: min(78vw, 720px);
-  height: min(78vw, 720px);
-  left: 4%;
-  top: 48%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  border: 1px dashed rgba(var(--signal-rgb), 0.2);
-  box-shadow:
-    0 0 0 90px rgba(var(--signal-rgb), 0.03),
-    0 0 0 180px rgba(var(--cyan-rgb), 0.02);
-  pointer-events: none;
-  z-index: 0;
-  animation: authOrbit 18s linear infinite;
-}
-
-.auth-page::after {
-  content: "";
+.auth-atmosphere {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 50% 40% at 18% 50%, rgba(var(--signal-rgb), 0.1), transparent 60%),
-    radial-gradient(ellipse 35% 30% at 85% 20%, rgba(var(--cyan-rgb), 0.06), transparent 55%);
+  pointer-events: none;
+}
+
+.auth-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+}
+
+.auth-orb.a {
+  width: min(60vw, 560px);
+  height: min(60vw, 560px);
+  left: -8%;
+  top: 20%;
+  background: radial-gradient(circle, rgba(var(--signal-rgb), 0.18), transparent 68%);
+}
+
+.auth-orb.b {
+  width: min(45vw, 420px);
+  height: min(45vw, 420px);
+  right: -5%;
+  bottom: 10%;
+  background: radial-gradient(circle, rgba(var(--cyan-rgb), 0.12), transparent 70%);
+}
+
+.auth-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.auth-brand-link {
+  font-size: 0.84rem;
+  letter-spacing: 0.32em;
+  font-weight: 800;
+  color: var(--signal);
+}
+
+.auth-top-alt {
+  color: var(--text-dim);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.auth-top-alt:hover {
+  color: var(--text);
+}
+
+.auth-layout {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  min-height: calc(100dvh - 88px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 420px);
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+  align-items: center;
+  padding: 1rem 0 2rem;
 }
 
 .auth-brand {
-  position: relative;
-  z-index: 1;
-  max-width: 540px;
   display: grid;
-  gap: var(--space-4);
-  animation: authRise 0.65s var(--ease) both;
+  gap: 0.85rem;
+  animation: authRise 0.7s var(--ease) both;
 }
 
-.brand-side {
+.auth-kicker {
   margin: 0;
-  letter-spacing: 0.32em;
-  color: var(--signal);
-  font-size: 0.88rem;
+  color: var(--cyan);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+}
+
+.auth-wordmark {
+  margin: 0;
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
   font-weight: 800;
-}
-
-.auth-brand h2 {
-  margin: 0;
-  font-size: clamp(2.15rem, 4.4vw, 3.35rem);
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-  background: linear-gradient(125deg, #fff 10%, var(--signal-hot) 55%, var(--champagne) 100%);
+  background: linear-gradient(118deg, #fff 8%, var(--signal-hot) 48%, var(--champagne) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.auth-radar-mini {
-  display: flex;
-  gap: 2.5rem;
-  margin-top: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+.auth-title {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  max-width: 16ch;
+  color: var(--text);
 }
 
-.auth-radar-mini span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 5px rgba(var(--signal-rgb), 0.12);
-  position: relative;
-  animation: authBlip 2.4s ease-in-out infinite;
+.auth-lede {
+  margin: 0;
+  max-width: 36ch;
+  color: #a8b8cd;
+  font-size: 1.02rem;
+  line-height: 1.55;
 }
 
-.auth-radar-mini span:nth-child(2) {
-  animation-delay: 0.35s;
-}
-.auth-radar-mini span:nth-child(3) {
-  animation-delay: 0.7s;
-}
-
-.auth-radar-mini span::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  top: 4px;
-  width: 2.2rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--signal), transparent);
-}
-
-.auth-radar-mini span:last-child::after {
-  display: none;
-}
-
-.auth-bullets {
-  margin: var(--space-2) 0 0;
-  padding: 0;
+.auth-proof,
+.auth-steps {
   list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--line);
   display: grid;
-  gap: 0.55rem;
+  gap: 0.65rem;
+}
+
+.auth-proof li,
+.auth-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
   color: var(--text-dim);
+  font-size: 0.92rem;
 }
 
-.auth-bullets li {
-  padding-left: 1.15rem;
-  position: relative;
-  font-size: 0.95rem;
-}
-
-.auth-bullets li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 6px;
-  height: 6px;
-  background: var(--signal);
+.auth-proof li span,
+.auth-steps li span {
+  color: var(--signal);
+  font-weight: 700;
+  min-width: 4.5rem;
 }
 
 .auth-panel {
   position: relative;
-  z-index: 1;
   width: 100%;
-  padding: 2.15rem 1.85rem;
-  border: 1px solid rgba(var(--signal-rgb), 0.18);
-  background:
-    linear-gradient(165deg, rgba(18, 28, 42, 0.95), rgba(6, 10, 16, 0.97)),
-    var(--bg-1);
+  padding: 2rem 1.75rem;
+  border: 1px solid rgba(var(--signal-rgb), 0.16);
+  background: linear-gradient(165deg, rgba(14, 22, 34, 0.94), rgba(6, 10, 16, 0.97));
   display: grid;
-  gap: 1rem;
-  backdrop-filter: blur(20px);
-  animation: authRise 0.7s var(--ease) 0.08s both;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 28px 60px rgba(0, 0, 0, 0.4);
+  gap: 0.95rem;
+  backdrop-filter: blur(18px);
+  animation: authRise 0.75s var(--ease) 0.08s both;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.4);
 }
 
 .auth-panel::before {
@@ -159,40 +163,40 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--signal), transparent 70%);
+  background: linear-gradient(90deg, var(--signal), transparent 75%);
 }
 
-.brand-mini {
-  margin: 0;
-  letter-spacing: 0.28em;
-  color: var(--signal);
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.auth-panel h1 {
+.auth-panel h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.1rem);
+  font-size: clamp(1.65rem, 2.6vw, 1.95rem);
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
 
+.auth-hint {
+  margin: -0.25rem 0 0.1rem;
+  color: #a8b8cd;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 .auth-panel label {
   display: grid;
-  gap: 0.45rem;
-  color: var(--text-dim);
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
+  gap: 0.4rem;
+  color: #a8b8cd;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 600;
 }
 
 .auth-panel input {
-  background: rgba(2, 6, 12, 0.72);
-  border: 1px solid var(--line);
+  background: rgba(2, 6, 12, 0.82);
+  border: 1px solid rgba(160, 200, 240, 0.28);
+  border-radius: 0;
   color: var(--text);
-  padding: 0.95rem 1rem;
+  padding: 0.9rem 1rem;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 500;
@@ -200,17 +204,14 @@
   transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
+.auth-panel input::placeholder {
+  color: var(--text-mute);
+}
+
 .auth-panel input:focus {
   outline: none;
   border-color: rgba(var(--signal-rgb), 0.55);
   box-shadow: var(--focus);
-}
-
-.muted {
-  color: var(--text-dim);
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
 }
 
 .error {
@@ -223,37 +224,36 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin: 1rem 0 0.25rem;
-  color: var(--muted, #888);
-  font-size: 0.8rem;
+  margin: 0.35rem 0 0.1rem;
+  color: var(--text-mute);
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
+
 .auth-divider::before,
 .auth-divider::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.12);
-}
-.auth-divider span {
-  flex: 0 0 auto;
+  background: var(--line);
 }
 
 .btn-signal.full {
   width: 100%;
   min-height: 52px;
   border: 0;
+  border-radius: 0;
   background: var(--signal);
   color: var(--signal-ink);
   font-weight: 800;
   letter-spacing: 0.04em;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
   transition: filter 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 .btn-signal.full:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
   transform: translateY(-1px);
 }
 
@@ -261,7 +261,14 @@
   opacity: 0.6;
 }
 
-.auth-panel a {
+.auth-switch {
+  margin: 0.15rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.auth-switch a {
   color: var(--cyan);
   font-weight: 600;
 }
@@ -269,7 +276,7 @@
 @keyframes authRise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -277,47 +284,28 @@
   }
 }
 
-@keyframes authOrbit {
-  to {
-    transform: translateY(-50%) rotate(360deg);
-  }
-}
-
-@keyframes authBlip {
-  0%,
-  100% {
-    box-shadow: 0 0 0 5px rgba(var(--signal-rgb), 0.12);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(var(--signal-rgb), 0.08);
-  }
-}
-
 @media (max-width: 860px) {
-  .auth-page {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.35rem 1.1rem 2.25rem;
+  .auth-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
     align-content: start;
+    gap: 1.5rem;
   }
 
   .auth-brand {
-    max-width: none;
-    text-align: center;
-    justify-items: center;
+    text-align: left;
   }
 
-  .auth-brand h2 {
-    max-width: 16ch;
-  }
-
-  .auth-radar-mini,
-  .auth-bullets {
+  .auth-proof,
+  .auth-steps {
     display: none;
   }
 
-  .auth-page::before {
-    left: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0.45;
+  .auth-wordmark {
+    font-size: clamp(2.6rem, 14vw, 3.8rem);
+  }
+
+  .auth-panel {
+    padding: 1.65rem 1.25rem;
   }
 }
