@@ -463,31 +463,4 @@ Detalle operativo: `DEMO.md`.
 
 ---
 
-## 7. Anexos
-
-### Anexo A — Índice de diagramas PlantUML
-
-| Fichero | Contenido |
-|---------|-----------|
-| `diagrams/01-arquitectura.puml` | Arquitectura lógica |
-| `diagrams/02-casos-uso.puml` | Casos de uso |
-| `diagrams/03-modelo-er.puml` | Modelo E-R |
-| `diagrams/04-clases-dominio.puml` | Clases de dominio |
-| `diagrams/05-secuencia-login.puml` | Secuencia login |
-| `diagrams/06-secuencia-mark-paid.puml` | Secuencia mark-next-paid |
-
-### Anexo B — Referencias del proyecto
-
-- Repositorio: https://github.com/AlyTech7/Abonva  
-- Arquitectura: `docs/ARCHITECTURE.md`  
-- Guion demo: `DEMO.md`  
-- Backlog: `docs/entrega-diseno/backlog-github.md`  
-- Anteproyecto (nombre Valo): PDF entregado al tutor  
-
-### Anexo C — Declaración
-
-El alumno declara que este documento refleja el análisis, la planificación y el diseño reales del proyecto **Abonva**, coherentes con el anteproyecto presentado (marca de trabajo Valo) y con el estado del repositorio en la fecha de entrega.
-
----
-
 *Fin del documento — Fase Análisis, Planificación y Diseño.*
